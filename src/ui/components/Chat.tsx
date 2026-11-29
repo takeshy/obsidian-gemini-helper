@@ -1,4 +1,5 @@
 import { resolveChatFileMentions, messagesForModel, FILE_MENTION_TOOL_PROMPT, forkChatAt } from "obsidian-llm-hub-common/chat";
+import { restrictChatToolCalls, routeChatCapabilities } from "src/core/chatRouting";
 import { requestGoogleSearchConsent } from "src/core/groundingConsent";
 import { GoogleSearchConsentModal } from "./GoogleSearchConsentModal";
 import { GroundingAutoSaveNotice, canRenderGoogleSearchSuggestions } from "obsidian-llm-hub-common";
@@ -35,13 +36,13 @@ import {
 	DEFAULT_WORKSPACE_FOLDER,
 	SKILLS_FOLDER,
 } from "src/types";
-import { getGeminiClient, getReasoningEffortOptions } from "src/core/gemini";
+import { GeminiClient, getGeminiClient, getReasoningEffortOptions } from "src/core/gemini";
 import { tracing } from "src/core/tracingHooks";
 import { getEnabledVaultTools, getSlashCommandSearchSelection, isVaultToolAllowed } from "obsidian-llm-hub-common/core";
 import { HOST_EXECUTES_RAG_SYNC_STATUS } from "src/vault/toolExecutor";
 import { skillWorkflowTool } from "src/core/skillTools";
 import { handleExecuteJavascriptTool, EXECUTE_JAVASCRIPT_TOOL } from "src/core/sandboxExecutor";
-import { fetchMcpTools, createMcpToolExecutor, isMcpTool, type McpToolDefinition, type McpToolExecutor } from "src/core/mcpTools";
+import { fetchMcpTools, createMcpToolExecutor, type McpToolDefinition, type McpToolExecutor } from "src/core/mcpTools";
 import { createToolExecutor } from "src/vault/toolExecutor";
 import {
 	applyEdit,
@@ -182,7 +183,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const [selectedRagSetting, setSelectedRagSetting] = useState<string | null>(
 		plugin.workspaceState.selectedRagSetting
 	);
-	const [webSearchEnabled, setWebSearchEnabledState] = useState(plugin.settings.webSearchMode === "external" && plugin.workspaceState.webSearchEnabled === true);
+	const [webSearchEnabled, setWebSearchEnabledState] = useState((plugin.settings.webSearchMode === "external" || plugin.settings.chatRoutingEnabled) && plugin.workspaceState.webSearchEnabled === true);
 	const webSearchEnabledRef = useRef(webSearchEnabled);
 	const updateWebSearchEnabled = (enabled: boolean) => { webSearchEnabledRef.current = enabled; setWebSearchEnabledState(enabled); };
 	const groundingConsentRef = useRef<Promise<boolean> | null>(null);
@@ -661,7 +662,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		const handleWorkspaceStateLoaded = () => {
 			setRagSettingNames(plugin.getRagSettingNames());
 			setSelectedRagSetting(plugin.workspaceState.selectedRagSetting);
-			updateWebSearchEnabled(plugin.workspaceState.webSearchEnabled === true && (plugin.settings.webSearchMode !== "google" || getChatSession().autoSaveDisabledByGrounding));
+			updateWebSearchEnabled(plugin.workspaceState.webSearchEnabled === true && (plugin.settings.chatRoutingEnabled || plugin.settings.webSearchMode !== "google" || getChatSession().autoSaveDisabledByGrounding));
 			setReasoningEffortByModel({ ...(plugin.workspaceState.reasoningEffortByModel ?? {}) });
 		};
 
@@ -669,7 +670,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 			setSelectedRagSetting(name);
 		};
 		const handleWebSearchChanged = (enabled: boolean) => {
-			updateWebSearchEnabled(enabled && (plugin.settings.webSearchMode !== "google" || getChatSession().autoSaveDisabledByGrounding));
+			updateWebSearchEnabled(enabled && (plugin.settings.chatRoutingEnabled || plugin.settings.webSearchMode !== "google" || getChatSession().autoSaveDisabledByGrounding));
 		};
 
 		plugin.settingsEmitter.on("workspace-state-loaded", handleWorkspaceStateLoaded);
@@ -685,7 +686,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 	useEffect(() => {
 		const handleSettingsUpdated = () => {
-			if (plugin.settings.webSearchMode === "google" && !getChatSession().autoSaveDisabledByGrounding) updateWebSearchEnabled(false);
+			if (!plugin.settings.chatRoutingEnabled && plugin.settings.webSearchMode === "google" && !getChatSession().autoSaveDisabledByGrounding) updateWebSearchEnabled(false);
 			setApiPlan(plugin.settings.apiPlan);
 			setCurrentModel(plugin.getSelectedModel());
 			setRagEnabledState(plugin.settings.ragEnabled);
@@ -728,16 +729,20 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 	// `persist` is false for slash-command overrides: they last for the message,
 	// and must not rewrite the workspace's remembered search preferences.
-	const ensureGroundingConsent = async (): Promise<boolean> => {
+	const ensureGroundingConsent = async (turn?: { chatId: string; signal: AbortSignal }): Promise<boolean> => {
 		if (getChatSession().autoSaveDisabledByGrounding) return true;
 		if (groundingConsentRef.current) return groundingConsentRef.current;
 		if (!canRenderGoogleSearchSuggestions()) { new Notice(t("grounding.unsupported")); return false; }
 		const sessionId = activeSessionIdRef.current;
 		const pending = requestGoogleSearchConsent({
 			isRestricted: () => getChatSession().autoSaveDisabledByGrounding,
-			isCurrent: () => activeSessionIdRef.current === sessionId && plugin.settings.webSearchMode === "google",
+			isCurrent: () => !turn?.signal.aborted && activeSessionIdRef.current === sessionId && plugin.settings.webSearchMode === "google",
 			confirm: () => new GoogleSearchConsentModal(plugin.app).openAndWait(),
-			restrict: disableAutoSaveByGrounding,
+			restrict: () => {
+				// A new stream already has an ID for background saves. Restrict that exact chat.
+				if (turn) setCurrentChatId(turn.chatId);
+				return disableAutoSaveByGrounding();
+			},
 		});
 		groundingConsentRef.current = pending;
 		try { return await pending; }
@@ -748,7 +753,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const handleWebSearchChange = async (enabled: boolean, modelForSupport = currentModel, persist = true) => {
 		const nextEnabled = enabled && supportsWebSearch(modelForSupport);
 		const sessionId = activeSessionIdRef.current;
-		if (nextEnabled && plugin.settings.webSearchMode === "google" && !await ensureGroundingConsent()) return;
+		if (nextEnabled && !plugin.settings.chatRoutingEnabled && plugin.settings.webSearchMode === "google" && !await ensureGroundingConsent()) return;
 		if (sessionId !== activeSessionIdRef.current) return;
 		if (nextEnabled) setSelectedRagSetting(null);
 		updateWebSearchEnabled(nextEnabled);
@@ -1000,8 +1005,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	interface GeminiTurnContext {
 		client: ReturnType<typeof getGeminiClient> & object;
 		allowedModel: ModelType;
-		autoSwitchedToImage: boolean;
-		originalModel: ModelType;
+		googleMode: boolean;
 		requestWebSearch: boolean;
 		googleSearchAllowed: boolean;
 	}
@@ -1009,7 +1013,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const sendMessage = async (content: string, attachments?: Attachment[], skillPath?: string) => {
 		if ((!content.trim() && !skillPath && (!attachments || attachments.length === 0)) || isLoading || liveCallRef.current) return;
 		if (groundingConsentRef.current && !await groundingConsentRef.current) return;
-		if (webSearchEnabledRef.current && plugin.settings.webSearchMode === "google" && !await ensureGroundingConsent()) return;
+		if (webSearchEnabledRef.current && !plugin.settings.chatRoutingEnabled && plugin.settings.webSearchMode === "google" && !await ensureGroundingConsent()) return;
 		const requestWebSearch = webSearchEnabledRef.current;
 		const googleSearchAllowed = plugin.settings.webSearchMode === "google" && getChatSession().autoSaveDisabledByGrounding && canRenderGoogleSearchSuggestions();
 		setStreamingSearchSuggestions([]);
@@ -1028,8 +1032,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		}, {
 			prepare: async () => {
 
-				const client = getGeminiClient();
-				if (!client) {
+				if (!plugin.settings.googleApiKey.trim()) {
 					new Notice(t("chat.clientNotInitialized"));
 					return null;
 				}
@@ -1041,7 +1044,6 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 				// Auto-switch to image model when image generation keywords detected
 				let autoSwitchedToImage = false;
-				const originalModel = allowedModel;
 				if (!isImageGenerationModel(allowedModel) && shouldUseImageModel(content)) {
 					if (isModelAllowedForPlan(apiPlan, "gemini-3.1-flash-image")) {
 						allowedModel = "gemini-3.1-flash-image";
@@ -1057,7 +1059,8 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					setCurrentModel(allowedModel);
 					void plugin.selectModel(allowedModel);
 				}
-				client.setModel(allowedModel);
+				const googleMode = plugin.settings.webSearchMode === "google";
+				const client = new GeminiClient(plugin.settings.googleApiKey, allowedModel, { ...plugin.settings.webSearch }, plugin.settings.webSearchMode);
 
 				// Resolve variables in the content ({selection}, {content}, file paths)
 				const { displayContent: resolvedDisplayContent, llmContent: resolvedContent } = await resolveMessageVariables(
@@ -1084,7 +1087,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 				return {
 					userMessage,
 					trace: {
-						enabled: !getChatSession().autoSaveDisabledByGrounding,
+						enabled: !getChatSession().autoSaveDisabledByGrounding && !(googleMode && requestWebSearch),
 						name: "chat-message",
 						sessionId: currentChatId ?? undefined,
 						input: resolvedContent,
@@ -1097,40 +1100,56 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 							pluginVersion: plugin.manifest.version,
 						},
 					},
-					context: { client, allowedModel, autoSwitchedToImage, originalModel, requestWebSearch, googleSearchAllowed },
+					context: { client, allowedModel, googleMode, requestWebSearch, googleSearchAllowed },
 				};
 			},
 
-			run: async (turn, { client, allowedModel, requestWebSearch, googleSearchAllowed }) => {
+			run: async (turn, { client, allowedModel, googleMode, requestWebSearch, googleSearchAllowed }) => {
 				const { isActive, abortController, traceId, userMessage } = turn;
 				let result: ChatTurnOutcome | undefined;
+				const { settings } = plugin;
+				const isImageGeneration = isImageGenerationModel(allowedModel);
+				const vaultToolsEnabled = !isImageGeneration && vaultToolMode !== "none";
+				const candidateTools = vaultToolsEnabled ? getEnabledVaultTools({
+					allowWrite: true, allowDelete: true, ragSyncStatus: HOST_EXECUTES_RAG_SYNC_STATUS && allowRag,
+				}).filter(tool => isVaultToolAllowed(tool.name, vaultToolMode)) : [];
+				if (vaultToolsEnabled) {
+					candidateTools.push(EXECUTE_JAVASCRIPT_TOOL, GET_WORKFLOW_SPEC_TOOL);
+					if (activeOkfBundleIds.length) candidateTools.push(READ_OKF_DOCUMENT_TOOL);
+				}
+				if (allowRag && selectedRagSetting && !isImageGeneration) {
+					candidateTools.push({ name: "file_search", description: `Search the selected RAG store: ${selectedRagSetting}`, parameters: { type: "object", properties: {} } });
+				}
+				const requestedSkill = skillPath ?? currentSlashCommandRef.current?.skillPath ?? undefined;
+				const skillPaths = getEffectiveSkillPathsForSend(requestedSkill);
+				const candidates = {
+					tools: candidateTools, skills: availableSkills.filter(s => skillPaths.includes(s.folderPath)),
+					servers: isImageGeneration ? [] : mcpServers.filter(server => server.enabled),
+					webSearch: requestWebSearch && supportsWebSearch(allowedModel),
+				};
+				const selected = isImageGeneration ? { ...candidates, routed: false } : await routeChatCapabilities(candidates, {
+					message: userMessage, history: messages.slice(Math.max(0, messages.length - maxPreviousMessages)), requestedSkill, signal: abortController.signal,
+				}, settings).catch(error => {
+					if (abortController.signal.aborted) return null;
+					throw error;
+				});
+				if (!selected || abortController.signal.aborted) return { message: null };
+
+				let isWebSearch = selected.webSearch;
+				if (googleMode && isWebSearch && !googleSearchAllowed) {
+					if (!isActive()) return { message: null };
+					googleSearchAllowed = await ensureGroundingConsent({ chatId: turn.session.myChatId, signal: abortController.signal });
+					if (!isActive() || abortController.signal.aborted) return { message: null };
+					if (!googleSearchAllowed) { updateWebSearchEnabled(false); isWebSearch = false; }
+				}
+				const hasTool = (name: string) => selected.tools.some(tool => tool.name === name);
+				const requestRagEnabled = hasTool("file_search");
+				const loadedSkillsList = selected.skills.map(skill => loadSkill(plugin.app, skill));
+				const dependencies = resolveAgentPluginMcpServers(mcpServers.filter(server => !server.enabled),
+					selected.skills.map(skill => skill.folderPath), settings.agentPlugins).filter(server => server.enabled);
+				const enabledMcpServers = [...selected.servers, ...dependencies];
 				const runStreamOnce = async () => {
-					const { settings } = plugin;
-					const toolsEnabled = !isImageGenerationModel(allowedModel);
-					const vaultToolsEnabled = toolsEnabled && vaultToolMode !== "none";
-					const obsidianTools = vaultToolsEnabled ? getEnabledVaultTools({
-						allowWrite: true,
-						allowDelete: true,
-						ragSyncStatus: HOST_EXECUTES_RAG_SYNC_STATUS && allowRag,
-					}) : [];
-
-					// Activate skill if invoked via slash command
-					const effectiveSkillPaths = getEffectiveSkillPathsForSend(skillPath);
-
-					// Load active skills (needed for both workflow tools and system prompt).
-					// Vault skills are returned in lazy form (empty instructions/references);
-					// the chat LLM fetches SKILL.md via the read_note tool when it needs it.
-					let loadedSkillsList: LoadedSkill[] = [];
-					if (effectiveSkillPaths.length > 0) {
-						const activeMetadata = availableSkills.filter(s => effectiveSkillPaths.includes(s.folderPath));
-						if (activeMetadata.length > 0) {
-							loadedSkillsList = activeMetadata.map(m => loadSkill(plugin.app, m));
-						}
-					}
-
-					// Fetch MCP tools from enabled servers
-					const enabledMcpServers = resolveAgentPluginMcpServers(mcpServers, effectiveSkillPaths, settings.agentPlugins).filter(s => s.enabled);
-					const mcpTools: McpToolDefinition[] = toolsEnabled && enabledMcpServers.length > 0
+					const mcpTools: McpToolDefinition[] = !isImageGeneration && enabledMcpServers.length > 0
 						? await fetchMcpTools(enabledMcpServers)
 						: [];
 
@@ -1149,26 +1168,8 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					mcpExecutorRef.current = mcpToolExecutor ?? null;
 					mcpCleanupRef.executor = mcpToolExecutor ?? null;
 
-					// Merge Obsidian tools and MCP tools
-					const allTools = [...obsidianTools, ...mcpTools];
-
-					// Apply the Vault access mode to the built-in tools (MCP tools are independent).
-					const tools = allTools.filter(tool => isMcpTool(tool) || isVaultToolAllowed(tool.name, vaultToolMode));
-
-					// Add run_skill_workflow tool if any active skill has workflows
-					if (vaultToolsEnabled && loadedSkillsList.some(s => s.workflows.length > 0)) {
-						tools.push(skillWorkflowTool);
-					}
-
-					// Add execute_javascript tool
-					if (vaultToolsEnabled) {
-						tools.push(EXECUTE_JAVASCRIPT_TOOL);
-						tools.push(GET_WORKFLOW_SPEC_TOOL);
-					}
-
-					if (vaultToolsEnabled && activeOkfBundleIds.length > 0) {
-						tools.push(READ_OKF_DOCUMENT_TOOL);
-					}
+					const tools = [...selected.tools.filter(tool => tool.name !== "file_search"), ...mcpTools];
+					if (vaultToolsEnabled && loadedSkillsList.some(s => s.workflows.length > 0)) tools.push(skillWorkflowTool);
 
 					// Create context for RAG tools (Obsidian tools only)
 					const obsidianToolExecutor = vaultToolsEnabled
@@ -1269,11 +1270,6 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						return requestInfo;
 					};
 
-						// Check if Web Search or Image Generation model is selected
-					const isImageGeneration = isImageGenerationModel(allowedModel);
-					const isWebSearch = supportsWebSearch(allowedModel) && requestWebSearch;
-					const requestRagEnabled = allowRag && !isImageGeneration;
-
 					// Pass RAG store IDs if RAG is enabled and a setting is selected (not web search)
 					const ragStoreIds = requestRagEnabled && selectedRagSetting
 						? plugin.getStoreIdsForRagSetting(plugin.getRagSetting(selectedRagSetting))
@@ -1287,7 +1283,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 					let systemPrompt = "You are a helpful AI assistant integrated with Obsidian.";
 
-					if (vaultToolsEnabled) {
+					if (vaultToolsEnabled && !selected.routed) {
 						systemPrompt += `
 
 		Available tools allow you to:
@@ -1297,11 +1293,11 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		- Search for text-based vault files by name or content
 		- List text-based vault files and folders
 		- Get information about the active vault file`;
-						systemPrompt += FILE_MENTION_TOOL_PROMPT;
 					}
+					if (hasTool("read_note")) systemPrompt += FILE_MENTION_TOOL_PROMPT;
 
 					// Add RAG sync status info if server RAG is enabled (uses FileSearchManager)
-					if (requestRagEnabled && vaultToolsEnabled) {
+					if (allowRag && hasTool("get_rag_sync_status")) {
 								systemPrompt += `
 		- Check RAG sync status only when users explicitly ask whether files are synced or imported. Do not use it to answer questions about file content. Use get_rag_sync_status to:
 		  - Check a specific file's sync status (when it was imported, if it has changes)
@@ -1332,14 +1328,14 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						}
 					}
 
-					const builtinOkfActive = activeOkfBundleIds.some(id => isBuiltinOkfBundleId(id));
+					const builtinOkfActive = (!selected.routed || hasTool(READ_OKF_DOCUMENT_TOOL_NAME)) && activeOkfBundleIds.some(id => isBuiltinOkfBundleId(id));
 					if (builtinOkfActive) {
 						systemPrompt += buildBuiltinOkfSystemPrompt();
 					}
 
 					const okfRoot = getOkfRoot();
 					const externalOkfBundleIds = activeOkfBundleIds.filter(id => !isBuiltinOkfBundleId(id));
-					if (okfRoot && externalOkfBundleIds.length > 0) {
+					if ((!selected.routed || hasTool(READ_OKF_DOCUMENT_TOOL_NAME)) && okfRoot && externalOkfBundleIds.length > 0) {
 						systemPrompt += await buildOkfSystemPrompt(plugin.app, okfRoot, externalOkfBundleIds);
 					}
 
@@ -1347,7 +1343,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 					// Last: the active skills' systemPrompt files, then the current
 					// date and time (computed per request so it survives midnight).
-					systemPrompt += await buildChatSystemPromptSuffix(plugin.app, loadedSkillsList);
+					systemPrompt += await buildChatSystemPromptSuffix(plugin.app, candidates.skills);
 
 					const allMessages = messagesForModel(limitConversationHistory([...messages, userMessage], maxPreviousMessages));
 
@@ -1363,6 +1359,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					// interactionId.  If it doesn't (old chat history, image generation response,
 					// CLI response, etc.) we fall back to local history replay in gemini.ts.
 					const previousInteractionId = (() => {
+						if (settings.chatRoutingEnabled || messages.length > maxPreviousMessages) return undefined;
 						for (let i = messages.length - 1; i >= 0; i--) {
 							if (messages[i].role === "assistant") {
 								return messages[i].interactionId;  // undefined if absent → fallback
@@ -1381,7 +1378,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 							allMessages,
 							effectiveTools,
 							systemPrompt,
-							effectiveTools.length > 0 ? toolExecutor : undefined,
+							toolExecutor && effectiveTools.length > 0 ? restrictChatToolCalls(effectiveTools, toolExecutor) : undefined,
 							ragStoreIds,
 							isWebSearch,
 							{
@@ -1526,8 +1523,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 				if (requestInfo) setPendingEditFeedback(requestInfo);
 			},
 
-			onSettled: (turn, { client, autoSwitchedToImage, originalModel }) => {
-				if (autoSwitchedToImage) client.setModel(originalModel);
+			onSettled: turn => {
 				// The stream owns the executor once it is backgrounded.
 				if (!turn.isActive() && mcpCleanupRef.executor) {
 					void mcpCleanupRef.executor.cleanup().catch(() => {});

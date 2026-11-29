@@ -8,6 +8,13 @@ export function displayChatSettings(containerEl: HTMLElement, ctx: SettingsConte
   const { plugin } = ctx;
 
   new Setting(containerEl).setName(t("settings.chat")).setHeading();
+  new Setting(containerEl)
+    .setName(t("settings.chatRouting"))
+    .setDesc(t("settings.chatRouting.desc"))
+    .addToggle(toggle => toggle.setValue(plugin.settings.chatRoutingEnabled).onChange(async enabled => {
+      plugin.settings.chatRoutingEnabled = enabled;
+      await plugin.saveSettings();
+    }));
   addVoiceSubmitSettings(containerEl, ctx);
 
   new Setting(containerEl)

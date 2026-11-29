@@ -131,6 +131,7 @@ export interface SlashCommand {
 export interface GeminiHelperSettings {
   skillsFolder?: string;      // Vault folder holding skills (defaults to SKILLS_FOLDER)
   webSearch: WebSearchSettings;
+  chatRoutingEnabled: boolean;
   webSearchMode: "google" | "external" | "none";
   googleApiKey: string;
   /** Non-secret marker used to detect a missing device-local SecretStorage value. */
@@ -600,6 +601,7 @@ export const WORKFLOWS_FOLDER = "workflows";
 // Default settings
 export const DEFAULT_SETTINGS: GeminiHelperSettings = {
   webSearch: { ...DEFAULT_WEB_SEARCH_SETTINGS },
+  chatRoutingEnabled: false,
   webSearchMode: "google",
   googleApiKey: "",
   googleApiKeyConfigured: false,

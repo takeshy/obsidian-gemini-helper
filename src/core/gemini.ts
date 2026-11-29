@@ -88,6 +88,22 @@ export function getReasoningEffortOptions(model: string): ReasoningEffort[] {
   return getGeminiReasoningEffortOptions(model, isImageGenerationModel(model as ModelType));
 }
 
+// The shared reducer consumes search results as deltas. Some SDK responses only
+// report the search step at its start or in the completed interaction snapshot.
+async function* googleSearchEvents(events: AsyncIterable<Interactions.InteractionSSEEvent>) {
+  for await (const event of events) {
+    const steps = event.event_type === "step.start" ? [event.step]
+      : event.event_type === "interaction.completed" ? event.interaction.steps ?? []
+      : event.event_type === "step.delta" && event.delta.type === "google_search_call" ? [event.delta] : [];
+    for (const step of steps) {
+      if (step.type === "google_search_call" || step.type === "google_search_result") {
+        yield { event_type: "step.delta", delta: { type: "google_search_result", result: step.type === "google_search_result" ? step.result : [] } };
+      }
+    }
+    yield event;
+  }
+}
+
 export class GeminiClient extends GeminiGenerationClient<ModelType> {
   private ai: GoogleGenAI;
 
@@ -258,15 +274,18 @@ export class GeminiClient extends GeminiGenerationClient<ModelType> {
       searchPolicy: "native", ragAlreadyEmitted: false,
       maxFunctionCalls, warningThreshold, limitPolicy: { kind: "extendable", options: options?.functionCallLimits, defaultExtensionAmount: DEFAULT_SETTINGS.maxFunctionCalls },
       executeToolCall,
-      create: request => this.ai.interactions.create({
-        model: interactionModel,
-        input: request.input,
-        stream: true, store: true,
-        previous_interaction_id: request.previousInteractionId,
-        tools: selectGeminiInteractionTools(interactionTools, request.toolMode),
-        system_instruction: systemPrompt, generation_config: useGoogleSearch && tools.length > 0
-          ? { ...generationConfig, tool_choice: "validated" } : generationConfig,
-      }),
+      create: async request => {
+        const stream = await this.ai.interactions.create({
+          model: interactionModel,
+          input: request.input,
+          stream: true, store: true,
+          previous_interaction_id: request.previousInteractionId,
+          tools: selectGeminiInteractionTools(interactionTools, request.toolMode),
+          system_instruction: systemPrompt, generation_config: request.toolMode === "all" && useGoogleSearch && tools.length > 0
+            ? { ...generationConfig, tool_choice: "validated" } : generationConfig,
+        });
+        return useGoogleSearch ? googleSearchEvents(stream) : stream;
+      },
     });
   }
 

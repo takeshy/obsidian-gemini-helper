@@ -35,6 +35,26 @@ beforeEach(() => {
   vi.mocked(requestUrl).mockReset();
   createChat.mockReturnValue({ sendMessageStream });
 });
+describe.each(["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-argon", "gemini-4-carbon"] as const)(
+  "Google Search in %s text chat", model => {
+    it.each([true, false])("sends the search tool only on a selected turn (%s)", async selected => {
+      const html = "<div>Google search suggestions</div>";
+      create.mockResolvedValue(events([
+        { event_type: "step.delta", delta: { type: "text", text: "answer" } },
+        { event_type: "interaction.completed", interaction: { status: "completed", steps: selected
+          ? [{ type: "google_search_result", result: [{ search_suggestions: html }] }] : [] } },
+      ]));
+      const chunks: StreamChunk[] = [];
+      const client = new GeminiClient("key", model, undefined, "google");
+      for await (const chunk of client.chatWithToolsStream([{ role: "user", content: "question", timestamp: 0 }],
+        [], undefined, undefined, undefined, selected, { googleSearchAllowed: true })) chunks.push(chunk);
+      expect(create.mock.calls[0][0].tools ?? []).toEqual(selected ? [{ type: "google_search" }] : []);
+      expect(chunks.at(-1)?.googleSearchGrounding).toBe(selected || undefined);
+      if (selected) expect(chunks.at(-1)?.searchSuggestions).toEqual([html]);
+    });
+  },
+);
+
 describe("Interactions stream integration", () => {
   it("yields thinking/text and retains usage, interaction ID and deduplicated web sources", async () => {
     create.mockResolvedValue(events([

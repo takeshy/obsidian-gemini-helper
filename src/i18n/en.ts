@@ -53,6 +53,8 @@ export const en = {
   "live.searchingFiles": "Searching files…",
   "live.readingFile": "Reading file…",
 
+  "settings.chatRouting": "Select tools and skills per message",
+  "settings.chatRouting.desc": "Use the Gemini decision model before a text reply to choose from the tools, skills, MCP servers and searches allowed in this chat.",
   "settings.webSearch.google.desc": "Enabling Google Search in chat disables automatic saving for that conversation. You can still save it manually.",
   "settings.webSearch.disabled.desc": "Web search is disabled.",
   "settings.webSearch.tavily.desc": "Uses function calling with basic search and up to 5 results. Searches count toward the tool call limit.",

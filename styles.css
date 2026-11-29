@@ -3115,13 +3115,44 @@ button.gemini-helper-speech-btn {
   margin-left: 0;
 }
 
+/* Fork sits before copy on user messages and, like it, shows on hover. */
+button.gemini-helper-fork-btn {
+  --icon-color: currentColor;
+  --icon-color-hover: currentColor;
+  --icon-opacity: 1;
+  --icon-opacity-hover: 1;
+  box-shadow: none;
+  height: auto;
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 3px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.gemini-helper-message:hover .gemini-helper-fork-btn {
+  opacity: 1;
+}
+
+.gemini-helper-fork-btn + .gemini-helper-copy-btn {
+  margin-left: 0;
+}
+
 .gemini-helper-message-user .gemini-helper-copy-btn,
-.gemini-helper-message-user .gemini-helper-speech-btn {
+.gemini-helper-message-user .gemini-helper-speech-btn,
+.gemini-helper-message-user .gemini-helper-fork-btn {
   color: var(--text-on-accent);
 }
 
 .gemini-helper-message-user .gemini-helper-copy-btn:hover,
-.gemini-helper-message-user .gemini-helper-speech-btn:hover {
+.gemini-helper-message-user .gemini-helper-speech-btn:hover,
+.gemini-helper-message-user .gemini-helper-fork-btn:hover {
   color: var(--text-on-accent);
   background: rgba(255, 255, 255, 0.2);
 }

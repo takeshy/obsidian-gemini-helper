@@ -1,5 +1,23 @@
 # Shared library package
 
+The active dependency is `obsidian-llm-hub-common-0.1.22.tgz`, shared by LLM Hub,
+Gemini Helper, and Local LLM Hub. Version 0.1.22 adds forking a new chat from a user
+message: `MessageBubble` shows a fork button when the host passes `onFork`, and
+`forkChatAt` returns the history before that message plus the message as the new draft.
+
+Source: [takeshy/obsidian-llm-hub-common commit ae3ec39](https://github.com/takeshy/obsidian-llm-hub-common/commit/ae3ec39c7a079f4b82aa1d302b48ec24d4726f50),
+version 0.1.22, committed and pushed to `main`. The archive was created with
+`npm pack --ignore-scripts` after building and passing the shared tests. It includes
+prebuilt JavaScript, TypeScript declarations, and the MIT license.
+
+Archive integrity:
+
+```text
+sha512-qxtkv3q42x4DtF90KA+68m7412E0/mX2Q6I1+XXlJaCmLRMWLm+kSDA2kNPzwKZ2fwe4rBUeom0nU2bhXTALRQ==
+```
+
+Previous package notes follow.
+
 The active dependency is `obsidian-llm-hub-common-0.1.21.tgz`, shared by LLM Hub,
 Gemini Helper, and Local LLM Hub. Version 0.1.21 makes `create_note` create missing
 parent folders when the model puts the whole path in `name`. It builds on 0.1.20, which adds the built-in `skill-creator`
@@ -15,7 +33,7 @@ ignored) and `buildChatSystemPromptSuffix`, which appends those files and then a
 0.1.18 decision workflow nodes; hosts without `runDecisionNode` keep them hidden.
 
 Source: [takeshy/obsidian-llm-hub-common commit a90ed52](https://github.com/takeshy/obsidian-llm-hub-common/commit/a90ed52477a7d8d8071dd10d4b4cd4ca95043030),
-version 0.1.21, committed to `main`. The archive was created with
+version 0.1.21, committed and pushed to `main`. The archive was created with
 `npm pack --ignore-scripts` after building and passing the shared tests. It includes prebuilt JavaScript, TypeScript declarations, and the MIT license.
 
 Archive integrity:

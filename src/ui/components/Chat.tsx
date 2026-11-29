@@ -1,4 +1,4 @@
-import { resolveChatFileMentions, messagesForModel, FILE_MENTION_TOOL_PROMPT } from "obsidian-llm-hub-common/chat";
+import { resolveChatFileMentions, messagesForModel, FILE_MENTION_TOOL_PROMPT, forkChatAt } from "obsidian-llm-hub-common/chat";
 import { requestGoogleSearchConsent } from "src/core/groundingConsent";
 import { GoogleSearchConsentModal } from "./GoogleSearchConsentModal";
 import { GroundingAutoSaveNotice, canRenderGoogleSearchSuggestions } from "obsidian-llm-hub-common";
@@ -897,6 +897,29 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	// Start new chat
 	// Start new chat (works even while a stream is running — the old stream
 	// continues in the background and saves its result to history when done).
+	// Fork: a new chat with the history before a user message, and that message
+	// back in the input to edit and send again. The original chat is untouched.
+	const forkFromMessage = async (messageIndex: number) => {
+		if (isLoading || liveCallRef.current) return;
+		const fork = forkChatAt(messages, messageIndex);
+		if (!fork) return;
+		// Like /compact, carry over the restriction a grounded chat has.
+		const restricted = getChatSession().autoSaveDisabledByGrounding;
+		leaveCurrentChat();
+		const newChatId = generateChatId();
+		setCurrentChatId(newChatId);
+		if (restricted) await disableAutoSaveByGrounding();
+		setMessages(fork.history);
+		setStreamingSearchSuggestions([]);
+		setStreamingContent("");
+		setStreamingThinking("");
+		setShowHistory(false);
+		inputAreaRef.current?.setInputValue(fork.draft.text);
+		if (fork.draft.attachments.length > 0) inputAreaRef.current?.addAttachments(fork.draft.attachments);
+		inputAreaRef.current?.focus();
+		if (fork.history.length > 0) await saveCurrentChat(fork.history, { chatId: newChatId });
+	};
+
 	const startNewChat = () => {
 		if (liveCallRef.current) return;
 		leaveCurrentChat();
@@ -1824,6 +1847,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						onCreateDashboard={handleCreateDashboard}
 						onAskGeminiHelperHelp={handleAskGeminiHelperHelp}
 						fileSkill={editorFileSkill}
+						onForkFromMessage={(index) => { void forkFromMessage(index); }}
 					/>
 
 					<div className="gemini-helper-text-composer" hidden={liveCall?.started === true}>

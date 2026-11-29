@@ -83,6 +83,7 @@ export interface InputAreaHandle {
   setInputValue: (value: string) => void;
   getInputValue: () => string;
   focus: () => void;
+  addAttachments: (attachments: Attachment[]) => void;
 }
 
 // Mention candidates (special variables + vault files)
@@ -212,6 +213,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     },
     getInputValue: () => input,
     focus: () => textareaRef.current?.focus(),
+    addAttachments: (attachments: Attachment[]) => setPendingAttachments(prev => [...prev, ...attachments]),
   }));
 
   // Auto-resize textarea based on content

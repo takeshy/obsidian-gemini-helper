@@ -24,6 +24,8 @@ interface MessageListProps {
   onCreateDashboard?: () => void;
   onAskGeminiHelperHelp?: () => void;
   fileSkill?: WelcomeProps["fileSkill"];
+  /** Starts a new chat from the user message at this index. */
+  onForkFromMessage?: (messageIndex: number) => void;
 }
 
 const MessageList = forwardRef<HTMLDivElement, MessageListProps>((props, ref) => (
@@ -48,6 +50,7 @@ const MessageList = forwardRef<HTMLDivElement, MessageListProps>((props, ref) =>
       sourceFileName={sourceFileName}
       onApplyEdit={props.onApplyEdit ? () => props.onApplyEdit!(index) : undefined}
       onDiscardEdit={props.onDiscardEdit ? () => props.onDiscardEdit!(index) : undefined}
+      onFork={props.onForkFromMessage && message.role === "user" ? () => props.onForkFromMessage!(index) : undefined}
     />}
     renderStreamingMessage={message => <MessageBubble message={{ ...message, searchSuggestions: props.streamingSearchSuggestions }} isStreaming app={props.app}  />}
   />

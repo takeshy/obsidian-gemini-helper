@@ -24,6 +24,8 @@ Vault tools let the AI read, create, search, rename, edit, and delete notes and 
 
 Chat can also use web search, selected RAG stores, MCP servers, active skills, and active OKF knowledge.
 
+Each of your messages has a fork button (shown on hover). It starts a new chat that carries over the conversation before that message and puts the message, with its attachments, back in the input so you can edit it and send it again. The original chat stays unchanged.
+
 Each chat request ends its system prompt with the current local date and time, for example `2026-11-29 (Sunday) 09:40 (UTC+09:00)`, so the model can answer questions about today and resolve relative dates. It is recalculated for every request, so a chat that continues past midnight uses the new date. Before it come the base system prompt from settings and then the `systemPrompt` files of active skills.
 
 Chat history is stored as restoration-oriented Markdown files directly under the configured workspace folder when automatic history saving is enabled. The maximum saved history setting removes the oldest histories after the configured limit; zero means unlimited. Existing installations default to zero for backward compatibility, while new installations default to 100.

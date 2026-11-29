@@ -33,6 +33,7 @@ import {
 	isImageGenerationModel,
 	modelAcceptsPdf,
 	DEFAULT_WORKSPACE_FOLDER,
+	SKILLS_FOLDER,
 } from "src/types";
 import { getGeminiClient, getReasoningEffortOptions } from "src/core/gemini";
 import { tracing } from "src/core/tracingHooks";
@@ -78,7 +79,7 @@ import {
 	type ChatStorageHost,
 	type CommandVariableSources,
 } from "obsidian-llm-hub-common/chat";
-import { discoverSkills, loadSkill, buildSkillSystemPrompt, collectSkillWorkflows, type SkillMetadata, type LoadedSkill, type SkillWorkflowRef } from "src/core/skillsLoader";
+import { discoverSkills, loadSkill, buildSkillSystemPrompt, buildChatSystemPromptSuffix, watchSkillFiles, collectSkillWorkflows, type SkillMetadata, type LoadedSkill, type SkillWorkflowRef } from "src/core/skillsLoader";
 import { resolveAgentPluginMcpServers } from "src/core/agentPlugins";
 import { buildBuiltinOkfSystemPrompt, buildOkfSystemPrompt, discoverOkfBundles, getBuiltinOkfBundle, isBuiltinOkfBundleId, type OkfBundle } from "src/core/okfLoader";
 import { executeReadOkfDocumentTool, READ_OKF_DOCUMENT_TOOL, READ_OKF_DOCUMENT_TOOL_NAME } from "src/core/okfDocumentTool";
@@ -393,7 +394,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 	// Discover skills (on mount + when skills-changed is emitted)
 	const refreshSkills = useCallback(() => {
-		void discoverSkills(plugin.app).then((skills) => {
+		void discoverSkills(plugin.app, plugin.settings.skillsFolder || SKILLS_FOLDER).then((skills) => {
 			setAvailableSkills(skills);
 			// A saved selection outlives the folders it names: a skill can be
 			// renamed, deleted, or belong to an agent plugin that is now off.
@@ -407,8 +408,11 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	useEffect(() => {
 		refreshSkills();
 		plugin.settingsEmitter.on("skills-changed", refreshSkills);
+		// A skill created from chat (skill-creator) shows up without a reload.
+		const stopWatchingSkillFiles = watchSkillFiles(plugin.app, refreshSkills);
 		return () => {
 			plugin.settingsEmitter.off("skills-changed", refreshSkills);
+			stopWatchingSkillFiles();
 		};
 	}, [plugin, refreshSkills]);
 
@@ -1317,6 +1321,10 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					}
 
 					if (plugin.settings.voiceChat.autoReadAloud) systemPrompt += buildReadAloudSystemPrompt();
+
+					// Last: the active skills' systemPrompt files, then the current
+					// date and time (computed per request so it survives midnight).
+					systemPrompt += await buildChatSystemPromptSuffix(plugin.app, loadedSkillsList);
 
 					const allMessages = messagesForModel(limitConversationHistory([...messages, userMessage], maxPreviousMessages));
 

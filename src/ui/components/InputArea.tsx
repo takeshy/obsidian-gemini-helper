@@ -279,7 +279,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
           const folderName = skill.folderPath.split("/").pop() || "";
           const prefix = `/${folderName}`;
           if (trimmed.toLowerCase().startsWith(prefix.toLowerCase()) &&
-              (trimmed.length === prefix.length || trimmed[prefix.length] === " ")) {
+              (trimmed.length === prefix.length || /\s/.test(trimmed[prefix.length]))) {
             const userMessage = trimmed.slice(prefix.length).trim();
             onInputHistoryAdd(input);
             void onSend(userMessage, pendingAttachments.length > 0 ? pendingAttachments : undefined, skill.folderPath);
@@ -400,16 +400,17 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
         setInput("");
         onCompact();
       }
-      // Handle skill — send immediately with skill path
+      // Handle skill — put "/<skill> " in the input so the request can be
+      // written after it; submitting then sends it with the skill.
       if (command.id.startsWith("__skill__")) {
-        const folderPath = command.id.slice("__skill__".length);
-        const userMessage = input.replace(/^\/\S*\s*/, "").trim();
-        if (input.trim()) onInputHistoryAdd(input);
-        void onSend(userMessage, pendingAttachments.length > 0 ? pendingAttachments : undefined, folderPath);
-        setInput("");
-        setPendingAttachments([]);
-        historyIndexRef.current = null;
-        historyDraftRef.current = "";
+        const text = `/${command.name} `;
+        setInput(text);
+        window.setTimeout(() => {
+          const textarea = textareaRef.current;
+          if (!textarea) return;
+          textarea.focus();
+          textarea.setSelectionRange(text.length, text.length);
+        }, 0);
       }
       return;
     }

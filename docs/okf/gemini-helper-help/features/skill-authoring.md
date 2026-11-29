@@ -45,6 +45,7 @@ Frontmatter fields:
 
 - `name` - display name; defaults to folder name.
 - `description` - short description shown in selectors and prompt context.
+- `systemPrompt` - optional path, relative to the skill folder, of a file (for example `SYSTEM.md`) whose contents are appended to the end of the system prompt while the skill is active. It adds to the base system prompt and never replaces it. With several such skills, the files follow the skill order. A missing file is ignored.
 
 The Markdown body should explain when to use the skill, what behavior to follow, what files or references matter, when to call workflows, and how to present results.
 

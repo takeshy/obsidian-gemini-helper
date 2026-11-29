@@ -10,11 +10,12 @@ timestamp: 2026-07-04T00:00:00Z
 
 Agent Skills extend chat with reusable instructions, reference files, and executable workflows. A vault skill lives under `skills/<skill-id>/` and must have `SKILL.md`; it can also include `references/` and `workflows/`.
 
-Built-in skills are available without vault setup. They teach the AI about Obsidian-specific formats:
+Built-in skills are available without vault setup. They teach the AI about Obsidian-specific formats, and one helps author new skills:
 
 - `obsidian-markdown` covers Obsidian Markdown extensions such as wikilinks, embeds, callouts, properties, tags, highlights, comments, math, and footnotes.
 - `json-canvas` covers `.canvas` JSON Canvas files.
 - `obsidian-bases` covers `.base` files and includes the Bases authoring reference.
+- `skill-creator` creates simple vault skills from chat: `SKILL.md`, an optional `SYSTEM.md` system prompt (useful for a profile, preferences, or a persona), and optional `references/`. It writes into the configured skills folder, asks before creating files, and never overwrites an existing skill. Skills that need workflows are handed off to Create skill with AI in the Workflow / skill tab. It is off by default; enable it in the skill selector or type `/skill-creator`.
 - When the separate Dashboard Hub plugin is enabled, it contributes a `dashboard` skill at runtime for authoring `.dashboard` files and backing `.base` files.
 
 External skills are installed from the official `takeshy/llm-hub-skills` repository into the vault `skills/` folder. Each external skill must include `SKILL.md` and `manifest.json`; versions are compared with semver for updates.

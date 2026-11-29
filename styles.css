@@ -4326,13 +4326,80 @@ button.gemini-helper-speech-btn {
 .gemini-helper-skill-dropdown {
   position: fixed;
   z-index: 10000;
-  max-height: 300px;
+  max-height: 340px;
+  display: flex;
+  flex-direction: column;
   background: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
   border-radius: 6px;
   box-shadow: var(--shadow-s);
-  overflow-y: auto;
   padding: 4px;
+}
+
+/* Filter (or title) and the close button stay put while the list scrolls. */
+.gemini-helper-skill-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 2px 4px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+
+.gemini-helper-skill-dropdown-filter {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  color: var(--text-muted);
+}
+
+.gemini-helper-skill-dropdown-filter input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  font-size: var(--font-ui-small);
+}
+
+.gemini-helper-skill-dropdown-title {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.gemini-helper-skill-dropdown-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  flex-shrink: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.gemini-helper-skill-dropdown-close:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.gemini-helper-skill-dropdown-list {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.gemini-helper-skill-dropdown-empty {
+  padding: 8px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
 }
 
 .gemini-helper-skill-dropdown-item {

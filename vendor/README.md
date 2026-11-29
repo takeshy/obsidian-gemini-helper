@@ -1,5 +1,31 @@
 # Shared library package
 
+The active dependency is `obsidian-llm-hub-common-0.1.21.tgz`, shared by LLM Hub,
+Gemini Helper, and Local LLM Hub. Version 0.1.21 makes `create_note` create missing
+parent folders when the model puts the whole path in `name`. It builds on 0.1.20, which adds the built-in `skill-creator`
+skill (simple SKILL.md / SYSTEM.md / references skills written into the host's skills
+folder; workflow skills are handed off to Create skill with AI), `watchSkillFiles` for
+refreshing the skill selector when a SKILL.md changes, skills folders that are
+dot-folders (e.g. `.skills`, read through the vault adapter), a filter field and
+close button in the skill / OKF chip selector, the optional `systemPrompt`
+SKILL.md frontmatter field (a file relative to the skill folder whose contents are
+appended to the chat system prompt while the skill is active; missing files are
+ignored) and `buildChatSystemPromptSuffix`, which appends those files and then a
+`## Current date and time` block computed per request. It includes the 0.1.17 and
+0.1.18 decision workflow nodes; hosts without `runDecisionNode` keep them hidden.
+
+Source: [takeshy/obsidian-llm-hub-common commit a90ed52](https://github.com/takeshy/obsidian-llm-hub-common/commit/a90ed52477a7d8d8071dd10d4b4cd4ca95043030),
+version 0.1.21, committed to `main`. The archive was created with
+`npm pack --ignore-scripts` after building and passing the shared tests. It includes prebuilt JavaScript, TypeScript declarations, and the MIT license.
+
+Archive integrity:
+
+```text
+sha512-wHHGox7XDBn65CxAgx9dsGEg5/pIPDcwdvQq4s489uogNydTUPA2isRqFvqO6LYTKjwhcAfcqmguhc0u9yfrvQ==
+```
+
+Previous package notes follow.
+
 The active dependency is `obsidian-llm-hub-common-0.1.18.tgz`, shared by LLM Hub
 and Gemini Helper. Version 0.1.18 extends decisions with Noul probability, Score
 thresholds, named Choice destinations, and mixed-question batches sharing one

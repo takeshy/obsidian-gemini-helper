@@ -15,6 +15,14 @@ import type { ToolDefinition } from "src/types";
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 /** Tool definition for Gemini Function Calling */
+/**
+ * What the chat model sees when its code produced no value. Without it an
+ * empty string reads like a failure, and models retry or give up; usually
+ * they forgot `return` (console.log output is not captured).
+ */
+export const EMPTY_JAVASCRIPT_RESULT =
+  "(The code ran but returned no value. console.log output is not captured; end the code with `return <value>` to get a result.)";
+
 export const EXECUTE_JAVASCRIPT_TOOL: ToolDefinition = {
   name: "execute_javascript",
   description:
@@ -22,7 +30,7 @@ export const EXECUTE_JAVASCRIPT_TOOL: ToolDefinition = {
     "Useful for string manipulation, data transformation, calculations, " +
     "encoding/decoding, compression, and other programmatic operations. " +
     "The code runs in an isolated sandbox with no DOM, network, or storage access. " +
-    "Use `return` to return a value. If `input` is provided, it is available as the `input` variable.",
+    "Use `return` to return a value; console.log output is not returned. If `input` is provided, it is available as the `input` variable.",
   parameters: {
     type: "object",
     properties: {
@@ -96,7 +104,7 @@ export async function handleExecuteJavascriptTool(
     const code = args.code as string;
     const input = args.input as string | undefined;
     const result = await executeSandboxedJS(code, input);
-    return { result };
+    return { result: result === "" ? EMPTY_JAVASCRIPT_RESULT : result };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "JavaScript execution failed" };
   }

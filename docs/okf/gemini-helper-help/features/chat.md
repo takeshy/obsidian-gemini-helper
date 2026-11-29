@@ -24,6 +24,8 @@ Vault tools let the AI read, create, search, rename, edit, and delete notes and 
 
 Chat can also use web search, selected RAG stores, MCP servers, active skills, and active OKF knowledge.
 
+Each chat request ends its system prompt with the current local date and time, for example `2026-11-29 (Sunday) 09:40 (UTC+09:00)`, so the model can answer questions about today and resolve relative dates. It is recalculated for every request, so a chat that continues past midnight uses the new date. Before it come the base system prompt from settings and then the `systemPrompt` files of active skills.
+
 Chat history is stored as restoration-oriented Markdown files directly under the configured workspace folder when automatic history saving is enabled. The maximum saved history setting removes the oldest histories after the configured limit; zero means unlimited. Existing installations default to zero for backward compatibility, while new installations default to 100.
 
 The Save as note button is separate from automatic history. It exports the current non-empty conversation as compact Markdown without frontmatter, creation metadata, timestamps, separators, or `msg-meta` comments. Files use `YYYYMMDD-HHmmss_Chat title.md`. Saving the same chat again during the session overwrites that export. The Chat settings section controls its vault-relative destination; an empty destination uses the vault root.

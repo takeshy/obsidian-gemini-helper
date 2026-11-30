@@ -53,7 +53,7 @@ export const ja: Record<string, string> = {
   "live.readingFile": "ファイルを参照中…",
 
   "settings.chatRouting": "メッセージごとにツールとスキルを選ぶ",
-  "settings.chatRouting.desc": "テキストの回答前にGeminiの判定モデルを使い、このチャットで許可したツール・スキル・MCPサーバー・検索から必要なものを選択します。",
+  "settings.chatRouting.desc": "Web検索・Vaultツール・RAG検索・OKFバンドルにはチャットで指定した設定が適用されます。テキストの回答前に、Geminiの判定モデルがスキル・MCPサーバー・JavaScript実行・ワークフロー仕様の取得から必要なものを選びます。",
   "settings.webSearch.google.desc": "ChatでGoogle検索を有効にすると、その会話の自動保存を停止します。手動保存は可能です。",
   "settings.webSearch.disabled.desc": "Web検索は無効です。",
   "settings.webSearch.tavily.desc": "function callingでbasic検索を実行し、最大5件を取得します。検索はツール呼び出し回数の制限に含まれます。",

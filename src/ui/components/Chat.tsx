@@ -1115,8 +1115,8 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 				}).filter(tool => isVaultToolAllowed(tool.name, vaultToolMode)) : [];
 				if (vaultToolsEnabled) {
 					candidateTools.push(EXECUTE_JAVASCRIPT_TOOL, GET_WORKFLOW_SPEC_TOOL);
-					if (activeOkfBundleIds.length) candidateTools.push(READ_OKF_DOCUMENT_TOOL);
 				}
+				if (!isImageGeneration && activeOkfBundleIds.length) candidateTools.push(READ_OKF_DOCUMENT_TOOL);
 				if (allowRag && selectedRagSetting && !isImageGeneration) {
 					candidateTools.push({ name: "file_search", description: `Search the selected RAG store: ${selectedRagSetting}`, parameters: { type: "object", properties: {} } });
 				}
@@ -1328,14 +1328,14 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						}
 					}
 
-					const builtinOkfActive = (!selected.routed || hasTool(READ_OKF_DOCUMENT_TOOL_NAME)) && activeOkfBundleIds.some(id => isBuiltinOkfBundleId(id));
+					const builtinOkfActive = activeOkfBundleIds.some(id => isBuiltinOkfBundleId(id));
 					if (builtinOkfActive) {
 						systemPrompt += buildBuiltinOkfSystemPrompt();
 					}
 
 					const okfRoot = getOkfRoot();
 					const externalOkfBundleIds = activeOkfBundleIds.filter(id => !isBuiltinOkfBundleId(id));
-					if ((!selected.routed || hasTool(READ_OKF_DOCUMENT_TOOL_NAME)) && okfRoot && externalOkfBundleIds.length > 0) {
+					if (okfRoot && externalOkfBundleIds.length > 0) {
 						systemPrompt += await buildOkfSystemPrompt(plugin.app, okfRoot, externalOkfBundleIds);
 					}
 

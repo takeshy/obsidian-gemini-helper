@@ -14,7 +14,12 @@ const skill = {
   skillFilePath: "skills/meeting/SKILL.md", workflows: [], scripts: [],
 };
 const server = { name: "Calendar", enabled: true, toolHints: ["list_events"], headers: { Authorization: "private-token" } };
-const candidates = { tools: [tool], skills: [skill, { ...skill, folderPath: "skills/other" }], servers: [server], webSearch: true };
+const ragTool = { ...tool, name: "file_search", description: "Search the selected RAG index" };
+const okfTool = { ...tool, name: "read_okf_document", description: "Read a selected OKF bundle" };
+const jsTool = { ...tool, name: "execute_javascript" };
+const workflowTool = { ...tool, name: "get_workflow_spec" };
+const manualTools = [tool, ragTool, okfTool];
+const candidates = { tools: [...manualTools, jsTool, workflowTool], skills: [skill, { ...skill, folderPath: "skills/other" }], servers: [server], webSearch: true };
 const message: Message = {
   role: "user", timestamp: 1, content: "Do that for the next meeting",
   llmContent: "private-expanded-note",
@@ -38,27 +43,22 @@ beforeEach(() => {
 });
 
 describe("per-message chat routing", () => {
-  it.each([
-    { enabled: false, needsSearch: true, content: "最新のGPTのモデルは？", expected: false },
-    { enabled: true, needsSearch: true, content: "最新のGPTのモデルは？", expected: true },
-    { enabled: true, needsSearch: false, content: "この文章を要約して", expected: false },
-  ])("gates web search on permission and the decision ($enabled, $needsSearch)", async ({ enabled, needsSearch, content, expected }) => {
-    respondWith(needsSearch ? ["web_search"] : []);
-    const routed = await routeChatCapabilities({ ...candidates, webSearch: enabled },
-      { ...context, message: { ...message, content } }, settings);
-    const { questions } = JSON.parse(String(request.mock.calls[0][1]?.body));
-    expect(Object.hasOwn(questions, "web_search")).toBe(enabled);
-    expect(routed.webSearch).toBe(expected);
+  it.each([true, false])("honors the chat's web, Vault, RAG and OKF settings without a decision request (enabled=%s)", async (enabled) => {
+    const manual = { tools: enabled ? manualTools : [], skills: [], servers: [], webSearch: enabled };
+    expect(await routeChatCapabilities(manual, context, settings)).toMatchObject(manual);
+    expect(request).not.toHaveBeenCalled();
   });
 
   it("requests one decision batch and keeps exactly the selected tools, skills and servers", async () => {
-    respondWith(["tool_0", "skill_1", "server_0"]);
+    respondWith(["tool_3", "skill_1", "server_0"]);
     expect(await routeChatCapabilities(candidates, context, settings)).toEqual({
-      routed: true, tools: [tool], skills: [candidates.skills[1]], servers: [server], webSearch: false,
+      routed: true, tools: [...manualTools, jsTool], skills: [candidates.skills[1]], servers: [server], webSearch: true,
     });
     expect(request).toHaveBeenCalledOnce();
     const body = String(request.mock.calls[0][1]?.body);
     const input = JSON.parse(JSON.parse(body).input[0].text);
+    expect(Object.keys(JSON.parse(body).questions)).toEqual(["tool_3", "tool_4", "skill_0", "skill_1", "server_0"]);
+    expect(input.candidates.map(({ name }: { name: string }) => name)).toEqual(["execute_javascript", "get_workflow_spec", "summarize", "summarize", "Calendar"]);
     expect(input.latestMessage).toBe(message.content);
     expect(input.recentConversation).toEqual([{ role: "user", content: context.history[0].content }]);
     expect(input.attachments).toEqual([{ name: "memo.pdf", type: "pdf" }]);
@@ -66,12 +66,12 @@ describe("per-message chat routing", () => {
     for (const secret of ["private-token", "private-expanded-note", "private-bytes"]) expect(body).not.toContain(secret);
   });
 
-  it("can select nothing and preserves a skill explicitly invoked on this turn", async () => {
+  it("keeps manual selections and explicitly invoked skills when every decision is false", async () => {
     respondWith([]);
-    const none = { routed: true, tools: [], servers: [], skills: [], webSearch: false };
+    const none = { routed: true, tools: manualTools, servers: [], skills: [], webSearch: true };
     expect(await routeChatCapabilities(candidates, context, settings)).toEqual(none);
     expect(await routeChatCapabilities(candidates, { ...context, requestedSkill: skill.folderPath }, settings))
-      .toEqual({ ...none, skills: [skill], tools: [tool] });
+      .toEqual({ ...none, skills: [skill] });
     expect(candidates.skills).toHaveLength(2);
   });
 
@@ -83,7 +83,7 @@ describe("per-message chat routing", () => {
       ...context, history: [], message: { ...message, content: "今後は日本語で結論から答えるスキルを作成して" },
     }, settings);
     expect(routed.skills.map(s => s.folderPath)).toEqual([builtinFolderPath("skill-creator")]);
-    expect(routed.tools).toEqual([tool, create]);
+    expect(routed.tools).toEqual(emptyChat.tools);
     expect(emptyChat.skills).toEqual([]);
 
     respondWith([]);
@@ -104,8 +104,9 @@ describe("per-message chat routing", () => {
     }
     const custom = { ...skill, name: "skill-creator" };
     respondWith(["skill_0"]);
-    expect((await routeChatCapabilities({ ...candidates, tools: [tool, { ...tool, name: "create_note" }], skills: [custom] },
-      context, settings)).tools).toEqual([tool]);
+    const selected = await routeChatCapabilities({ ...candidates, tools: [tool, { ...tool, name: "create_note" }], skills: [custom] },
+      context, settings);
+    expect(selected.skills).toEqual([custom]);
   });
 
   it("skips the decision when disabled, unconfigured, or there are no candidates", async () => {

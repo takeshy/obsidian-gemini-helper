@@ -1,5 +1,13 @@
 # Shared library package
 
+Version 0.1.23 preserves attachments in Gemini Interactions history replay and extracts text
+from directly attached PDFs for Ollama. All three plugins use the same archive.
+
+Source commit `645944f7e0fac0ee6249a73fbe4cd925bee08f42` in `takeshy/obsidian-llm-hub-common`.
+Archive `obsidian-llm-hub-common-0.1.23.tgz` has integrity `sha512-ASbTQYNYVGYFVGLuJokzXEeG+L1pYbKMsuCEwQ3cS6P/TdFVBXO6V2u/gIpsmGN0CmO1v3qZLIla4qxE4oHXAA==`.
+
+Previous package notes follow.
+
 The active dependency is `obsidian-llm-hub-common-0.1.22.tgz`, shared by LLM Hub,
 Gemini Helper, and Local LLM Hub. Version 0.1.22 adds forking a new chat from a user
 message: `MessageBubble` shows a fork button when the host passes `onFork`, and

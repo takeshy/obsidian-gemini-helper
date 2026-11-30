@@ -4,7 +4,7 @@ import { DEFAULT_WEB_SEARCH_SETTINGS } from "./webSearch";
 import { requestUrl } from "obsidian";
 vi.mock("obsidian", async importOriginal => ({ ...await importOriginal<typeof import("obsidian")>(), requestUrl: vi.fn() }));
 const searchSettings = { ...DEFAULT_WEB_SEARCH_SETTINGS, provider: "tavily" as const, tavilyApiKey: "search-key" };
-import type { StreamChunk, ModelType, ReasoningEffort } from "src/types";
+import type { Message, StreamChunk, ModelType, ReasoningEffort } from "src/types";
 
 const { create, generateContent, generateContentStream, sendMessageStream, createChat } = vi.hoisted(() => ({
   create: vi.fn(), generateContent: vi.fn(), generateContentStream: vi.fn(), sendMessageStream: vi.fn(), createChat: vi.fn(),
@@ -92,6 +92,36 @@ describe("Gemini shared runner wiring", () => {
     for await (const chunk of stream) chunks.push(chunk);
     return chunks;
   }
+  it.each([undefined, "previous-id"])("sends a text follow-up with previousInteractionId=%s", async previousInteractionId => {
+    const history: Message[] = [
+      { role: "user", timestamp: 0, content: "Compare the files.", attachments: [
+        { name: "report.pdf", type: "pdf", mimeType: "application/pdf", data: "cGRm" },
+        { name: "chart.png", type: "image", mimeType: "image/png", data: "aW1n" },
+      ] },
+      { role: "assistant", timestamp: 1, content: "They show the same chart." },
+      { role: "user", timestamp: 2, content: "What does the chart say?" },
+    ];
+    create.mockResolvedValue(events([{ event_type: "interaction.completed", interaction: { status: "completed" } }]));
+    const chunks = await all(new GeminiClient("key").chatWithToolsStream(history, [], undefined, undefined, undefined, false, { previousInteractionId }));
+    expect(chunks.at(-1)?.type).toBe("done");
+    const request = create.mock.calls[0][0];
+    expect(request.previous_interaction_id).toBe(previousInteractionId);
+    if (previousInteractionId) {
+      expect(request.input).toBe(history[2].content);
+    } else {
+      expect(request.input).toEqual([
+        { type: "text", text: "[Previous conversation]\n" },
+        { type: "text", text: "\nUser: " },
+        { type: "document", mime_type: "application/pdf", data: "cGRm" },
+        { type: "image", mime_type: "image/png", data: "aW1n" },
+        { type: "text", text: history[0].content },
+        { type: "text", text: "\nAssistant: " },
+        { type: "text", text: history[1].content },
+        { type: "text", text: "\n[Current message]\n" },
+        { type: "text", text: history[2].content },
+      ]);
+    }
+  });
   it("passes model, contents and system prompt to nonstreaming chat", async () => {
     generateContent.mockResolvedValue({ text: "answer" });
     expect(await new GeminiClient("key").chat(messages, "instructions")).toBe("answer");
@@ -286,12 +316,15 @@ describe("native Google Search display contract", () => {
   async function all(stream: AsyncIterable<StreamChunk>) { const chunks: StreamChunk[] = []; for await (const chunk of stream) chunks.push(chunk); return chunks; }
   it("enables native Interactions search only for a consented display-capable Chat and retains its HTML", async () => {
     create.mockResolvedValue(events([
+      { event_type: "interaction.created", interaction: { id: "search-turn" } },
       { event_type: "step.delta", delta: { type: "text", text: "grounded answer" } },
       { event_type: "step.delta", delta: { type: "google_search_result", result: [{ search_suggestions: html }] } },
       { event_type: "interaction.completed", interaction: { status: "completed" } },
     ]));
     const chunks = await all(new GeminiClient("key", "gemini-3.5-flash-lite", undefined, "google")
-      .chatWithToolsStream(messages, [], undefined, undefined, undefined, true, { googleSearchAllowed: true }));
+      .chatWithToolsStream(messages, [], undefined, undefined, undefined, true, { googleSearchAllowed: true, previousInteractionId: "previous-turn" }));
+    expect(create.mock.calls[0][0].previous_interaction_id).toBe("previous-turn");
+    expect(chunks.at(-1)?.interactionId).toBe("search-turn");
     expect(create.mock.calls[0][0].tools).toEqual([{ type: "google_search" }]);
     expect(chunks.findIndex(chunk => chunk.type === "search_suggestions")).toBeLessThan(chunks.findIndex(chunk => chunk.type === "text"));
     expect(chunks.at(-1)?.searchSuggestions).toEqual([html]);

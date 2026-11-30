@@ -1,5 +1,6 @@
 // Japanese translations
 export const ja: Record<string, string> = {
+  "input.historyLimit": "再送する過去メッセージ数 (0〜99)",
   "live.settings": "通話設定",
   "live.showCall": "ライブ会話を表示",
   "live.title": "ライブ会話",

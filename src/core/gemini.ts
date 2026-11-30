@@ -151,8 +151,7 @@ export class GeminiClient extends GeminiGenerationClient<ModelType> {
 
   // Build Interactions API input with local history replay.
   // Used when there is no previous_interaction_id (old chats, after non-Interactions responses).
-  // Prepends conversation history as a text block, then appends the last user message
-  // (with attachments preserved) so the model has full context.
+  // Attachments are replayed alongside the turn they belong to.
   private static buildHistoryReplayInput(
     messages: Message[],
   ): string | Interactions.Content[] {

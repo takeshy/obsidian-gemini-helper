@@ -128,6 +128,10 @@ Reference files and variables by typing `@`:
 
 Attach files directly: Images (PNG, JPEG, GIF, WebP), PDFs, Text files, Audio (MP3, WAV, FLAC, AAC, Opus, OGG), Video (MP4, WebM, MOV, AVI, MKV)
 
+Gemini can use an earlier PDF or image through its conversation ID. When the plugin resends local history, it includes attachments from the messages within the replay limit.
+
+**Past messages to resend (0-99)** sets how many earlier messages the plugin includes when sending local history. At **0**, it sends only the current message. Gemini Interactions can still continue the server-side conversation by ID at any setting, including **0**. This also applies when a turn uses automatic tool and skill selection or native Google Search has disabled local autosave for the chat. Start a new chat to ask an unrelated question with a fresh context.
+
 ## Function Calling (Vault Operations)
 
 The AI can interact with your vault using these tools:

@@ -1354,12 +1354,8 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 					let stopped = false;
 
-					// Resolve previous interaction ID for Interactions API conversation chaining.
-					// Only chain when the most recent assistant message (array tail) carries an
-					// interactionId.  If it doesn't (old chat history, image generation response,
-					// CLI response, etc.) we fall back to local history replay in gemini.ts.
+					// Only the latest assistant response can continue this conversation.
 					const previousInteractionId = (() => {
-						if (settings.chatRoutingEnabled || messages.length > maxPreviousMessages) return undefined;
 						for (let i = messages.length - 1; i >= 0; i--) {
 							if (messages[i].role === "assistant") {
 								return messages[i].interactionId;  // undefined if absent → fallback

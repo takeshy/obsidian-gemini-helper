@@ -2,6 +2,7 @@ import type { SharedTranslationKey } from "obsidian-llm-hub-common/i18n";
 
 // English translations (base language)
 export const en = {
+  "input.historyLimit": "Past messages to resend (0-99)",
   "live.settings": "Call settings",
   "live.showCall": "Show live conversation",
   "live.title": "Live conversation",

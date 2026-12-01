@@ -4368,6 +4368,17 @@ button.gemini-helper-fork-btn {
 }
 
 /* Filter (or title) and the close button stay put while the list scrolls. */
+.gemini-helper-chip-group-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75em;
+  padding: 4px 8px;
+}
+.gemini-helper-chip-group-filter label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+}
 .gemini-helper-skill-dropdown-header {
   display: flex;
   align-items: center;
@@ -4395,15 +4406,9 @@ button.gemini-helper-fork-btn {
   font-size: var(--font-ui-small);
 }
 
-.gemini-helper-skill-dropdown-title {
-  flex: 1;
-  min-width: 0;
-  padding: 0 6px;
-  font-size: var(--font-ui-small);
-  color: var(--text-muted);
-}
 
 .gemini-helper-skill-dropdown-close {
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   justify-content: center;

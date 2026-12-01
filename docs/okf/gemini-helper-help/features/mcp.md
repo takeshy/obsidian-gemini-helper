@@ -10,7 +10,7 @@ timestamp: 2026-07-04T00:00:00Z
 
 MCP servers are configured in Settings -> MCP Servers with a name, Streamable HTTP URL, optional JSON headers, and an enabled flag. The Test connection action verifies the server and stores tool hints for display.
 
-In chat, users enable MCP servers from the tool settings opened by the Database icon. In workflows, the `mcp` node calls configured MCP server tools.
+In chat, users enable MCP servers from the Skills & MCP selector. In workflows, the `mcp` node calls configured MCP server tools.
 
 The MCP client implements Streamable HTTP JSON-RPC and manages `Mcp-Session-Id` sessions. Tool results can include text, images, or resources.
 

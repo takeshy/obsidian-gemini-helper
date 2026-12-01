@@ -134,13 +134,16 @@ AI 可以使用以下工具與您的 Vault 互動：
 
 ### Vault 工具模式
 
-當 AI 在聊天中處理筆記時，會使用 Vault 工具。透過附件按鈕下方的資料庫圖示（📦）控制 AI 可以使用哪些 Vault 工具：
+點選聊天輸入欄旁的資料庫圖示，選擇 AI 可以使用的 Vault 工具。
 
 | 模式 | 說明 | 可用工具 |
 |------|------|----------|
 | **Vault: 全部** | 完整存取 Vault | 所有工具 |
 | **Vault: 無搜尋** | 排除搜尋工具 | 除 `search_notes`、`list_notes` 外的所有工具 |
+| **Vault: 唯讀** | 防止變更筆記和資料夾 | 搜尋與讀取 |
 | **Vault: 關閉** | 無 Vault 存取 | 無 |
+
+<img src="docs/images/vault.png" width="492" alt="聊天中的 Vault 存取模式與自動工具選擇">
 
 **何時使用各模式：**
 
@@ -240,8 +243,10 @@ MCP（Model Context Protocol）伺服器提供額外的工具，擴充 AI 在 Va
 
 **使用 MCP 工具：**
 
-- **在聊天中：** 點選資料庫圖示（📦）開啟工具設定。依對話啟用 / 停用 MCP 伺服器。
+- **在聊天中：** 點選閃光圖示旁的 **+**，選擇技能與 MCP 伺服器。依**全部**、**技能**或 **MCP** 篩選時，已勾選的項目會保留。
 - **在工作流中：** 使用 `mcp` 節點呼叫 MCP 伺服器工具。
+
+<img src="docs/images/mcp_skills.png" width="498" alt="含搜尋欄及類型篩選的技能與 MCP 伺服器選擇面板">
 
 **工具提示：** 連線測試成功後，可用工具名稱會被儲存，並在設定和聊天介面中顯示以供參考。
 
@@ -313,12 +318,6 @@ MCP（Model Context Protocol）伺服器提供額外的工具，擴充 AI 在 Va
 這對於快速執行工作流而無需先導覽到工作流檔案非常有用。
 
 ![工作流歷史](docs/images/workflow_history.png)
-
-**匯出執行歷史：** 將執行歷史視覺化為 Obsidian Canvas 進行視覺分析。在歷史對話框中點選 **Open Canvas view** 建立 Canvas 檔案。
-
-> **注意：** Canvas 檔案會動態建立在 workspace 資料夾中。檢視後如不再需要，請手動刪除。
-
-![歷史 Canvas 檢視](docs/images/history_canvas.png)
 
 ## AI 驅動的工作流和技能建立
 
@@ -521,9 +520,11 @@ nodes:
 
 # 儀表板
 
+請啟用獨立的 [Dashboard Hub](https://github.com/takeshy/obsidian-dashboard-hub) 外掛程式來使用這些功能。
+
 用響應式小工具網格建立你專屬的**首頁/概覽頁**。儀表板是一個 `.dashboard` 檔案，它將 **Bases 檢視**、**筆記**、**網頁**、**時間軸**、**工作流輸出**和**看板**排列在可拖曳和調整大小的網格中——像開啟任何筆記一樣開啟它，即可看到可即時編輯的面板。
 
-![儀表板](docs/images/dashboard.png)
+![儀表板](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-overview.png)
 
 **建立儀表板：**
 - 命令：**「Gemini Helper: 建立儀表板」** — 在 `Dashboards/` 下建立新面板並開啟
@@ -534,8 +535,6 @@ nodes:
 ## 小工具類型
 
 在編輯模式中按一下 **+ 新增小工具** 以選擇類型：
-
-![新增小工具](docs/images/dashboard_widgets.png)
 
 | 小工具 | 顯示 | 主要設定 |
 |--------|-------|------------|
@@ -553,17 +552,11 @@ nodes:
 
 直接在儀表板上記錄帶日期的短文。Timeline 小工具支援快速文字輸入、圖片附件、篩選、釘選貼文、內嵌編輯、長文折疊以及 AI 輔助改寫。
 
-![時間軸輸入](docs/images/timeline_input.png)
-
 在新貼文編輯器或內嵌編輯器中使用 **用 AI 編輯**，無需離開儀表板即可改寫草稿：
-
-![時間軸 AI 編輯](docs/images/timeline_ai.png)
 
 ## 看板
 
 將筆記變成拖放式看板。卡片是符合 **標籤** 和/或 **資料夾** 篩選的筆記，按 frontmatter 中的 **狀態屬性** 分組到各欄。將卡片拖到另一欄即可更新該筆記的狀態——直接寫回筆記的 frontmatter。看板在 **檢視模式** 下完全可互動；無需進入編輯模式即可移動卡片。
-
-![看板](docs/images/dashboard_kanban.png)
 
 看板定義會儲存為 `Dashboards/Kanbans/` 下可重複使用的 `.kanban` YAML 檔案。既有的內嵌定義會自動遷移到該處。多個儀表板可共用同一定義；卡片順序仍由每個儀表板小工具個別保存。
 
@@ -575,21 +568,15 @@ nodes:
 
 在編輯模式下透過小工具設定進行全部設定：
 
-![看板設定](docs/images/dashboard_kanban_edit.png)
-
 ## Secret Manager
 
 Secret Manager 將每個值儲存為 Vault 中獨立的 `.encrypted` 檔案。請先在**設定 → 加密**中設定密碼；不需要啟用聊天或工作流紀錄的加密開關。
-
-![Secret Manager](docs/images/secret_manager.png)
 
 - 在選用的根資料夾（預設為 `Secrets`）中建立和整理祕密。
 - 無需解密祕密值，即可依檔名、說明或公開中繼資料搜尋。
 - 解鎖後可檢視、編輯或複製值；密碼會在目前工作階段中快取。
 - 可在詳細對話框中編輯值、說明和公開中繼資料；檔案會保持加密。
 - 明文值只在解鎖時存在於記憶體中，絕不會以未加密形式儲存到 Vault。
-
-![編輯 Secret Manager](docs/images/secret_manager_edit.png)
 
 > [!WARNING]
 > 名稱、說明、公開中繼資料和 Vault 路徑儲存在密文之外。密碼和權杖只能填入祕密值。

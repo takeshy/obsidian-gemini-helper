@@ -136,13 +136,16 @@ AI는 다음 도구를 사용하여 vault와 상호작용할 수 있습니다:
 
 ### Vault 도구 모드
 
-AI가 Chat에서 노트를 처리할 때 Vault 도구를 사용합니다. 첨부 버튼 아래의 데이터베이스 아이콘(📦)을 통해 AI가 사용할 수 있는 Vault 도구를 제어합니다:
+채팅 입력란 옆의 데이터베이스 아이콘을 눌러 AI가 사용할 Vault 도구를 선택합니다.
 
 | 모드 | 설명 | 사용 가능한 도구 |
 |------|------|------------------|
 | **Vault: 전체** | 전체 Vault 접근 | 모든 도구 |
 | **Vault: 검색 제외** | 검색 도구 제외 | `search_notes`, `list_notes` 제외 전체 |
+| **Vault: 읽기 전용** | 노트 및 폴더 변경 방지 | 검색 및 읽기 |
 | **Vault: 끄기** | Vault 접근 없음 | 없음 |
+
+<img src="docs/images/vault.png" width="492" alt="채팅의 Vault 접근 모드 및 자동 도구 선택 메뉴">
 
 **각 모드 사용 시기:**
 
@@ -242,8 +245,10 @@ MCP(Model Context Protocol) 서버는 Vault 작업 이외의 AI 기능을 확장
 
 **MCP 도구 사용:**
 
-- **채팅에서:** 데이터베이스 아이콘(📦)을 클릭하여 도구 설정을 엽니다. 대화별로 MCP 서버를 활성화/비활성화할 수 있습니다.
+- **채팅에서:** 반짝임 아이콘 옆의 **+**를 눌러 스킬과 MCP 서버를 선택합니다. **전체**, **스킬**, **MCP**로 목록을 필터링해도 선택은 유지됩니다.
 - **워크플로우에서:** `mcp` 노드를 사용하여 MCP 서버 도구를 호출합니다.
+
+<img src="docs/images/mcp_skills.png" width="498" alt="검색창과 유형 필터가 있는 스킬 및 MCP 서버 선택 창">
 
 **도구 힌트:** 연결 테스트 성공 후 사용 가능한 도구 이름이 저장되어 설정과 채팅 UI 모두에 표시됩니다.
 
@@ -335,12 +340,6 @@ Markdown 파일에서 직접 자동화된 다단계 워크플로우를 구축합
 워크플로우 파일로 먼저 이동하지 않고도 빠르게 워크플로우를 실행할 수 있어 유용합니다.
 
 ![Workflow History](docs/images/workflow_history.png)
-
-**실행 기록 내보내기:** 실행 기록을 Obsidian Canvas로 시각적 분석. History 모달에서 **Open Canvas view**를 클릭하여 Canvas 파일을 생성.
-
-> **참고:** Canvas 파일은 workspace 폴더에 동적으로 생성됩니다. 확인 후 더 이상 필요하지 않으면 수동으로 삭제하세요.
-
-![History Canvas View](docs/images/history_canvas.png)
 
 ## AI 기반 워크플로우 & 스킬 생성
 
@@ -542,9 +541,11 @@ Obsidian 이벤트에 의해 워크플로우가 자동으로 트리거될 수 �
 
 # 대시보드
 
+이 기능을 사용하려면 별도 플러그인인 [Dashboard Hub](https://github.com/takeshy/obsidian-dashboard-hub)를 활성화하세요.
+
 위젯의 반응형 그리드로 나만의 **홈/개요 페이지**를 구성합니다. 대시보드는 `.dashboard` 파일로, **Bases 뷰**, **파일**, **읽기 메모**, **웹 페이지**, **타임라인**, **워크플로 출력**, **칸반 보드**를 드래그·리사이즈 가능한 그리드에 배치합니다. 일반 노트처럼 열기만 하면 실시간으로 편집 가능한 보드가 표시됩니다.
 
-![대시보드](docs/images/dashboard.png)
+![대시보드](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-overview.png)
 
 **대시보드 만들기:**
 - 명령: **"Gemini Helper: 대시보드 만들기"** — `Dashboards/` 아래에 새 보드를 만들고 엽니다
@@ -552,13 +553,11 @@ Obsidian 이벤트에 의해 워크플로우가 자동으로 트리거될 수 �
 
 **편집:** 대시보드는 더 이상 별도의 편집 모드가 필요하지 않습니다. 위젯을 드래그하여 이동하고, 오른쪽 아래 핸들을 드래그하여 크기를 조절하며, 각 위젯의 톱니바퀴 아이콘으로 설정에 접근하고, 툴바의 **+ 위젯 추가**로 위젯을 더 추가할 수 있습니다. 각 위젯에는 최대화 버튼도 있어, 클릭하면 해당 위젯만 표시되고 복원 아이콘을 클릭하면 일반 그리드로 돌아갑니다. 모든 편집은 자동으로 저장됩니다.
 
-![위젯 배치](docs/images/dashboard_arrange.gif)
+![위젯 배치](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-arrange.gif)
 
 ## 위젯 유형
 
 **+ 위젯 추가**를 클릭하여 유형을 선택합니다:
-
-![위젯 추가](docs/images/dashboard_widgets.png)
 
 | 위젯 | 표시 내용 | 주요 설정 |
 |--------|-------|------------|
@@ -573,11 +572,9 @@ Obsidian 이벤트에 의해 워크플로우가 자동으로 트리거될 수 �
 
 **File** 위젯은 노트와 문서를 읽는 화면입니다. Markdown/텍스트/HTML 파일은 인라인으로 렌더링되고, 이미지는 그대로 표시되며, PDF/EPUB는 연속 읽기 보기를 사용합니다. 텍스트를 선택하고 우클릭하면 **복사**, **AI에게 질문**, **메모에 추가**를 할 수 있습니다. 메모는 대시보드 데이터 옆의 `Dashboards/Memos/`에 저장되며, 가능한 경우 인용된 텍스트로 돌아가는 링크를 유지하고, 메모 패널에서 편집하거나 삭제할 수 있습니다. 메모 인용문을 클릭하면 원본 위치로 이동하며, 메모 패널이 열려 있는 동안에는 문서에서 메모 범위가 강조 표시됩니다.
 
-![File 위젯 메모](docs/images/dashboard_memo.gif)
+![File 위젯 메모](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-memos.gif)
 
 **MemoList** 위젯은 대시보드 전체의 메모 파일을 목록으로 표시합니다. 행을 클릭해도 다른 곳으로 이동하지 않고, 해당 위젯이 최대화되며 선택한 파일이 메모 패널과 함께 열립니다. 위젯을 복원하면 다시 MemoList로 돌아갑니다.
-
-![MemoList 위젯](docs/images/memolist.png)
 
 **Base** 및 **Workflow** 위젯에는 설정 패널을 떠나지 않고 기반 `.base` 파일이나 워크플로를 만들 수 있는 **AI로 만들기** 버튼이 있습니다. Base 위젯은 `.base` 파일을 만들거나 선택하고, 선택한 뷰의 표시 유형, 순서, 정렬, 제한, 필터, 카드 이미지, 목록 들여쓰기, 원시 YAML을 대시보드 설정 패널에서 직접 편집할 수도 있습니다. AI 편집에서는 적용 전에 제안된 `.base` 변경 사항이 diff로 표시됩니다.
 
@@ -585,17 +582,11 @@ Obsidian 이벤트에 의해 워크플로우가 자동으로 트리거될 수 �
 
 날짜가 있는 짧은 게시물을 대시보드에서 바로 기록합니다. Timeline 위젯은 빠른 텍스트 입력, 이미지 첨부, 필터, 고정 게시물, 인라인 편집, 긴 게시물 접기, AI 기반 리라이트를 지원합니다.
 
-![타임라인 입력](docs/images/timeline_input.png)
-
 composer 또는 인라인 편집기의 **AI로 편집** 으로 대시보드를 떠나지 않고 초안을 리라이트할 수 있습니다:
-
-![타임라인 AI 편집](docs/images/timeline_ai.png)
 
 ## 칸반 보드
 
 노트를 드래그 앤 드롭 보드로 바꿉니다. 카드는 **태그** 및/또는 **폴더** 필터에 일치하는 노트이며, frontmatter의 **상태 속성**에 따라 열로 그룹화됩니다. 카드를 다른 열로 드래그하면 해당 노트의 상태가 업데이트되어 노트의 frontmatter에 직접 기록됩니다. 보드는 대시보드에서 바로 완전히 상호작용할 수 있습니다.
-
-![칸반 보드](docs/images/dashboard_kanban.png)
 
 보드 정의는 `Dashboards/Kanbans/` 아래의 재사용 가능한 `.kanban` YAML 파일로 저장됩니다. 기존 인라인 정의는 자동으로 그곳으로 마이그레이션됩니다. 여러 대시보드가 같은 정의를 공유할 수 있으며 카드 순서는 각 대시보드 위젯에 개별적으로 유지됩니다.
 
@@ -607,21 +598,15 @@ composer 또는 인라인 편집기의 **AI로 편집** 으로 대시보드를 �
 
 위젯 설정에서 모든 것을 구성할 수 있습니다:
 
-![칸반 설정](docs/images/dashboard_kanban_edit.png)
-
 ## Secret Manager
 
 Secret Manager는 각 값을 별도의 `.encrypted` vault 파일로 저장합니다. 먼저 **설정 → 암호화**에서 비밀번호를 설정하세요. 채팅 및 워크플로우 로그 암호화 스위치는 켤 필요가 없습니다.
-
-![Secret Manager](docs/images/secret_manager.png)
 
 - 선택적 루트 폴더(기본값 `Secrets`)에서 비밀을 생성하고 정리합니다.
 - 비밀 값을 복호화하지 않고 파일 이름, 설명 또는 공개 메타데이터로 검색합니다.
 - 값을 조회, 편집 또는 복사하려면 잠금을 해제합니다. 비밀번호는 현재 세션 동안 캐시됩니다.
 - 상세 대화 상자에서 값, 설명, 공개 메타데이터를 편집합니다. 파일은 암호화된 상태로 유지됩니다.
 - 평문 값은 잠금 해제 중 메모리에서만 사용되며 vault에 암호화되지 않은 상태로 저장되지 않습니다.
-
-![Secret Manager 편집](docs/images/secret_manager_edit.png)
 
 > [!WARNING]
 > 이름, 설명, 공개 메타데이터 및 vault 경로는 암호문 외부에 저장됩니다. 비밀번호와 토큰은 반드시 비밀 값에만 입력하세요.

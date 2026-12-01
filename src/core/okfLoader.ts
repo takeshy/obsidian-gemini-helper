@@ -13,6 +13,7 @@ export {
   getBuiltinOkfBundle,
   isBuiltinOkfBundleId,
   discoverOkfBundles,
+  loadOkfRoutingIndexes,
   buildBuiltinOkfSystemPrompt,
   buildOkfSystemPrompt,
   readOkfDocument,

@@ -136,13 +136,16 @@ L'AI può interagire con il tuo vault usando questi strumenti:
 
 ### Modalità Strumenti Vault
 
-Quando l'AI gestisce le note nella Chat, utilizza gli strumenti Vault. Controlla quali strumenti del vault può usare l'AI tramite l'icona del database (📦) sotto il pulsante allegati:
+Fai clic sull’icona del database accanto al campo di testo per scegliere gli strumenti del vault che l’IA può usare.
 
 | Modalità | Descrizione | Strumenti Disponibili |
 |----------|-------------|----------------------|
 | **Vault: Tutti** | Accesso completo al vault | Tutti gli strumenti |
 | **Vault: Senza ricerca** | Esclude gli strumenti di ricerca | Tutti tranne `search_notes`, `list_notes` |
+| **Vault: Sola lettura** | Impedisce modifiche a note e cartelle | Ricerca e lettura |
 | **Vault: Disattivato** | Nessun accesso al vault | Nessuno |
+
+<img src="docs/images/vault.png" width="492" alt="Modalità di accesso al vault e selezione automatica degli strumenti nella chat">
 
 **Quando usare ogni modalità:**
 
@@ -242,8 +245,10 @@ I server MCP (Model Context Protocol) forniscono strumenti aggiuntivi che estend
 
 **Utilizzo degli strumenti MCP:**
 
-- **Nella chat:** Clicca sull'icona del database (📦) per aprire le impostazioni degli strumenti. Abilita/disabilita i server MCP per conversazione.
+- **Nella chat:** Fai clic su **+** accanto all’icona delle scintille per scegliere le skill e i server MCP. La selezione viene mantenuta quando filtri per **Tutti**, **Skill** o **MCP**.
 - **Nei workflow:** Usa il nodo `mcp` per chiamare gli strumenti del server MCP.
+
+<img src="docs/images/mcp_skills.png" width="498" alt="Selettore di skill e server MCP con ricerca e filtri">
 
 **Suggerimenti strumenti:** Dopo un test di connessione riuscito, i nomi degli strumenti disponibili vengono salvati e visualizzati sia nelle impostazioni che nell'interfaccia della chat.
 
@@ -335,12 +340,6 @@ Usa il comando "Gemini Helper: Run Workflow" per navigare ed eseguire workflow d
 Questo è utile per eseguire rapidamente workflow senza dover prima navigare al file del workflow.
 
 ![Cronologia Workflow](docs/images/workflow_history.png)
-
-**Esporta cronologia esecuzione:** Visualizza la cronologia di esecuzione come Canvas Obsidian per analisi visiva. Clicca su **Open Canvas view** nel modal Cronologia per creare un file Canvas.
-
-> **Nota:** I file Canvas vengono creati dinamicamente nella cartella workspace. Eliminali manualmente dopo la revisione se non sono più necessari.
-
-![Vista Cronologia Canvas](docs/images/history_canvas.png)
 
 ## Creazione di Workflow e Skill con AI
 
@@ -542,9 +541,11 @@ I workflow possono essere attivati automaticamente dagli eventi di Obsidian:
 
 # Dashboard
 
+Per usare queste funzioni, attiva il plugin separato [Dashboard Hub](https://github.com/takeshy/obsidian-dashboard-hub).
+
 Crea una **pagina home / panoramica** personale da una griglia responsiva di widget. Una dashboard è un file `.dashboard` che organizza **viste Bases**, **file**, **promemoria di lettura**, **pagine web**, **timeline**, **output di workflow** e **bacheche Kanban** in una griglia trascinabile e ridimensionabile — aprila come qualsiasi nota per vedere una bacheca live e modificabile.
 
-![Dashboard](docs/images/dashboard.png)
+![Dashboard](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-overview.png)
 
 **Creare una dashboard:**
 - Comando: **«Gemini Helper: Crea dashboard»** — crea una nuova board in `Dashboards/` e la apre
@@ -552,13 +553,11 @@ Crea una **pagina home / panoramica** personale da una griglia responsiva di wid
 
 **Modifica:** Le dashboard non richiedono più una modalità di modifica separata. Trascina i widget per spostarli, trascina la maniglia in basso a destra per ridimensionarli, usa l'icona a ingranaggio su ogni widget per le impostazioni e usa **+ Aggiungi widget** nella barra degli strumenti per aggiungerne altri. Ogni widget ha anche un pulsante di massimizzazione: cliccandolo viene mostrato solo quel widget, e l'icona di ripristino torna alla griglia normale. Tutte le modifiche vengono salvate automaticamente.
 
-![Organizzare i widget](docs/images/dashboard_arrange.gif)
+![Organizzare i widget](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-arrange.gif)
 
 ## Tipi di widget
 
 Fai clic su **+ Aggiungi widget** per scegliere un tipo:
-
-![Aggiungi widget](docs/images/dashboard_widgets.png)
 
 | Widget | Mostra | Configurazione chiave |
 |--------|-------|------------|
@@ -573,11 +572,9 @@ Fai clic su **+ Aggiungi widget** per scegliere un tipo:
 
 Il widget **File** è la superficie di lettura per note e documenti. I file Markdown/testo/HTML vengono renderizzati inline, le immagini vengono mostrate direttamente e i PDF/EPUB usano viste di lettura continua. Seleziona del testo e fai clic destro per **Copia**, **Chiedi all'IA** o **Aggiungi a memo**. I memo sono memorizzati accanto ai dati della dashboard in `Dashboards/Memos/`, mantengono link al testo citato quando possibile e possono essere modificati o eliminati dal pannello memo. Cliccando su una citazione di un memo si torna alla posizione di origine; mentre il pannello memo è aperto, gli intervalli dei memo sono evidenziati nel documento.
 
-![Memo del widget File](docs/images/dashboard_memo.gif)
+![Memo del widget File](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-memos.gif)
 
 Il widget **MemoList** elenca i file di memo in tutta la dashboard. Cliccare su una riga non porta via dalla pagina; massimizza quel widget e apre il file selezionato con il suo pannello memo. Ripristinare il widget torna al MemoList.
-
-![Widget MemoList](docs/images/memolist.png)
 
 I widget **Base** e **Workflow** includono un pulsante **Crea con l'IA** per creare il file `.base` o il workflow sottostante senza lasciare il pannello delle impostazioni. Per una base, l'IA può ispezionare le note con strumenti di sola lettura prima della creazione, e **Modifica con l'IA** mostra un diff con un campo per istruzioni aggiuntive per rifinire prima di applicare.
 
@@ -585,17 +582,11 @@ I widget **Base** e **Workflow** includono un pulsante **Crea con l'IA** per cre
 
 Cattura brevi post datati direttamente in una dashboard. I widget Timeline supportano inserimento rapido del testo, immagini allegate, filtri, post fissati, modifica inline, post lunghi comprimibili e riscrittura assistita dall'IA.
 
-![Input Timeline](docs/images/timeline_input.png)
-
 Usa **Modifica con l'IA** dal composer o dall'editor inline per riscrivere una bozza senza lasciare la dashboard:
-
-![Modifica Timeline con IA](docs/images/timeline_ai.png)
 
 ## Board Kanban
 
 Trasforma le note in una board drag-and-drop. Le schede sono note che corrispondono a un filtro per **tag** e/o **cartella**, raggruppate in colonne in base a una **proprietà di stato** del frontmatter. Trascina una scheda in un'altra colonna per aggiornare lo stato di quella nota — scritto direttamente nel frontmatter della nota. La board è completamente interattiva direttamente sulla dashboard.
-
-![Board Kanban](docs/images/dashboard_kanban.png)
 
 Le definizioni delle board vengono salvate come file YAML `.kanban` riutilizzabili in `Dashboards/Kanbans/`. Le definizioni inline esistenti vengono migrate lì automaticamente. Più dashboard possono condividere la stessa definizione; l'ordine delle schede resta locale a ciascun widget.
 
@@ -607,21 +598,15 @@ Le definizioni delle board vengono salvate come file YAML `.kanban` riutilizzabi
 
 Configura tutto dalle impostazioni del widget:
 
-![Impostazioni Kanban](docs/images/dashboard_kanban_edit.png)
-
 ## Secret Manager
 
 Secret Manager salva ogni valore come file `.encrypted` separato nel vault. Configura prima una password in **Impostazioni → Crittografia**; non è necessario attivare gli interruttori di cifratura di chat o workflow.
-
-![Secret Manager](docs/images/secret_manager.png)
 
 - Crea e organizza segreti in una cartella radice opzionale (`Secrets` per impostazione predefinita).
 - Cerca per nome file, descrizione o metadati pubblici senza decifrare i valori segreti.
 - Sblocca i valori per visualizzarli, modificarli o copiarli; la password viene memorizzata per la sessione corrente.
 - Modifica valore, descrizione e metadati pubblici dalla finestra di dettaglio; il file resta cifrato.
 - I valori in chiaro vengono usati solo in memoria e non vengono mai salvati senza cifratura nel vault.
-
-![Modifica Secret Manager](docs/images/secret_manager_edit.png)
 
 > [!WARNING]
 > Nomi, descrizioni, metadati pubblici e percorsi del vault sono memorizzati fuori dal testo cifrato. Inserisci password e token esclusivamente nel valore segreto.

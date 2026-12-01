@@ -52,8 +52,12 @@ export const ja: Record<string, string> = {
   "live.searchingFiles": "ファイルを検索中…",
   "live.readingFile": "ファイルを参照中…",
 
+  "input.skillsAndMcp": "スキル・MCP",
+  "input.filterAll": "すべて",
+  "input.filterSkills": "スキル",
+  "input.autoToolSelection": "自動ツール選択",
   "settings.chatRouting": "メッセージごとにツールとスキルを選ぶ",
-  "settings.chatRouting.desc": "Web検索・Vaultツール・RAG検索・OKFバンドルにはチャットで指定した設定が適用されます。テキストの回答前に、Geminiの判定モデルがスキル・MCPサーバー・JavaScript実行・ワークフロー仕様の取得から必要なものを選びます。",
+  "settings.chatRouting.desc": "選択済みのスキル・MCP・OKFは必ず含めます。判定サービスにメッセージ・直近の会話・添付名・追加候補の説明とOKFの索引を送信し、必要なものをそのターンだけ追加します。Web検索・Vaultツール・RAG検索はチャットの設定に従います。追加のAPI料金がかかる場合があります。",
   "settings.webSearch.google.desc": "ChatでGoogle検索を有効にすると、その会話の自動保存を停止します。手動保存は可能です。",
   "settings.webSearch.disabled.desc": "Web検索は無効です。",
   "settings.webSearch.tavily.desc": "function callingでbasic検索を実行し、最大5件を取得します。検索はツール呼び出し回数の制限に含まれます。",

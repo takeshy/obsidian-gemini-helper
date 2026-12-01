@@ -1,4 +1,4 @@
-import { resolveChatFileMentions, messagesForModel, FILE_MENTION_TOOL_PROMPT, forkChatAt } from "obsidian-llm-hub-common/chat";
+import { resolveChatFileMentions, FILE_MENTION_TOOL_PROMPT, forkChatAt } from "obsidian-llm-hub-common/chat";
 import { restrictChatToolCalls, routeChatCapabilities } from "src/core/chatRouting";
 import { requestGoogleSearchConsent } from "src/core/groundingConsent";
 import { GoogleSearchConsentModal } from "./GoogleSearchConsentModal";
@@ -82,7 +82,7 @@ import {
 } from "obsidian-llm-hub-common/chat";
 import { discoverSkills, loadSkill, buildSkillSystemPrompt, buildChatSystemPromptSuffix, watchSkillFiles, collectSkillWorkflows, type SkillMetadata, type LoadedSkill, type SkillWorkflowRef } from "src/core/skillsLoader";
 import { resolveAgentPluginMcpServers } from "src/core/agentPlugins";
-import { buildBuiltinOkfSystemPrompt, buildOkfSystemPrompt, discoverOkfBundles, getBuiltinOkfBundle, isBuiltinOkfBundleId, type OkfBundle } from "src/core/okfLoader";
+import { loadOkfRoutingIndexes, buildBuiltinOkfSystemPrompt, buildOkfSystemPrompt, discoverOkfBundles, getBuiltinOkfBundle, isBuiltinOkfBundleId, type OkfBundle } from "src/core/okfLoader";
 import { executeReadOkfDocumentTool, READ_OKF_DOCUMENT_TOOL, READ_OKF_DOCUMENT_TOOL_NAME } from "src/core/okfDocumentTool";
 import { GET_WORKFLOW_SPEC_TOOL, GET_WORKFLOW_SPEC_TOOL_NAME, handleGetWorkflowSpec } from "src/workflow/workflowSpec";
 import { DEFAULT_BUILTIN_SKILL_IDS, builtinFolderPath, restoredSkillPaths, prunedSkillPaths, getBuiltinSkillMetadata, fileSkillFor, type FileSkill } from "src/core/builtinSkills";
@@ -91,7 +91,7 @@ import { promptForDialog } from "./workflow/DialogPromptModal";
 import { t } from "src/i18n";
 import LiveConversation from "./LiveConversation";
 import { LiveChatHistory } from "./liveChatHistory";
-import { PAID_RATE_LIMIT_RETRY_DELAYS_MS, buildErrorMessage, limitConversationHistory, shouldUseImageModel, type ChatHistory } from "./chat/chatUtils";
+import { PAID_RATE_LIMIT_RETRY_DELAYS_MS, buildErrorMessage, prepareGeminiChatHistory, shouldUseImageModel, type ChatHistory } from "./chat/chatUtils";
 import {
 	parseMarkdownToMessages,
 	formatHistoryDate,
@@ -1116,19 +1116,22 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 				if (vaultToolsEnabled) {
 					candidateTools.push(EXECUTE_JAVASCRIPT_TOOL, GET_WORKFLOW_SPEC_TOOL);
 				}
-				if (!isImageGeneration && activeOkfBundleIds.length) candidateTools.push(READ_OKF_DOCUMENT_TOOL);
 				if (allowRag && selectedRagSetting && !isImageGeneration) {
 					candidateTools.push({ name: "file_search", description: `Search the selected RAG store: ${selectedRagSetting}`, parameters: { type: "object", properties: {} } });
 				}
 				const requestedSkill = skillPath ?? currentSlashCommandRef.current?.skillPath ?? undefined;
 				const skillPaths = getEffectiveSkillPathsForSend(requestedSkill);
 				const candidates = {
+					okfBundleIds: activeOkfBundleIds,
 					tools: candidateTools, skills: availableSkills.filter(s => skillPaths.includes(s.folderPath)),
 					servers: isImageGeneration ? [] : mcpServers.filter(server => server.enabled),
 					webSearch: requestWebSearch && supportsWebSearch(allowedModel),
 				};
 				const selected = isImageGeneration ? { ...candidates, routed: false } : await routeChatCapabilities(candidates, {
-					message: userMessage, history: messages.slice(Math.max(0, messages.length - maxPreviousMessages)), requestedSkill, signal: abortController.signal,
+					availableSkills, availableOkfBundleIds: okfBundles.map(bundle => bundle.id),
+					availableServers: mcpServers,
+					loadOkfIndexes: ids => loadOkfRoutingIndexes(plugin.app, getOkfRoot(), ids),
+					message: userMessage, history: messages.slice(Math.max(0, messages.length - maxPreviousMessages)), signal: abortController.signal,
 				}, settings).catch(error => {
 					if (abortController.signal.aborted) return null;
 					throw error;
@@ -1145,7 +1148,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 				const hasTool = (name: string) => selected.tools.some(tool => tool.name === name);
 				const requestRagEnabled = hasTool("file_search");
 				const loadedSkillsList = selected.skills.map(skill => loadSkill(plugin.app, skill));
-				const dependencies = resolveAgentPluginMcpServers(mcpServers.filter(server => !server.enabled),
+				const dependencies = isImageGeneration ? [] : resolveAgentPluginMcpServers(mcpServers.filter(server => !server.enabled && !selected.servers.some(chosen => chosen.name === server.name)),
 					selected.skills.map(skill => skill.folderPath), settings.agentPlugins).filter(server => server.enabled);
 				const enabledMcpServers = [...selected.servers, ...dependencies];
 				const runStreamOnce = async () => {
@@ -1169,6 +1172,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					mcpCleanupRef.executor = mcpToolExecutor ?? null;
 
 					const tools = [...selected.tools.filter(tool => tool.name !== "file_search"), ...mcpTools];
+					if (!isImageGeneration && selected.okfBundleIds.length) tools.push(READ_OKF_DOCUMENT_TOOL);
 					if (vaultToolsEnabled && loadedSkillsList.some(s => s.workflows.length > 0)) tools.push(skillWorkflowTool);
 
 					// Create context for RAG tools (Obsidian tools only)
@@ -1200,7 +1204,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						: new Map<string, { skill: LoadedSkill; workflowRef: SkillWorkflowRef; vaultPath: string }>();
 
 					// Combined tool executor that routes to Obsidian, MCP, or Skill Workflow based on tool name
-					const baseToolExecutor = (obsidianToolExecutor || mcpToolExecutor || skillWorkflowMap.size > 0 || activeOkfBundleIds.length > 0)
+					const baseToolExecutor = (obsidianToolExecutor || mcpToolExecutor || skillWorkflowMap.size > 0 || selected.okfBundleIds.length > 0)
 						? async (name: string, args: Record<string, unknown>) => {
 							// MCP tools start with "mcp_"
 							if (name.startsWith("mcp_") && mcpToolExecutor) {
@@ -1239,7 +1243,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 								return executeReadOkfDocumentTool(
 									plugin.app,
 									getOkfRoot(),
-									activeOkfBundleIds,
+									selected.okfBundleIds,
 									typeof args.bundleId === "string" ? args.bundleId : "",
 									typeof args.path === "string" ? args.path : "",
 								);
@@ -1328,13 +1332,13 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						}
 					}
 
-					const builtinOkfActive = activeOkfBundleIds.some(id => isBuiltinOkfBundleId(id));
+					const builtinOkfActive = selected.okfBundleIds.some(id => isBuiltinOkfBundleId(id));
 					if (builtinOkfActive) {
 						systemPrompt += buildBuiltinOkfSystemPrompt();
 					}
 
 					const okfRoot = getOkfRoot();
-					const externalOkfBundleIds = activeOkfBundleIds.filter(id => !isBuiltinOkfBundleId(id));
+					const externalOkfBundleIds = selected.okfBundleIds.filter(id => !isBuiltinOkfBundleId(id));
 					if (okfRoot && externalOkfBundleIds.length > 0) {
 						systemPrompt += await buildOkfSystemPrompt(plugin.app, okfRoot, externalOkfBundleIds);
 					}
@@ -1345,7 +1349,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					// date and time (computed per request so it survives midnight).
 					systemPrompt += await buildChatSystemPromptSuffix(plugin.app, candidates.skills);
 
-					const allMessages = messagesForModel(limitConversationHistory([...messages, userMessage], maxPreviousMessages));
+					const { messages: allMessages, previousInteractionId } = prepareGeminiChatHistory(messages, userMessage, maxPreviousMessages);
 
 					// Use streaming with tools
 					// Everything the stream says, gathered by the shared accumulator.
@@ -1353,16 +1357,6 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					const startTime = Date.now();
 
 					let stopped = false;
-
-					// Only the latest assistant response can continue this conversation.
-					const previousInteractionId = (() => {
-						for (let i = messages.length - 1; i >= 0; i--) {
-							if (messages[i].role === "assistant") {
-								return messages[i].interactionId;  // undefined if absent → fallback
-							}
-						}
-						return undefined;
-					})();
 
 					// Web search is added by the client as a function tool.
 					const effectiveTools = tools;
@@ -1866,6 +1860,13 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						reasoningEffort={selectedReasoningEffort}
 						reasoningEffortOptions={reasoningEffortOptions}
 						onReasoningEffortChange={handleReasoningEffortChange}
+						autoToolSelection={plugin.settings.googleApiKey.trim() ? {
+							enabled: plugin.settings.chatRoutingEnabled,
+							onChange: enabled => {
+								plugin.settings.chatRoutingEnabled = enabled;
+								void plugin.saveSettings();
+							},
+						} : undefined}
 						mcpServers={mcpServers}
 						onMcpServerToggle={handleMcpServerToggle}
 						okfBundles={okfBundles}

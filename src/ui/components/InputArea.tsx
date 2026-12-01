@@ -2,7 +2,7 @@ import { formatComposerMention } from "obsidian-llm-hub-common/chat";
 import { CollapsedInput } from "obsidian-llm-hub-common";
 import ModelSelector from "./ModelSelector";
 import { InputArea as SharedInputArea } from "obsidian-llm-hub-common";
-import { Composer, Autocomplete, Attachments, VaultToolControl, EnabledMcpServers, ChipRow, ReadAloudChip, VoiceConversationChip, InputButtons, SearchSelector, ModelRow, ModelDropdown } from "obsidian-llm-hub-common";
+import { Composer, Autocomplete, Attachments, VaultToolControl, ChipRow, ReadAloudChip, VoiceConversationChip, InputButtons, SearchSelector, ModelRow, ModelDropdown } from "obsidian-llm-hub-common";
 import { useState, useRef, useEffect, type ClipboardEvent, KeyboardEvent, ChangeEvent, forwardRef, useImperativeHandle } from "react";
 import { Eye } from "lucide-react";
 import { Notice, Platform, type App } from "obsidian";
@@ -52,6 +52,7 @@ interface InputAreaProps {
   reasoningEffort: ReasoningEffort;
   reasoningEffortOptions: ReasoningEffort[]; // Empty when the model has no configurable thinking
   onReasoningEffortChange: (effort: ReasoningEffort) => void;
+  autoToolSelection?: { enabled: boolean; onChange: (enabled: boolean) => void };
   mcpServers: McpServerConfig[]; // MCP server configurations
   onMcpServerToggle: (serverName: string, enabled: boolean) => void; // Per-server toggle handler
   okfBundles: OkfBundle[]; // Discovered OKF knowledge bundles (empty when OKF is off)
@@ -122,6 +123,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
   reasoningEffort,
   reasoningEffortOptions,
   onReasoningEffortChange,
+  autoToolSelection,
   mcpServers,
   onMcpServerToggle,
   okfBundles,
@@ -618,20 +620,6 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
           onEnd={voiceConversation.end}
         />}
 
-        {/* MCP servers enabled for this chat */}
-        {!isCollapsed && (
-          <EnabledMcpServers
-            classPrefix="gemini-helper"
-            disabled={isLoading || vaultToolModeOnlyNone}
-            onDisable={(id) => onMcpServerToggle(id, false)}
-            servers={mcpServers.filter((server) => server.enabled).map((server) => ({
-              id: server.name,
-              name: server.name,
-              title: t("input.mcpServerEnabled", { name: server.name }),
-              removeTitle: t("input.mcpServerDisable", { name: server.name }),
-            }))}
-          />
-        )}
       </ChipRow>
 
       {/* Pending attachments display */}
@@ -691,21 +679,8 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
             mode={vaultToolMode}
             onModeChange={onVaultToolModeChange}
             lockedTo={vaultToolModeOnlyNone ? "none" : undefined}
-            mcp={{
-              label: t("input.mcpServersLabel"),
-              onToggle: onMcpServerToggle,
-              servers: mcpServers.map((server) => {
-                const toolCount = server.toolHints?.length || 0;
-                return {
-                  id: server.name,
-                  name: server.name,
-                  enabled: server.enabled,
-                  hint: toolCount > 0
-                    ? t("input.mcpToolHint", { count: String(toolCount), tools: server.toolHints?.slice(0, 3).join(", ") + (toolCount > 3 ? ", ..." : "") })
-                    : "",
-                  toolsTitle: server.toolHints?.join(", ") || "",
-                };
-              }),
+            autoToolSelection={autoToolSelection && {
+              ...autoToolSelection, label: t("input.autoToolSelection"), description: t("settings.chatRouting.desc"),
             }}
             historyLimit={{
               label: t("input.historyLimit"),
@@ -805,8 +780,11 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
           />
         </ModelRow>
       )}
-      {!isCollapsed && availableSkills.length > 0 && (
+      {!isCollapsed && (availableSkills.length > 0 || mcpServers.length > 0) && (
         <SkillSelector
+          servers={mcpServers}
+          onToggleServer={onMcpServerToggle}
+          mcpDisabled={vaultToolModeOnlyNone || isImageGenerationModel(model)}
           skills={availableSkills}
           activeSkillPaths={activeSkillPaths}
           onToggleSkill={onToggleSkill}

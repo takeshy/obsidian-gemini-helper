@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GeminiClient } from "./gemini";
+import { prepareGeminiChatHistory } from "../ui/components/chat/chatUtils";
 import { DEFAULT_WEB_SEARCH_SETTINGS } from "./webSearch";
 import { requestUrl } from "obsidian";
 vi.mock("obsidian", async importOriginal => ({ ...await importOriginal<typeof import("obsidian")>(), requestUrl: vi.fn() }));
@@ -92,21 +93,26 @@ describe("Gemini shared runner wiring", () => {
     for await (const chunk of stream) chunks.push(chunk);
     return chunks;
   }
-  it.each([undefined, "previous-id"])("sends a text follow-up with previousInteractionId=%s", async previousInteractionId => {
+  it.each([
+    { limit: 0, storedId: "previous-id", expectedId: undefined },
+    { limit: 1, storedId: "previous-id", expectedId: "previous-id" },
+    { limit: 2, storedId: undefined, expectedId: undefined },
+  ])("sends a follow-up with history limit $limit and stored ID $storedId", async ({ limit, storedId, expectedId }) => {
     const history: Message[] = [
       { role: "user", timestamp: 0, content: "Compare the files.", attachments: [
         { name: "report.pdf", type: "pdf", mimeType: "application/pdf", data: "cGRm" },
         { name: "chart.png", type: "image", mimeType: "image/png", data: "aW1n" },
       ] },
-      { role: "assistant", timestamp: 1, content: "They show the same chart." },
+      { role: "assistant", timestamp: 1, content: "They show the same chart.", interactionId: storedId },
       { role: "user", timestamp: 2, content: "What does the chart say?" },
     ];
     create.mockResolvedValue(events([{ event_type: "interaction.completed", interaction: { status: "completed" } }]));
-    const chunks = await all(new GeminiClient("key").chatWithToolsStream(history, [], undefined, undefined, undefined, false, { previousInteractionId }));
+    const { messages, previousInteractionId } = prepareGeminiChatHistory(history.slice(0, 2), history[2], limit);
+    const chunks = await all(new GeminiClient("key").chatWithToolsStream(messages, [], undefined, undefined, undefined, false, { previousInteractionId }));
     expect(chunks.at(-1)?.type).toBe("done");
     const request = create.mock.calls[0][0];
-    expect(request.previous_interaction_id).toBe(previousInteractionId);
-    if (previousInteractionId) {
+    expect(request.previous_interaction_id).toBe(expectedId);
+    if (limit === 0 || expectedId) {
       expect(request.input).toBe(history[2].content);
     } else {
       expect(request.input).toEqual([

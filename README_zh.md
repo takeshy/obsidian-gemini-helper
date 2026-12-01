@@ -136,13 +136,16 @@ AI 可以使用以下工具与您的仓库交互：
 
 ### Vault 工具模式
 
-当 AI 在聊天中处理笔记时，它会使用 Vault 工具。通过附件按钮下方的数据库图标（📦）控制 AI 可以使用哪些 Vault 工具：
+点击聊天输入框旁的数据库图标，选择 AI 可以使用的仓库工具。
 
 | 模式 | 描述 | 可用工具 |
 |------|------|----------|
 | **Vault: 全部** | 完全访问 Vault | 所有工具 |
 | **Vault: 无搜索** | 排除搜索工具 | 除 `search_notes`、`list_notes` 外的所有工具 |
+| **Vault: 只读** | 防止修改笔记和文件夹 | 搜索和读取 |
 | **Vault: 关闭** | 无 Vault 访问 | 无 |
+
+<img src="docs/images/vault.png" width="492" alt="聊天中的仓库访问模式和自动工具选择">
 
 **何时使用各模式：**
 
@@ -242,8 +245,10 @@ MCP（Model Context Protocol）服务器提供额外的工具，扩展 AI 在 Va
 
 **使用 MCP 工具：**
 
-- **在聊天中：** 点击数据库图标（📦）打开工具设置。按对话启用/禁用 MCP 服务器。
+- **在聊天中：** 点击闪光图标旁的 **+**，选择技能和 MCP 服务器。按**全部**、**技能**或 **MCP** 筛选时，已勾选的项目会保留。
 - **在工作流中：** 使用 `mcp` 节点调用 MCP 服务器工具。
+
+<img src="docs/images/mcp_skills.png" width="498" alt="带搜索框和类型筛选的技能与 MCP 服务器选择面板">
 
 **工具提示：** 连接测试成功后，可用工具名称会被保存，并在设置和聊天界面中显示以供参考。
 
@@ -335,12 +340,6 @@ Gemini Helper 还内置了一个介绍自身功能的 OKF 捆绑包。聊天可�
 这对于快速运行工作流而无需首先导航到工作流文件非常有用。
 
 ![工作流历史](docs/images/workflow_history.png)
-
-**导出执行历史：** 将执行历史可视化为 Obsidian Canvas 进行可视分析。在历史模态框中点击 **Open Canvas view** 创建 Canvas 文件。
-
-> **注意：** Canvas 文件会动态创建在 workspace 文件夹中。查看后如不再需要，请手动删除。
-
-![历史 Canvas 视图](docs/images/history_canvas.png)
 
 ## AI 驱动的工作流和技能创建
 
@@ -542,9 +541,11 @@ nodes:
 
 # 仪表板
 
+请启用独立的 [Dashboard Hub](https://github.com/takeshy/obsidian-dashboard-hub) 插件来使用这些功能。
+
 用响应式小组件网格构建你的个人**主页/概览页**。仪表板是一个 `.dashboard` 文件，它将 **Bases 视图**、**文件**、**阅读批注**、**网页**、**时间线**、**工作流输出**和**看板**排列在可拖拽和调整大小的网格中——像打开任何笔记一样打开它，即可看到实时可编辑的面板。
 
-![仪表板](docs/images/dashboard.png)
+![仪表板](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-overview.png)
 
 **创建仪表板：**
 - 命令：**“Gemini Helper: 创建仪表板”** — 在 `Dashboards/` 下创建一个新面板并打开它
@@ -552,13 +553,11 @@ nodes:
 
 **编辑：** 仪表板不再需要单独的编辑模式。拖动小组件即可移动，拖动右下角的手柄可调整大小，点击每个小组件上的齿轮图标进行设置，并使用工具栏中的 **+ 添加小组件** 添加更多小组件。每个小组件还有一个最大化按钮；点击后只显示该小组件，点击还原图标即可返回正常网格视图。所有编辑都会自动保存。
 
-![排列小组件](docs/images/dashboard_arrange.gif)
+![排列小组件](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-arrange.gif)
 
 ## 小组件类型
 
 点击 **+ 添加小组件** 以选择类型：
-
-![添加小组件](docs/images/dashboard_widgets.png)
 
 | 小组件 | 显示 | 主要配置 |
 |--------|-------|------------|
@@ -573,11 +572,9 @@ nodes:
 
 **File** 小组件是笔记和文档的阅读界面。Markdown/文本/HTML 文件会内联渲染，图片会直接显示，PDF/EPUB 则使用连续阅读视图。选中文本后右键可选择**复制**、**询问 AI** 或**添加到批注**。批注与仪表板数据一起存储在 `Dashboards/Memos/` 下，会尽可能保留指向引用文本的链接，并可以在批注面板中编辑或删除。点击某条批注引用会跳转回原文位置；批注面板打开时，文档中会高亮显示对应的批注范围。
 
-![File 小组件批注](docs/images/dashboard_memo.gif)
+![File 小组件批注](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-memos.gif)
 
 **MemoList** 小组件列出整个仪表板中的批注文件。点击某一行不会跳转离开当前页面，而是将该小组件最大化，并打开所选文件及其批注面板。还原小组件即可返回 MemoList。
-
-![MemoList 小组件](docs/images/memolist.png)
 
 **Base** 和 **Workflow** 小组件包含 **用 AI 创建** 按钮，可在不离开设置面板的情况下创建作为基础的 `.base` 文件或工作流。Base 小组件还可以创建/选择 `.base` 文件，并直接在仪表板设置面板中编辑所选视图的显示类型、顺序、排序、限制、筛选器、卡片图片、列表缩进和原始 YAML。对于 AI 编辑，应用前会以 diff 显示建议的 `.base` 更改。
 
@@ -585,17 +582,11 @@ nodes:
 
 直接在仪表板上记录带日期的短帖。Timeline 小组件支持快速文本输入、图片附件、筛选、置顶帖子、内联编辑、长帖折叠以及 AI 辅助改写。
 
-![时间线输入](docs/images/timeline_input.png)
-
 在新帖编辑器或内联编辑器中使用 **用 AI 编辑**，无需离开仪表板即可改写草稿：
-
-![时间线 AI 编辑](docs/images/timeline_ai.png)
 
 ## 看板
 
 将笔记变成拖放式看板。卡片是匹配 **标签** 和/或 **文件夹** 筛选的笔记，按 frontmatter 中的 **状态属性** 分组到各列。将卡片拖到另一列即可更新该笔记的状态——直接写回笔记的 frontmatter。看板可直接在仪表板上完全交互。
-
-![看板](docs/images/dashboard_kanban.png)
 
 看板定义会保存为 `Dashboards/Kanbans/` 下可复用的 `.kanban` YAML 文件。已有的内联定义会自动迁移到那里。多个仪表板可以共享同一定义；卡片顺序仍由每个仪表板小组件单独保存。
 
@@ -607,21 +598,15 @@ nodes:
 
 通过小组件设置进行全部配置：
 
-![看板设置](docs/images/dashboard_kanban_edit.png)
-
 ## Secret Manager
 
 Secret Manager 将每个值保存为仓库中独立的 `.encrypted` 文件。请先在**设置 → 加密**中配置密码；无需启用聊天或工作流日志的加密开关。
-
-![Secret Manager](docs/images/secret_manager.png)
 
 - 在可选的根文件夹（默认为 `Secrets`）中创建和整理密钥。
 - 无需解密秘密值，即可按文件名、说明或公开元数据搜索。
 - 解锁后可查看、编辑或复制值；密码会在当前会话中缓存。
 - 可在详情对话框中编辑值、说明和公开元数据；文件会保持加密。
 - 明文值仅在解锁时存在于内存中，绝不会以未加密形式保存到仓库。
-
-![编辑 Secret Manager](docs/images/secret_manager_edit.png)
 
 > [!WARNING]
 > 名称、说明、公开元数据和仓库路径存储在密文之外。密码和令牌只能填写在秘密值中。

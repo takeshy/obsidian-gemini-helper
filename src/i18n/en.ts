@@ -54,8 +54,12 @@ export const en = {
   "live.searchingFiles": "Searching files…",
   "live.readingFile": "Reading file…",
 
+  "input.skillsAndMcp": "Skills & MCP",
+  "input.filterAll": "All",
+  "input.filterSkills": "Skills",
+  "input.autoToolSelection": "Automatic tool selection",
   "settings.chatRouting": "Select tools and skills per message",
-  "settings.chatRouting.desc": "Web search, vault tools, file search and OKF bundles follow your chat settings. Before a text reply, Gemini selects among skills, MCP servers, JavaScript execution and workflow specification lookup.",
+  "settings.chatRouting.desc": "Include your selected skills, MCP servers and OKF bundles on every turn. Send the message, recent context, attachment names, optional candidate descriptions and OKF indexes to the decision service to select additions for this reply. Web search, vault tools and semantic search follow your chat settings. Additional API charges may apply.",
   "settings.webSearch.google.desc": "Enabling Google Search in chat disables automatic saving for that conversation. You can still save it manually.",
   "settings.webSearch.disabled.desc": "Web search is disabled.",
   "settings.webSearch.tavily.desc": "Uses function calling with basic search and up to 5 results. Searches count toward the tool call limit.",

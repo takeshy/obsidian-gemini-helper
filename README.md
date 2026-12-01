@@ -130,7 +130,7 @@ Attach files directly: Images (PNG, JPEG, GIF, WebP), PDFs, Text files, Audio (M
 
 Gemini can use an earlier PDF or image through its conversation ID. When the plugin resends local history, it includes attachments from the messages within the replay limit.
 
-**Past messages to resend (0-99)** sets how many earlier messages the plugin includes when sending local history. At **0**, it sends only the current message. Gemini Interactions can still continue the server-side conversation by ID at any setting, including **0**. This also applies when a turn uses automatic tool and skill selection or native Google Search has disabled local autosave for the chat. Start a new chat to ask an unrelated question with a fresh context.
+**Past messages to resend (0-99)** sets how many earlier messages the plugin includes when sending local history. At **0**, Gemini receives only the current message and its attachments, without a previous interaction ID. At **1–99**, Gemini Interactions uses the latest assistant response’s ID when available, even if the conversation exceeds the selected count. This also applies when a turn uses automatic tool and skill selection or native Google Search has disabled local autosave for the chat.
 
 ## Function Calling (Vault Operations)
 
@@ -155,18 +155,21 @@ The AI can interact with your vault using these tools:
 
 ### Vault Tool Mode
 
-When the AI handles notes in Chat, it uses Vault tools. Control which vault tools the AI can use via the Database icon (📦) below the attachment button:
+Click the database icon beside the chat input to choose which Vault tools the AI can use.
 
 | Mode | Description | Tools Available |
 |------|-------------|-----------------|
 | **Vault: All** | Full vault access | All tools |
-| **Vault: No search** | Exclude search tools | All except `search_notes`, `list_notes` |
+| **Vault: No discovery** | Exclude search tools | All except `search_notes`, `list_notes` |
+| **Vault: Read only** | Prevent changes to notes and folders | Search and read |
 | **Vault: Off** | No vault access | None |
+
+<img src="docs/images/vault.png" width="492" alt="Vault access modes and automatic tool selection in chat">
 
 **When to use each mode:**
 
 - **Vault: All** - Default mode for general use. The AI can read, write, and search your vault.
-- **Vault: No search** - Use when you want to search only with RAG, or when you already know the target file. This avoids redundant vault searches, saving tokens and improving response time.
+- **Vault: No discovery** - Use when you want to search only with RAG, or when you already know the target file. This avoids redundant vault searches, saving tokens and improving response time.
 - **Vault: Off** - Use when you don't need vault access at all.
 
 > **Note:** Select either RAG or Web Search. Both can be combined with Vault tools and MCP.
@@ -175,7 +178,7 @@ When the AI handles notes in Chat, it uses Vault tools. Control which vault tool
 
 In **Settings → Web search**, select **Gemini Google Search**, **Tavily**, **Brave Search**, or **Disabled**. **Gemini Google Search** is the default. Existing external-provider selections and explicitly disabled settings are preserved. Only the selected provider's settings are displayed. Existing Tavily/Brave Search keys, their selected external provider, and quota displays are retained when switching modes.
 
-With **Settings → Chat → Select tools and skills per message** enabled, Gemini Decisions checks each text message before the main model runs. Web search, Vault tools, RAG search and OKF bundles follow your chat selections on every turn. Gemini Decisions selects among skills, MCP servers, JavaScript execution and workflow specification lookup. Hydrogen, Neon, Argon and Carbon support built-in Google Search. When per-message selection is on, the first message sent with Google Search enabled asks for confirmation before switching the conversation to manual saving. The option is off by default. If the decision service is unavailable, Chat uses the enabled selections.
+With **Settings → Chat → Select tools and skills per message** enabled, Gemini Decisions checks each text message before the main model runs. Web search, Vault tools and RAG search follow your chat selections on every turn. Gemini Decisions keeps every skill, MCP server and OKF bundle you select, including a skill invoked with a slash command. For each message it can add other available skills, configured MCP servers and OKF bundles, and offer JavaScript execution or workflow specification lookup. It sends the indexes of optional OKF bundles to the decision service. Additions apply only to that reply. With a configured decision service, you can also toggle **Automatic tool selection** in the Vault tool menu. Hydrogen, Neon, Argon and Carbon support built-in Google Search. When per-message selection is on, the first message sent with Google Search enabled asks for confirmation before switching the conversation to manual saving. The option is off by default. If the decision service is unavailable, Chat uses the enabled selections.
 
 With per-message selection off, enabling Google Search in Chat asks for confirmation. Approval disables automatic saving for the entire conversation, even if no search is executed. Turning search off or switching providers does not restore automatic saving. A persistent notice remains above the messages; use the header's **Save conversation** button to save a complete snapshot explicitly. Restricted manual saves keep the restriction when reopened and exclude Search Suggestions and opaque search metadata. Manual saves follow **Settings → Chat → Manual chat save folder**, or the vault root when blank. Existing automatic history files remain untouched, including when saving manually. A new conversation starts without the restriction.
 
@@ -299,8 +302,10 @@ MCP (Model Context Protocol) servers provide additional tools that extend the AI
 
 **Using MCP tools:**
 
-- **In Chat:** Click the Database icon (📦) to open tool settings. Enable/disable MCP servers per conversation.
+- **In Chat:** Click **+** in the row with the sparkles icon to select skills and MCP servers. Filter the list by **All**, **Skills** or **MCP**. Changing the filter preserves your selections.
 - **In Workflows:** Use the `mcp` node to call MCP server tools.
+
+<img src="docs/images/mcp_skills.png" width="498" alt="Skill and MCP selector with a search field and type filters">
 
 **Tool hints:** After successful connection test, available tool names are saved and displayed in both settings and chat UI for easy reference.
 

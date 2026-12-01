@@ -136,13 +136,16 @@ Die KI kann mit Ihrem Vault über diese Tools interagieren:
 
 ### Vault-Tool-Modus
 
-Wenn die KI Notizen im Chat verarbeitet, verwendet sie Vault-Tools. Steuern Sie, welche Vault-Tools die KI verwenden kann, über das Datenbank-Symbol (📦) unter dem Anhang-Button:
+Klicken Sie auf das Datenbank-Symbol neben dem Eingabefeld, um die Vault-Werkzeuge für den Chat auszuwählen.
 
 | Modus | Beschreibung | Verfügbare Tools |
 |-------|--------------|------------------|
 | **Vault: Alle** | Voller Vault-Zugriff | Alle Tools |
 | **Vault: Ohne Suche** | Suchwerkzeuge ausschließen | Alle außer `search_notes`, `list_notes` |
+| **Vault: Nur lesen** | Änderungen an Notizen und Ordnern verhindern | Suchen und lesen |
 | **Vault: Aus** | Kein Vault-Zugriff | Keine |
+
+<img src="docs/images/vault.png" width="492" alt="Vault-Zugriffsmodi und automatische Werkzeugauswahl im Chat">
 
 **Wann welcher Modus verwendet werden sollte:**
 
@@ -242,8 +245,10 @@ MCP (Model Context Protocol)-Server bieten zusätzliche Werkzeuge, die die Fähi
 
 **Verwendung von MCP-Werkzeugen:**
 
-- **Im Chat:** Klicken Sie auf das Datenbank-Symbol (📦), um die Werkzeugeinstellungen zu öffnen. Aktivieren/deaktivieren Sie MCP-Server pro Konversation.
+- **Im Chat:** Klicken Sie auf **+** neben dem Funkensymbol, um Skills und MCP-Server auszuwählen. Beim Filtern nach **Alle**, **Skills** oder **MCP** bleibt die Auswahl erhalten.
 - **In Workflows:** Verwenden Sie den `mcp`-Knoten, um MCP-Server-Werkzeuge aufzurufen.
+
+<img src="docs/images/mcp_skills.png" width="498" alt="Auswahl von Skills und MCP-Servern mit Suchfeld und Filtern">
 
 **Werkzeughinweise:** Nach einem erfolgreichen Verbindungstest werden die Namen der verfügbaren Werkzeuge gespeichert und sowohl in den Einstellungen als auch in der Chat-Oberfläche angezeigt.
 
@@ -335,12 +340,6 @@ Verwenden Sie den Befehl "Gemini Helper: Run Workflow", um Workflows von überal
 Dies ist nützlich, um Workflows schnell auszuführen, ohne zuerst zur Workflow-Datei navigieren zu müssen.
 
 ![Workflow-Verlauf](docs/images/workflow_history.png)
-
-**Ausführungsverlauf exportieren:** Zeigen Sie den Ausführungsverlauf als Obsidian Canvas zur visuellen Analyse an. Klicken Sie auf **Open Canvas view** im History-Modal, um eine Canvas-Datei zu erstellen.
-
-> **Hinweis:** Canvas-Dateien werden dynamisch im Workspace-Ordner erstellt. Löschen Sie sie nach der Überprüfung manuell, wenn sie nicht mehr benötigt werden.
-
-![Verlaufs-Canvas-Ansicht](docs/images/history_canvas.png)
 
 ## AI-gestützte Workflow- & Skill-Erstellung
 
@@ -542,9 +541,11 @@ Workflows können automatisch durch Obsidian-Ereignisse ausgelöst werden:
 
 # Dashboard
 
+Für diese Funktionen muss das separate Plugin [Dashboard Hub](https://github.com/takeshy/obsidian-dashboard-hub) aktiviert sein.
+
 Erstellen Sie eine persönliche **Start-/Übersichtsseite** aus einem responsiven Raster von Widgets. Ein Dashboard ist eine `.dashboard`-Datei, die **Bases-Ansichten**, **Dateien**, **Lesememos**, **Webseiten**, **Timelines**, **Workflow-Ausgaben** und **Kanban-Boards** in einem per Drag-and-Drop verschieb- und skalierbaren Raster anordnet — öffnen Sie es wie jede Notiz, um ein bearbeitbares Live-Board zu sehen.
 
-![Dashboard](docs/images/dashboard.png)
+![Dashboard](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-overview.png)
 
 **Ein Dashboard erstellen:**
 - Befehl: **„Gemini Helper: Dashboard erstellen"** — erstellt ein neues Board unter `Dashboards/` und öffnet es
@@ -552,13 +553,11 @@ Erstellen Sie eine persönliche **Start-/Übersichtsseite** aus einem responsive
 
 **Bearbeiten:** Dashboards benötigen keinen separaten Bearbeitungsmodus mehr. Ziehen Sie Widgets, um sie zu verschieben, ziehen Sie den Griff unten rechts, um die Größe zu ändern, verwenden Sie das Zahnrad an jedem Widget für Einstellungen und **+ Widget hinzufügen** in der Symbolleiste, um weitere hinzuzufügen. Jedes Widget hat außerdem eine Maximieren-Schaltfläche; ein Klick darauf zeigt nur dieses Widget an, und das Wiederherstellen-Symbol kehrt zum normalen Raster zurück. Alle Änderungen werden automatisch gespeichert.
 
-![Widgets anordnen](docs/images/dashboard_arrange.gif)
+![Widgets anordnen](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-arrange.gif)
 
 ## Widget-Typen
 
 Klicken Sie auf **+ Widget hinzufügen**, um einen Typ auszuwählen:
-
-![Widget hinzufügen](docs/images/dashboard_widgets.png)
 
 | Widget | Zeigt | Wichtige Konfiguration |
 |--------|-------|------------|
@@ -573,11 +572,9 @@ Klicken Sie auf **+ Widget hinzufügen**, um einen Typ auszuwählen:
 
 Das **File**-Widget ist die Lesefläche für Notizen und Dokumente. Markdown-/Text-/HTML-Dateien werden inline gerendert, Bilder werden direkt angezeigt, und PDFs/EPUBs verwenden fortlaufende Leseansichten. Wählen Sie Text aus und klicken Sie mit der rechten Maustaste, um **Kopieren**, **KI fragen** oder **Zu Memo hinzufügen** auszuwählen. Memos werden neben den Dashboard-Daten unter `Dashboards/Memos/` gespeichert, behalten nach Möglichkeit Links zum zitierten Text bei und können im Memo-Panel bearbeitet oder gelöscht werden. Ein Klick auf ein Memo-Zitat springt zurück zur Quellstelle; solange das Memo-Panel geöffnet ist, werden Memo-Bereiche im Dokument hervorgehoben.
 
-![File-Widget-Memo](docs/images/dashboard_memo.gif)
+![File-Widget-Memo](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-memos.gif)
 
 Das **MemoList**-Widget listet Memo-Dateien über das gesamte Dashboard hinweg auf. Ein Klick auf eine Zeile navigiert nicht weg; er maximiert dieses Widget und öffnet die ausgewählte Datei mit ihrem Memo-Panel. Beim Wiederherstellen des Widgets kehren Sie zur MemoList zurück.
-
-![MemoList-Widget](docs/images/memolist.png)
 
 **Base**- und **Workflow**-Widgets enthalten eine Schaltfläche **Mit KI erstellen**, um die zugrunde liegende `.base`-Datei oder den Workflow zu erstellen, ohne das Einstellungs-Panel zu verlassen. Base-Widgets können außerdem `.base`-Dateien erstellen/auswählen und den Anzeigetyp, die Reihenfolge, Sortierung, Begrenzung, Filter, das Kartenbild, die Listeneinrückung und rohes YAML der ausgewählten Ansicht direkt im Dashboard-Einstellungs-Panel bearbeiten. Bei KI-Bearbeitungen wird die vorgeschlagene `.base`-Änderung vor dem Anwenden als Diff angezeigt.
 
@@ -585,17 +582,11 @@ Das **MemoList**-Widget listet Memo-Dateien über das gesamte Dashboard hinweg a
 
 Erfassen Sie datierte Kurzbeiträge direkt auf einem Dashboard. Timeline-Widgets unterstützen schnelle Texteingabe, Bildanhänge, Filter, angeheftete Beiträge, Inline-Bearbeitung, einklappbare lange Beiträge und KI-gestütztes Umschreiben.
 
-![Timeline-Eingabe](docs/images/timeline_input.png)
-
 Verwenden Sie **Mit KI bearbeiten** im Composer oder Inline-Editor, um einen Entwurf zu überarbeiten, ohne das Dashboard zu verlassen:
-
-![Timeline-KI-Bearbeitung](docs/images/timeline_ai.png)
 
 ## Kanban-Board
 
 Verwandeln Sie Notizen in ein Drag-and-Drop-Board. Karten sind Notizen, die einem **Tag**- und/oder **Ordner**-Filter entsprechen, gruppiert in Spalten nach einer Frontmatter-**Status-Eigenschaft**. Ziehen Sie eine Karte in eine andere Spalte, um den Status dieser Notiz zu aktualisieren — direkt in die Frontmatter der Notiz geschrieben. Das Board ist direkt auf dem Dashboard voll interaktiv.
-
-![Kanban-Board](docs/images/dashboard_kanban.png)
 
 Board-Definitionen werden als wiederverwendbare `.kanban`-YAML-Dateien unter `Dashboards/Kanbans/` gespeichert. Vorhandene Inline-Definitionen werden automatisch dorthin migriert. Mehrere Dashboards können dieselbe Definition verwenden; die Kartenreihenfolge bleibt für jedes Dashboard-Widget lokal.
 
@@ -607,21 +598,15 @@ Board-Definitionen werden als wiederverwendbare `.kanban`-YAML-Dateien unter `Da
 
 Konfigurieren Sie alles über die Widget-Einstellungen:
 
-![Kanban-Einstellungen](docs/images/dashboard_kanban_edit.png)
-
 ## Secret Manager
 
 Der Secret Manager speichert jeden Wert als separate `.encrypted`-Vault-Datei. Richten Sie zuerst unter **Einstellungen → Verschlüsselung** ein Passwort ein; die Schalter für Chat- und Workflow-Protokolle müssen nicht aktiviert sein.
-
-![Secret Manager](docs/images/secret_manager.png)
 
 - Erstellen und organisieren Sie Geheimnisse in einem optionalen Stammordner (Standard: `Secrets`).
 - Suchen Sie nach Dateiname, Beschreibung oder öffentlichen Metadaten, ohne geheime Werte zu entschlüsseln.
 - Entsperren Sie Werte zum Anzeigen, Bearbeiten oder Kopieren; das Passwort wird für die aktuelle Sitzung zwischengespeichert.
 - Bearbeiten Sie Wert, Beschreibung und öffentliche Metadaten im Detaildialog; die Datei bleibt verschlüsselt.
 - Klartextwerte werden nur im Arbeitsspeicher verwendet und niemals unverschlüsselt im Vault gespeichert.
-
-![Secret Manager bearbeiten](docs/images/secret_manager_edit.png)
 
 > [!WARNING]
 > Namen, Beschreibungen, öffentliche Metadaten und Vault-Pfade liegen außerhalb des Chiffretexts. Speichern Sie Passwörter und Token ausschließlich im geheimen Wert.

@@ -1,5 +1,10 @@
 # Shared library package
 
+Version 0.2.0 adds grouped skill and MCP selection, the automatic tool selection checkbox, and OKF index loading for routing.
+
+Source commit `a049e25faab6a8ccb98821db946bfe574af96240` in `takeshy/obsidian-llm-hub-common`.
+Archive `obsidian-llm-hub-common-0.2.0.tgz` has integrity `sha512-ou4rd3X5jlzIjpEHcy2tKXyi2DvXe3pmj8H7nW80tG8oD+r0Y3OAabJM8uY1nQryd3dk8gFhst8OOSWRBGI4Ng==`.
+
 Version 0.1.23 preserves attachments in Gemini Interactions history replay and extracts text
 from directly attached PDFs for Ollama. All three plugins use the same archive.
 

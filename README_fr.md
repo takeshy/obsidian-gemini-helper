@@ -136,13 +136,16 @@ L'IA peut interagir avec votre coffre en utilisant ces outils :
 
 ### Mode Outils du Coffre
 
-Lorsque l'IA gere des notes dans le Chat, elle utilise les outils du Vault. Controlez quels outils du coffre l'IA peut utiliser via l'icone de base de donnees (📦) sous le bouton de piece jointe :
+Cliquez sur l’icône de base de données à côté du champ de saisie pour choisir les outils du coffre accessibles à l’IA.
 
 | Mode | Description | Outils Disponibles |
 |------|-------------|-------------------|
 | **Vault: Tous** | Acces complet au coffre | Tous les outils |
 | **Vault: Sans recherche** | Exclure les outils de recherche | Tous sauf `search_notes`, `list_notes` |
+| **Vault: Lecture seule** | Empêche la modification des notes et des dossiers | Recherche et lecture |
 | **Vault: Desactive** | Aucun acces au coffre | Aucun |
+
+<img src="docs/images/vault.png" width="492" alt="Modes d’accès au coffre et sélection automatique des outils dans le chat">
 
 **Quand utiliser chaque mode :**
 
@@ -242,8 +245,10 @@ Les serveurs MCP (Model Context Protocol) fournissent des outils supplementaires
 
 **Utilisation des outils MCP :**
 
-- **Dans le chat :** Cliquez sur l'icone de base de donnees (📦) pour ouvrir les parametres des outils. Activez/desactivez les serveurs MCP par conversation.
+- **Dans le chat :** Cliquez sur **+** à côté des étincelles pour choisir les skills et les serveurs MCP. Les filtres **Tous**, **Skills** et **MCP** conservent votre sélection.
 - **Dans les workflows :** Utilisez le noeud `mcp` pour appeler les outils du serveur MCP.
+
+<img src="docs/images/mcp_skills.png" width="498" alt="Sélection des skills et des serveurs MCP avec recherche et filtres">
 
 **Indices d'outils :** Apres un test de connexion reussi, les noms des outils disponibles sont enregistres et affiches dans les parametres et l'interface de chat.
 
@@ -335,12 +340,6 @@ Utilisez la commande "Gemini Helper: Run Workflow" pour parcourir et executer de
 Ceci est utile pour executer rapidement des workflows sans naviguer d'abord vers le fichier du workflow.
 
 ![Historique des Workflows](docs/images/workflow_history.png)
-
-**Exporter l'historique d'execution :** Visualisez l'historique d'execution sous forme de Canvas Obsidian pour une analyse visuelle. Cliquez sur **Open Canvas view** dans le modal Historique pour creer un fichier Canvas.
-
-> **Remarque :** Les fichiers Canvas sont crees dynamiquement dans le dossier workspace. Supprimez-les manuellement apres examen s'ils ne sont plus necessaires.
-
-![Vue Canvas de l'Historique](docs/images/history_canvas.png)
 
 ## Creation de Workflows et Skills avec l'IA
 
@@ -542,9 +541,11 @@ Les workflows peuvent etre automatiquement declenches par des evenements Obsidia
 
 # Tableau de bord
 
+Pour utiliser ces fonctionnalités, activez le module complémentaire [Dashboard Hub](https://github.com/takeshy/obsidian-dashboard-hub).
+
 Construisez une **page d'accueil / de synthèse** personnelle à partir d'une grille de widgets responsive. Un tableau de bord est un fichier `.dashboard` qui organise des **vues Bases**, des **fichiers**, des **mémos de lecture**, des **pages web**, des **timelines**, la **sortie de workflows**, et des **tableaux kanban** dans une grille où l'on déplace et redimensionne par glisser-déposer — ouvrez-le comme n'importe quelle note pour voir un tableau modifiable en direct.
 
-![Tableau de bord](docs/images/dashboard.png)
+![Tableau de bord](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-overview.png)
 
 **Créer un tableau de bord :**
 - Commande : **« Gemini Helper : Créer un tableau de bord »** — crée un nouveau tableau dans `Dashboards/` et l'ouvre
@@ -552,13 +553,11 @@ Construisez une **page d'accueil / de synthèse** personnelle à partir d'une gr
 
 **Édition :** Les tableaux de bord ne nécessitent plus de mode édition séparé. Faites glisser les widgets pour les déplacer, faites glisser la poignée en bas à droite pour les redimensionner, utilisez l'icône d'engrenage sur chaque widget pour ses paramètres, et utilisez **+ Ajouter un widget** dans la barre d'outils pour en ajouter d'autres. Chaque widget dispose également d'un bouton d'agrandissement ; cliquer dessus n'affiche que ce widget, et l'icône de restauration revient à la grille normale. Toutes les modifications sont enregistrées automatiquement.
 
-![Organiser les widgets](docs/images/dashboard_arrange.gif)
+![Organiser les widgets](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-arrange.gif)
 
 ## Types de widget
 
 Cliquez sur **+ Ajouter un widget** pour choisir un type :
-
-![Ajouter un widget](docs/images/dashboard_widgets.png)
 
 | Widget | Affiche | Configuration clé |
 |--------|-------|------------|
@@ -573,11 +572,9 @@ Cliquez sur **+ Ajouter un widget** pour choisir un type :
 
 Le widget **File** est la surface de lecture pour les notes et documents. Les fichiers Markdown/texte/HTML s'affichent en ligne, les images s'affichent directement, et les PDF/EPUB utilisent des vues de lecture continue. Sélectionnez du texte et faites un clic droit pour **Copier**, **Demander à l'IA**, ou **Ajouter au mémo**. Les mémos sont stockés à côté des données du tableau de bord sous `Dashboards/Memos/`, conservent des liens vers le texte cité lorsque c'est possible, et peuvent être édités ou supprimés depuis le panneau des mémos. Cliquer sur une citation de mémo revient à l'emplacement source ; pendant que le panneau des mémos est ouvert, les plages de mémos sont surlignées dans le document.
 
-![Mémo du widget File](docs/images/dashboard_memo.gif)
+![Mémo du widget File](https://raw.githubusercontent.com/takeshy/obsidian-dashboard-hub/main/docs/images/dashboard-memos.gif)
 
 Le widget **MemoList** liste les fichiers de mémos de l'ensemble du tableau de bord. Cliquer sur une ligne ne change pas de page ; cela agrandit ce widget et ouvre le fichier sélectionné avec son panneau de mémos. Restaurer le widget revient à la MemoList.
-
-![Widget MemoList](docs/images/memolist.png)
 
 Les widgets **Base** et **Workflow** incluent un bouton **Créer avec l'IA** pour créer le fichier `.base` ou le workflow sous-jacent sans quitter le panneau de paramètres. Pour une base, l'IA peut inspecter vos notes avec des outils en lecture seule avant la création, et **Modifier avec l'IA** affiche un diff avec un champ d'instructions supplémentaires pour affiner avant d'appliquer.
 
@@ -585,17 +582,11 @@ Les widgets **Base** et **Workflow** incluent un bouton **Créer avec l'IA** pou
 
 Capturez des publications courtes datées directement sur un tableau de bord. Les widgets Timeline prennent en charge la saisie rapide, les images jointes, les filtres, les publications épinglées, l'édition en ligne, les longues publications repliables et la réécriture assistée par l'IA.
 
-![Saisie Timeline](docs/images/timeline_input.png)
-
 Utilisez **Modifier avec l'IA** depuis le composer ou l'éditeur en ligne pour réécrire un brouillon sans quitter le tableau de bord :
-
-![Édition Timeline avec l'IA](docs/images/timeline_ai.png)
 
 ## Tableau Kanban
 
 Transformez des notes en un tableau par glisser-déposer. Les cartes sont des notes correspondant à un filtre par **tag** et/ou **dossier**, groupées en colonnes selon une **propriété de statut** du frontmatter. Faites glisser une carte vers une autre colonne pour mettre à jour le statut de cette note — écrit directement dans le frontmatter de la note. Le tableau est entièrement interactif directement sur le tableau de bord.
-
-![Tableau Kanban](docs/images/dashboard_kanban.png)
 
 Les définitions de tableau sont enregistrées comme fichiers YAML `.kanban` réutilisables sous `Dashboards/Kanbans/`. Les définitions inline existantes y sont migrées automatiquement. Plusieurs dashboards peuvent partager la même définition ; l'ordre des cartes reste propre à chaque widget.
 
@@ -607,21 +598,15 @@ Les définitions de tableau sont enregistrées comme fichiers YAML `.kanban` ré
 
 Configurez tout depuis les paramètres du widget :
 
-![Paramètres Kanban](docs/images/dashboard_kanban_edit.png)
-
 ## Secret Manager
 
 Secret Manager stocke chaque valeur dans un fichier `.encrypted` distinct du vault. Configurez d'abord un mot de passe dans **Paramètres → Chiffrement** ; les options de chiffrement du chat et des workflows n'ont pas besoin d'être activées.
-
-![Secret Manager](docs/images/secret_manager.png)
 
 - Créez et organisez les secrets dans un dossier racine facultatif (`Secrets` par défaut).
 - Recherchez par nom, description ou métadonnées publiques sans déchiffrer les valeurs secrètes.
 - Déverrouillez une valeur pour l'afficher, la modifier ou la copier ; le mot de passe est mis en cache pour la session.
 - Modifiez la valeur, la description et les métadonnées publiques depuis le détail ; le fichier reste chiffré.
 - Les valeurs en clair ne sont utilisées qu'en mémoire et ne sont jamais enregistrées sans chiffrement dans le vault.
-
-![Modifier Secret Manager](docs/images/secret_manager_edit.png)
 
 > [!WARNING]
 > Les noms, descriptions, métadonnées publiques et chemins du vault sont stockés hors du texte chiffré. Placez les mots de passe et jetons uniquement dans la valeur secrète.

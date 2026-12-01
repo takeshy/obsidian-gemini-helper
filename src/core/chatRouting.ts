@@ -1,10 +1,9 @@
 import { requestDecisions, geminiCorsFetch, VAULT_TOOL_NAMES, type DecisionQuestions } from "obsidian-llm-hub-common/core";
 import type { GeminiHelperSettings, McpServerConfig, Message, ToolDefinition } from "../types";
-import { builtinFolderPath, getBuiltinSkillMetadata } from "./builtinSkills";
-import { READ_OKF_DOCUMENT_TOOL_NAME } from "./okfDocumentTool";
+import { builtinFolderPath } from "./builtinSkills";
 import type { SkillMetadata } from "./skillsLoader";
 
-const userSelectedToolNames = new Set([...VAULT_TOOL_NAMES, "file_search", READ_OKF_DOCUMENT_TOOL_NAME]);
+const userSelectedToolNames = new Set([...VAULT_TOOL_NAMES, "file_search"]);
 const creatorPath = builtinFolderPath("skill-creator");
 
 interface ChatCapabilities {
@@ -12,37 +11,43 @@ interface ChatCapabilities {
   skills: SkillMetadata[];
   servers: McpServerConfig[];
   webSearch: boolean;
+  okfBundleIds: string[];
 }
 
 interface RoutingContext {
   history: Message[];
   message: Message;
-  requestedSkill?: string;
+  availableSkills: SkillMetadata[];
+  availableServers: McpServerConfig[];
+  availableOkfBundleIds: string[];
+  loadOkfIndexes: (ids: string[]) => Promise<{ id: string; name: string; description: string }[]>;
   signal: AbortSignal;
 }
 
-/** Only descriptions and visible chat text go to the decision service. The
- * returned objects always come from the host's already permitted candidates. */
+/** Route optional additions using visible chat context, capability descriptions and OKF indexes. */
 export async function routeChatCapabilities(
   candidates: ChatCapabilities, context: RoutingContext, settings: GeminiHelperSettings,
 ): Promise<ChatCapabilities & { routed: boolean }> {
-  const { signal, requestedSkill, message } = context;
+  const { signal, message } = context;
   signal.throwIfAborted();
   if (!settings.chatRoutingEnabled || !settings.googleApiKey.trim()) return { ...candidates, routed: false };
 
-  // The built-in authoring guide can help create the user's first skill.
-  // It is a routing candidate only while the chat permits file creation.
-  let skillCandidates = candidates.skills;
-  if (candidates.tools.some(tool => tool.name === "create_note") && !skillCandidates.some(skill => skill.folderPath === creatorPath)) {
-    const creator = getBuiltinSkillMetadata().find(skill => skill.folderPath === creatorPath);
-    if (creator) skillCandidates = [...skillCandidates, creator];
-  }
+  // Hand-picked items already belong to this turn. Only ask about possible additions.
+  const canCreate = candidates.tools.some(tool => tool.name === "create_note");
+  const skillCandidates = context.availableSkills.filter(skill =>
+    (skill.folderPath !== creatorPath || canCreate) && !candidates.skills.some(enabled => enabled.folderPath === skill.folderPath));
+  const serverCandidates = context.availableServers.filter(server => !candidates.servers.some(enabled => enabled.name === server.name)
+    && (!server.agentPlugin || (Array.isArray(server.toolHints) && settings.agentPlugins.some(plugin => plugin.enabled && plugin.name === server.agentPlugin?.pluginName))));
+  const optionalIds = context.availableOkfBundleIds.filter(id => !candidates.okfBundleIds.includes(id));
+  const indexes = optionalIds.length ? await context.loadOkfIndexes(optionalIds).catch(() => []) : [];
+  signal.throwIfAborted();
   const catalog = [
+    ...indexes.map((index, i) => ({ id: `okf_${i}`, kind: "OKF knowledge bundle", name: index.name, description: index.description })),
     ...candidates.tools.flatMap((tool, i) => userSelectedToolNames.has(tool.name) ? [] : [
       { id: `tool_${i}`, kind: "tool", name: tool.name, description: tool.description },
     ]),
-    ...skillCandidates.map((skill, i) => ({ id: `skill_${i}`, kind: "skill", name: skill.name, description: skill.description, requested: skill.folderPath === requestedSkill })),
-    ...candidates.servers.map((server, i) => ({ id: `server_${i}`, kind: "MCP server", name: server.name, description: server.toolHints?.join(", ") || "" })),
+    ...skillCandidates.map((skill, i) => ({ id: `skill_${i}`, kind: "skill", name: skill.name, description: skill.description })),
+    ...serverCandidates.map((server, i) => ({ id: `server_${i}`, kind: "MCP server", name: server.name, description: server.toolHints?.join(", ") || "" })),
   ];
   if (!catalog.length) return { ...candidates, routed: true };
   const questions: DecisionQuestions = {};
@@ -61,13 +66,15 @@ export async function routeChatCapabilities(
   try {
     const answers = await requestDecisions(input, questions, { provider: "gemini", apiKey: settings.googleApiKey, fetchImpl: geminiCorsFetch }, signal);
     signal.throwIfAborted();
-    const skills = skillCandidates.filter((skill, i) => skill.folderPath === requestedSkill || answers[`skill_${i}`] === true);
+    const skills = [...candidates.skills, ...skillCandidates.filter((_, i) => answers[`skill_${i}`] === true)];
     return {
       routed: true,
       tools: candidates.tools.filter((tool, i) => userSelectedToolNames.has(tool.name) || answers[`tool_${i}`] === true),
       skills,
-      servers: candidates.servers.filter((_, i) => answers[`server_${i}`] === true),
+      servers: [...candidates.servers, ...serverCandidates.filter((_, i) => answers[`server_${i}`] === true)
+        .map(server => ({ ...server, enabled: true }))],
       webSearch: candidates.webSearch,
+      okfBundleIds: [...candidates.okfBundleIds, ...indexes.filter((_, i) => answers[`okf_${i}`] === true).map(index => index.id)],
     };
   } catch {
     signal.throwIfAborted();

@@ -114,6 +114,8 @@ Reference files and variables by typing `@`:
 - `{content}` - Active note content
 - Vault notes and PDFs - Browse and insert as `[[vault-relative/path]]`
 
+Select text in a note and focus an empty chat input to insert `{selection}` automatically. Type your request after it, or delete it to leave the selection out. Hover over the highlighted `{selection}` to preview the first 48 characters of the selected text.
+
 > [!NOTE]
 > **How `{selection}` and `{content}` work:** When you switch from Markdown View to Chat View, the selection would normally be cleared due to focus change. To preserve your selection, the plugin captures it when switching views and highlights the selected area with a background color in the Markdown View. The `{selection}` option only appears in @ suggestions when text was selected.
 >

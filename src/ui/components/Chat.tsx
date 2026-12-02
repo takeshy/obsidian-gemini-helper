@@ -18,6 +18,7 @@ import {
 } from "react";
 import { TFile, Notice, Platform } from "obsidian";
 import { Plus, History, Lock } from "lucide-react";
+import { showChatSelectionPreview } from "obsidian-llm-hub-common/chat";
 import type { GeminiHelperPlugin } from "src/plugin";
 import {
 	getAvailableModels,
@@ -269,7 +270,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	// The file open in the editor and the skill that fits it. The skill is only
 	// offered on the empty chat; opening a file never switches it on.
 	const [editorFile, setEditorFile] = useState<{ file: TFile; skill: FileSkill } | null>(null);
-	const [hasSelection, setHasSelection] = useState(false);
+
 	const [hasApiKey, setHasApiKey] = useState(!!plugin.settings.googleApiKey);
 	const [decryptingChatId, setDecryptingChatId] = useState<string | null>(null);
 	const [decryptPassword, setDecryptPassword] = useState("");
@@ -566,13 +567,11 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		};
 	}, [plugin]);
 
-	// Update hasSelection and focus input when chat gains focus
+	// Focus the input when chat gains focus
 	useEffect(() => {
 		const handleLeafChange = () => {
 			// Small delay to let selection capture complete
 			window.setTimeout(() => {
-				const selection = plugin.getLastSelection();
-				setHasSelection(!!selection);
 				// Skip auto-focus on mobile - iOS doesn't allow programmatic focus without user interaction
 				if (!Platform.isMobile) {
 					inputAreaRef.current?.focus();
@@ -1839,6 +1838,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					<div className="gemini-helper-text-composer" hidden={liveCall?.started === true}>
 					<InputArea
 						ref={inputAreaRef}
+						onSelectionHover={() => showChatSelectionPreview(plugin.app, () => plugin.getLastSelection(), pendingExternalSelectionRef.current?.text)}
 						onSend={(content, attachments, skillPath) => {
 							void sendMessage(content, attachments, skillPath);
 						}}
@@ -1896,8 +1896,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						messageCount={messages.length}
 						isCompacting={isCompacting}
 						vaultFiles={vaultFiles}
-						hasSelection={hasSelection}
-						app={plugin.app}
+						plugin={plugin}
 						maxPreviousMessages={maxPreviousMessages}
 						onMaxPreviousMessagesChange={(count) => {
 							setMaxPreviousMessages(count);

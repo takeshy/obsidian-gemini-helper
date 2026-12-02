@@ -5,7 +5,9 @@ import { InputArea as SharedInputArea } from "obsidian-llm-hub-common";
 import { Composer, Autocomplete, Attachments, VaultToolControl, ChipRow, ReadAloudChip, VoiceConversationChip, InputButtons, SearchSelector, ModelRow, ModelDropdown } from "obsidian-llm-hub-common";
 import { useState, useRef, useEffect, type ClipboardEvent, KeyboardEvent, ChangeEvent, forwardRef, useImperativeHandle } from "react";
 import { Eye } from "lucide-react";
-import { Notice, Platform, type App } from "obsidian";
+import type { GeminiHelperPlugin } from "src/plugin";
+import { useChatSelection } from "./chat/useChatSelection";
+import { Notice, Platform } from "obsidian";
 import { isImageGenerationModel, type ModelInfo, type ModelType, type Attachment, type SlashCommand, type McpServerConfig, type VaultToolMode, type ReasoningEffort } from "src/types";
 import type { SkillMetadata } from "src/core/skillsLoader";
 import type { OkfBundle } from "src/core/okfLoader";
@@ -33,6 +35,7 @@ interface BuiltInCommand {
 }
 
 interface InputAreaProps {
+  onSelectionHover: () => (() => void) | void;
   onSend: (content: string, attachments?: Attachment[], skillPath?: string) => void | Promise<void>;
   onStop?: () => void;
   isLoading: boolean;
@@ -68,8 +71,7 @@ interface InputAreaProps {
   messageCount?: number; // Number of messages (to enable/disable /compact)
   isCompacting?: boolean; // Whether compact is in progress
   vaultFiles: string[];
-  hasSelection: boolean;
-  app: App;
+  plugin: GeminiHelperPlugin;
   maxPreviousMessages: number;
   onMaxPreviousMessagesChange: (count: number) => void;
   inputHistory: string[];
@@ -139,8 +141,8 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
   messageCount = 0,
   isCompacting = false,
   vaultFiles,
-  hasSelection,
-  app,
+  plugin,
+  onSelectionHover,
   maxPreviousMessages,
   onMaxPreviousMessagesChange,
   inputHistory,
@@ -165,6 +167,8 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
   const [mentionStartPos, setMentionStartPos] = useState(0);
   const [showVaultToolMenu, setShowVaultToolMenu] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { app } = plugin;
+  const { hasSelection, prefillSelection } = useChatSelection(plugin, textareaRef, setInput);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mentionAutocompleteRef = useRef<HTMLDivElement>(null);
   const vaultToolMenuRef = useRef<HTMLDivElement>(null);
@@ -704,8 +708,9 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
         </InputButtons>
 
         </>}
-      composer={<Composer classPrefix="gemini-helper" textareaRef={textareaRef}
+      composer={<Composer classPrefix="gemini-helper" textareaRef={textareaRef} onSelectionHover={onSelectionHover}
           textarea={{ value: input,
+          onFocus: prefillSelection,
           onChange: handleInputChange,
           onPaste: handleImagePaste,
           onKeyDown: handleKeyDown,

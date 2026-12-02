@@ -1,5 +1,9 @@
 # Shared library package
 
+Version 0.2.1 highlights `{selection}` in the composer and previews the selected text on hover.
+Source commit `6a70075874746776ee6845744994e1d46904a154` in `takeshy/obsidian-llm-hub-common`.
+Archive `obsidian-llm-hub-common-0.2.1.tgz` has integrity `sha512-XW6+aClXP9V5C8QUpeZtt7rkvBD9jyatcYFPMJBEYKlZ8pBmhLW+TX55n6Ph0JosCkdYEMRQaqitjizt8j7UUA==`.
+
 Version 0.2.0 adds grouped skill and MCP selection, the automatic tool selection checkbox, and OKF index loading for routing.
 
 Source commit `a049e25faab6a8ccb98821db946bfe574af96240` in `takeshy/obsidian-llm-hub-common`.

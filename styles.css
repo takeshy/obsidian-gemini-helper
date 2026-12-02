@@ -3908,6 +3908,22 @@ button.gemini-helper-fork-btn {
   max-height: 200px;
 }
 
+.gemini-helper-selection-layer {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+}
+
+.gemini-helper-selection-token {
+  color: transparent;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--interactive-accent) 17%, transparent);
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--interactive-accent) 65%, transparent);
+}
+
 .gemini-helper-input:focus {
   outline: none;
   border-color: var(--interactive-accent);

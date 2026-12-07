@@ -1,5 +1,8 @@
 # Shared library package
 
+Version 0.2.2 adds scoped chat write approval. Archive integrity: `sha512-FxvNWNyLUG7ICVO6wqqtQa4C11uE9TSsdsH8Hm8QnTOkiY+W1jk78l5REM/NYzURza6VUBtJU/uZFeZjcj0xIQ==`.
+
+
 Version 0.2.1 highlights `{selection}` in the composer and previews the selected text on hover.
 Source commit `6a70075874746776ee6845744994e1d46904a154` in `takeshy/obsidian-llm-hub-common`.
 Archive `obsidian-llm-hub-common-0.2.1.tgz` has integrity `sha512-XW6+aClXP9V5C8QUpeZtt7rkvBD9jyatcYFPMJBEYKlZ8pBmhLW+TX55n6Ph0JosCkdYEMRQaqitjizt8j7UUA==`.

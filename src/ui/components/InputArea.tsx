@@ -1,8 +1,10 @@
+import type { ChatWriteApproval } from "obsidian-llm-hub-common/core";
+import { chooseWriteApprovalTarget } from "obsidian-llm-hub-common/vault";
 import { formatComposerMention } from "obsidian-llm-hub-common/chat";
 import { CollapsedInput } from "obsidian-llm-hub-common";
 import ModelSelector from "./ModelSelector";
 import { InputArea as SharedInputArea } from "obsidian-llm-hub-common";
-import { Composer, Autocomplete, Attachments, VaultToolControl, ChipRow, ReadAloudChip, VoiceConversationChip, InputButtons, SearchSelector, ModelRow, ModelDropdown } from "obsidian-llm-hub-common";
+import { Composer, Autocomplete, Attachments, VaultToolControl, WriteApprovalChip, ChipRow, ReadAloudChip, VoiceConversationChip, InputButtons, SearchSelector, ModelRow, ModelDropdown } from "obsidian-llm-hub-common";
 import { useState, useRef, useEffect, type ClipboardEvent, KeyboardEvent, ChangeEvent, forwardRef, useImperativeHandle } from "react";
 import { Eye } from "lucide-react";
 import type { GeminiHelperPlugin } from "src/plugin";
@@ -49,6 +51,9 @@ interface InputAreaProps {
   ragSettings: string[];
   selectedRagSetting: string | null;
   onRagSettingChange: (setting: string | null) => void;
+  chatWriteApproval: ChatWriteApproval;
+  onWriteApprovalChange: (approval: ChatWriteApproval) => void;
+  writeTargetFolders?: string[];
   vaultToolMode: VaultToolMode;
   onVaultToolModeChange: (mode: VaultToolMode) => void;
   vaultToolModeOnlyNone: boolean; // When true, only "none" option is available
@@ -119,6 +124,9 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
   ragSettings,
   selectedRagSetting,
   onRagSettingChange,
+  chatWriteApproval,
+  onWriteApprovalChange,
+  writeTargetFolders,
   vaultToolMode,
   onVaultToolModeChange,
   vaultToolModeOnlyNone,
@@ -605,10 +613,12 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     return acceptedAttachmentTypes();
   };
 
+  const writesAvailable = !vaultToolModeOnlyNone && !isImageGenerationModel(model) && (vaultToolMode === "all" || vaultToolMode === "noSearch");
   return (
     <SharedInputArea classPrefix="gemini-helper" modifiers={[isCollapsed && "collapsed"]} collapsed={isCollapsed}
       beforeInput={<>
       <ChipRow classPrefix="gemini-helper">
+        {writesAvailable && chatWriteApproval.enabled && <WriteApprovalChip classPrefix="gemini-helper" target={chatWriteApproval.target} />}
         {/* Reading aloud stays visible outside the transcript while it is on */}
         {!isCollapsed && voiceChatSettings.autoReadAloud && <ReadAloudChip
           classPrefix="gemini-helper"
@@ -686,6 +696,12 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
             autoToolSelection={autoToolSelection && {
               ...autoToolSelection, label: t("input.autoToolSelection"), description: t("settings.chatRouting.desc"),
             }}
+            writeApproval={writesAvailable ? {
+              ...chatWriteApproval,
+              onToggle: enabled => onWriteApprovalChange({ ...chatWriteApproval, enabled }),
+              onChooseTarget: () => chooseWriteApprovalTarget(app, writeTargetFolders,
+                target => onWriteApprovalChange({ ...chatWriteApproval, target })),
+            } : undefined}
             historyLimit={{
               label: t("input.historyLimit"),
               value: maxPreviousMessages,

@@ -1,3 +1,4 @@
+import { DEFAULT_CHAT_WRITE_APPROVAL, type ChatWriteApproval } from "obsidian-llm-hub-common/core";
 import type { WebSearchSettings } from "src/core/webSearch";
 import { DEFAULT_WEB_SEARCH_SETTINGS } from "src/core/webSearch";
 import type { McpServerConfig } from "obsidian-llm-hub-common/core";
@@ -181,6 +182,7 @@ export interface GeminiHelperSettings {
   functionCallWarningThreshold: number; // 残りこの回数で警告
   listNotesLimit: number;             // listNotesのデフォルト件数制限
   maxNoteChars: number;               // ノート読み込み時の最大文字数
+  chatWriteApproval: ChatWriteApproval;
   aiVaultToolAllowedFolders: string[]; // Empty = AI vault tools can access the whole vault
 
   // Edit history settings
@@ -626,6 +628,7 @@ export const DEFAULT_SETTINGS: GeminiHelperSettings = {
   functionCallWarningThreshold: 5,
   listNotesLimit: 50,
   maxNoteChars: 20000,
+  chatWriteApproval: DEFAULT_CHAT_WRITE_APPROVAL,
   aiVaultToolAllowedFolders: [],
   // Edit history
   editHistory: DEFAULT_EDIT_HISTORY_SETTINGS,

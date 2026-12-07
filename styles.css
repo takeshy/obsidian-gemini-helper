@@ -9261,6 +9261,23 @@ button.gemini-helper-fork-btn {
 .gemini-helper-grounding-save-notice p { margin: 4px 0 0; }
 .gemini-helper-google-search-suggestions { display: block; width: 100%; border: 0; }
 
+.gemini-helper-write-target,
+.gemini-helper-write-approval-chip {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gemini-helper-write-approval-chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  color: var(--text-accent);
+  font-size: var(--font-ui-smaller);
+}
+
 
 /* Live voice conversation */
 .gemini-helper-text-composer { display: contents; }

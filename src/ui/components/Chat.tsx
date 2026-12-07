@@ -59,6 +59,7 @@ import { formatError } from "obsidian-llm-hub-common/core";
 import {
 	accumulateStreamChunk,
 	createConfirmingToolExecutor,
+	chatNoteWriteConfirmation,
 	createStreamAccumulation,
 	pendingStatusFields,
 	runChatTurn,
@@ -193,6 +194,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const supportsWebSearch = (model: string) => plugin.settings.webSearchMode === "google"
 		? supportsGoogleSearch(model) && canRenderGoogleSearchSuggestions()
 		: plugin.settings.webSearchMode === "external" && isWebSearchConfigured(plugin.settings.webSearch);
+	const [chatWriteApproval, setChatWriteApproval] = useState(plugin.settings.chatWriteApproval);
 	const [vaultToolMode, setVaultToolMode] = useState<"all" | "noSearch" | "readOnly" | "none">("all");
 	// Reason why vault tools are "none" - determines whether MCP should also be disabled
 	const [, setVaultToolNoneReason] = useState<VaultToolNoneReason | null>(null);
@@ -260,6 +262,9 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const currentSlashCommandRef = useRef<SlashCommand | null>(null);
 	// A slash command with confirmEdits off writes without asking.
 	const autoApplyEdits = () => currentSlashCommandRef.current?.confirmEdits === false;
+	const confirmWritesFor = (controller: AbortController) => chatNoteWriteConfirmation(
+		plugin.app, plugin.settings.chatWriteApproval, autoApplyEdits, () => controller.abort(),
+	);
 	const mcpExecutorRef = useRef<McpToolExecutor | null>(null);
 	// Preserve the plugin-level last active chat across the component's first render
 	// so the mount-time restore effect can read it before sync-back starts.
@@ -692,6 +697,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 			setHasApiKey(!!plugin.settings.googleApiKey);
 			// Sync MCP servers from settings
 			setMcpServers([...plugin.settings.mcpServers]);
+			setChatWriteApproval(plugin.settings.chatWriteApproval);
 			setVoiceChatSettings({ ...plugin.settings.voiceChat });
 		};
 		plugin.settingsEmitter.on("settings-updated", handleSettingsUpdated);
@@ -1177,6 +1183,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					// Create context for RAG tools (Obsidian tools only)
 					const obsidianToolExecutor = vaultToolsEnabled
 						? createToolExecutor(plugin.app, {
+							beforeNoteWrite: confirmWritesFor(abortController),
 							ragSyncState: { files: plugin.ragState.files, lastFullSync: plugin.ragState.lastFullSync },
 							ragFilterConfig: {
 								includeFolders: plugin.ragState.includeFolders,
@@ -1260,7 +1267,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					// anything is written; the shared wrapper drives it and records what
 					// happened for the badges on the finished message.
 					const confirming = baseToolExecutor
-						? createConfirmingToolExecutor(baseToolExecutor, plugin.app, autoApplyEdits, () => abortController.abort())
+						? createConfirmingToolExecutor(baseToolExecutor, plugin.app, autoApplyEdits, () => abortController.abort(), plugin.settings.chatWriteApproval)
 						: null;
 					const toolExecutor = confirming?.executeToolCall;
 					const processedEdits = confirming?.processedEdits ?? [];
@@ -1854,6 +1861,13 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						ragSettings={allowRag ? ragSettingNames : []}
 						selectedRagSetting={selectedRagSetting}
 						onRagSettingChange={handleRagSettingChange}
+						chatWriteApproval={chatWriteApproval}
+						writeTargetFolders={plugin.settings.aiVaultToolAllowedFolders}
+						onWriteApprovalChange={approval => {
+						  setChatWriteApproval(approval);
+						  plugin.settings.chatWriteApproval = approval;
+						  void plugin.saveSettings();
+						}}
 						vaultToolMode={vaultToolMode}
 						onVaultToolModeChange={handleVaultToolModeChange}
 						vaultToolModeOnlyNone={false}

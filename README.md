@@ -309,7 +309,7 @@ MCP (Model Context Protocol) servers provide additional tools that extend the AI
 **Using MCP tools:**
 
 - **In Chat:** Click **+** in the row with the sparkles icon to select skills and MCP servers. Filter the list by **All**, **Skills** or **MCP**. Changing the filter preserves your selections.
-- **In Workflows:** Use the `mcp` node to call MCP server tools.
+- **In Workflows:** Set `saveImageTo: photo` on the HTTP `mcp` node and `attachments: photo` on the next `command` node to send the returned images to a vision model. Use `saveTo` for the returned text. To save files directly to the vault, set `saveFileTo: files` on the MCP node, followed by a `file-save` node with `source: files` and `path: Exports/`. This also reads resource links through the same MCP server.
 
 <img src="docs/images/mcp_skills.png" width="498" alt="Skill and MCP selector with a search field and type filters">
 
@@ -878,7 +878,7 @@ Requires: `pip install cryptography`
 - Workflow `http` nodes can send data to any URL specified in the workflow
 
 **MCP servers (optional):**
-- MCP (Model Context Protocol) servers can be configured in plugin settings for workflow `mcp` nodes
+- Workflow `mcp` nodes use the URL specified on the node. A `command` node can select servers from plugin settings with `mcpServers`.
 - MCP servers are external services that provide additional tools and capabilities
 
 **Security notes:**

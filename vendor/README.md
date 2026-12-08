@@ -1,5 +1,11 @@
 # Shared library package
 
+Version 0.2.6 rejects invalid workflow nodes and unsupported node handlers. Archive integrity: `sha512-Rn8z6Ze3oQXftTZ/+R6tTGSrdVWObTYTaQUFup/L/fhJ+hu9xLSrLEgJlUPZUVzhhGksNya+66bcCJX961ideA==`.
+
+Version 0.2.5 adds MCP file outputs and folder destinations for file-save. Archive integrity: `sha512-+OHA8c00IOeqizLpnJ4W7xt0eAnoXSQbz8blysey5yEjCV8ze43HdhYqBMko8BDvO7nBf/IyBbQ/M7Llp4Awyg==`.
+
+Version 0.2.4 adds MCP image outputs for workflow command attachments. Archive integrity: `sha512-ABPUwMPbPKKpkEPIXmJZ8Zu8SNKKiRvwuYGMjOC56272StTbO6f91PPoBbE+SbbcHRI7f0A7Sx7xX8/EL5pmKQ==`.
+
 Version 0.2.3 shares the open-file preference between chat write approval and the Vault menu. Archive integrity: `sha512-9VpwcxprE2029VxZo9AX04g4u9gyvlESm99LDTmm99V+ze5cr6BJajvGSJfuupa7HbmfgQej7O8zyUG8VXsQtQ==`.
 
 Version 0.2.2 adds scoped chat write approval. Archive integrity: `sha512-FxvNWNyLUG7ICVO6wqqtQa4C11uE9TSsdsH8Hm8QnTOkiY+W1jk78l5REM/NYzURza6VUBtJU/uZFeZjcj0xIQ==`.

@@ -312,7 +312,7 @@ MCP（Model Context Protocol）サーバーは、Vault操作以外のAI機能を
 **MCPツールの使用方法：**
 
 - **チャットで：** きらめきアイコンの行の **＋** から、スキルとMCPサーバーを選べます。**すべて・スキル・MCP** で表示を絞り込んでも、有効にした項目は保持されます。
-- **ワークフローで：** `mcp`ノードを使用してMCPサーバーツールを呼び出します。
+- **ワークフローで：** HTTPの `mcp` ノードに `saveImageTo: photo`、次の `command` ノードに `attachments: photo` を指定すると、返された画像を画像対応モデルに渡せます。テキストは `saveTo` で受け取れます。 PDFや音声などをVaultに保存するには、`mcp` ノードに `saveFileTo: files`、次の `file-save` ノードに `source: files` と `path: Exports/` を指定します。リソースリンクは同じMCPサーバーから取得します。AIモデルの呼び出しはありません。
 
 <img src="docs/images/mcp_skills.png" width="498" alt="検索欄と「すべて・スキル・MCP」の絞り込みがある選択画面">
 
@@ -889,7 +889,7 @@ if __name__ == "__main__":
 
 **MCP サーバー（オプション）：**
 
-- MCP（Model Context Protocol）サーバーは、ワークフローの `mcp` ノード用にプラグイン設定で構成できます
+- ワークフローの `mcp` ノードでは接続先のURLを指定します。`command` ノードの `mcpServers` にはプラグイン設定に登録したサーバーを指定できます。
 - MCP サーバーは追加のツールと機能を提供する外部サービスです
 
 **セキュリティに関する注意：**

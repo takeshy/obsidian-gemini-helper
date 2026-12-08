@@ -16,7 +16,7 @@ import { streamWorkflowChat } from "src/core/workflowChat";
 import { tracing } from "src/core/tracingHooks";
 import { getWorkflowSpecification, buildWorkflowSpecContext } from "src/workflow/workflowSpec";
 import { handleCommandNode } from "src/workflow/handlers/command";
-import { handleMcpNode } from "src/workflow/handlers/mcp";
+import { runWorkflowMcpNode } from "obsidian-llm-hub-common/workflow";
 import { handleRagSyncNode } from "src/workflow/handlers/ragSync";
 import { configureAgentPluginBase } from "obsidian-llm-hub-common/skills";
 
@@ -186,7 +186,7 @@ export class GeminiHelperPlugin extends Plugin {
       streamChat: (request) => streamWorkflowChat(this, request),
       runCommandNode: ({ node, context, app, callbacks, traceId, abortSignal }) =>
         handleCommandNode(node, context, app, this, callbacks, traceId, abortSignal),
-      runMcpNode: ({ node, context, app }) => handleMcpNode(node, context, app, this),
+      runMcpNode: runWorkflowMcpNode,
       runRagSyncNode: ({ node, context, app }) => handleRagSyncNode(node, context, app, this),
       tracing,
     });

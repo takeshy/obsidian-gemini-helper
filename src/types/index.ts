@@ -39,29 +39,8 @@ export interface McpToolInfo {
 }
 
 // MCP Apps types
-export interface McpAppContent {
-  type: "text" | "image" | "resource";
-  text?: string;
-  data?: string;
-  mimeType?: string;
-  resource?: {
-    uri: string;
-    mimeType?: string;
-    text?: string;
-  };
-}
-
-export interface McpAppResult {
-  content: McpAppContent[];
-  isError?: boolean;
-  structuredContent?: Record<string, unknown>;
-  _meta?: {
-    ui?: {
-      resourceUri: string;
-    };
-    "ui/resourceUri"?: string;
-  };
-}
+import type { McpAppResult } from "obsidian-llm-hub-common/chat";
+export type { McpAppContent, McpAppResult } from "obsidian-llm-hub-common/chat";
 
 // MCP App UI resource (HTML/JS content from ui:// scheme)
 export interface McpAppUiResource {

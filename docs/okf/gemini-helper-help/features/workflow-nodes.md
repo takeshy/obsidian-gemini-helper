@@ -173,7 +173,7 @@ The mixed-question pattern is also illustrated in the user's
 
 `script` runs JavaScript in the workflow sandbox.
 
-`mcp` calls an enabled MCP server tool configured in plugin settings.
+The HTTP `mcp` node calls `tool` at `url` with optional JSON `args` and `headers`. Use `saveTo` for returned text and `saveImageTo` for returned images. For example, set `saveImageTo: photo`, then set `attachments: photo` on a `command` node with a vision model and a fixed prompt. The command receives every image in the response in order. To create one note per image, request one image per loop iteration and pass the command's text output to a `note` node. To save files without calling a model, set `saveFileTo: files` on the MCP node and follow it with `file-save`, `source: files`, and `path: Exports/`. This writes inline audio/images, embedded text/binary resources, and linked resources to the chosen folder. A single file also accepts an explicit output path. Existing destination files are overwritten.
 
 `obsidian-command` runs an Obsidian command by command ID and is useful for operations such as encryption workflows.
 

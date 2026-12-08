@@ -47,6 +47,7 @@ import { fetchMcpTools, createMcpToolExecutor, type McpToolDefinition, type McpT
 import { createToolExecutor } from "src/vault/toolExecutor";
 import {
 	applyEdit,
+	getOpenFileAfterApplyPreference,
 	discardEdit,
 } from "src/vault/notes";
 import MessageList from "./MessageList";
@@ -1622,7 +1623,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	// Handle apply edit button click
 	const handleApplyEdit = async (messageIndex: number) => {
 		try {
-			const result = await applyEdit(plugin.app);
+			const result = await applyEdit(plugin.app, { openFile: getOpenFileAfterApplyPreference(plugin.app) });
 
 			if (result.success) {
 				// Update message status

@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.2.3 shares the open-file preference between chat write approval and the Vault menu. Archive integrity: `sha512-9VpwcxprE2029VxZo9AX04g4u9gyvlESm99LDTmm99V+ze5cr6BJajvGSJfuupa7HbmfgQej7O8zyUG8VXsQtQ==`.
+
 Version 0.2.2 adds scoped chat write approval. Archive integrity: `sha512-FxvNWNyLUG7ICVO6wqqtQa4C11uE9TSsdsH8Hm8QnTOkiY+W1jk78l5REM/NYzURza6VUBtJU/uZFeZjcj0xIQ==`.
 
 

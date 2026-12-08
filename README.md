@@ -168,6 +168,8 @@ Click the database icon beside the chat input to choose which Vault tools the AI
 
 Turn on **Auto-approve note creation and edits** in that menu to skip write confirmations in chat. The initial target, **Any**, covers all locations allowed by the Vault tools. Select a file to limit approval to that file, or a folder to include its subfolders. The input shows the active target, and the selection carries over to the next chat. Deleting, moving, and renaming notes still require confirmation.
 
+Turn off **Open file after applying** in the Vault tools menu to keep your current note in view during AI edits. The edit confirmation dialog shares this setting. It defaults to on.
+
 <img src="docs/images/vault.png" width="492" alt="Vault access modes and automatic tool selection in chat">
 
 **When to use each mode:**

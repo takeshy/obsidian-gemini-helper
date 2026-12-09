@@ -60,6 +60,8 @@ describe("Gemini 3.8 Flash", () => {
 
 describe("Gemini image models", () => {
   const stableImageModels = [
+    "gemini-nano-banana-3",
+    "gemini-nano-banana-2.1",
     "gemini-3-pro-image",
     "gemini-3.1-flash-image",
     "gemini-3.1-flash-lite-image",
@@ -67,6 +69,8 @@ describe("Gemini image models", () => {
 
   it.each(stableImageModels)("recognizes stable image model %s", (model) => {
     expect(isImageGenerationModel(model)).toBe(true);
+    expect(isModelAllowedForPlan("paid", model)).toBe(true);
+    expect(isModelAllowedForPlan("free", model)).toBe(false);
   });
 
   it("does not expose retired preview image models", () => {

@@ -92,6 +92,8 @@ AI チャット機能は、Obsidian Vault と統合された Google Gemini と�
 
 Google APIキーを保存し、チャット上部のマイクボタンからGemini Liveのモデル・声・マイク・音声出力先を選びます。**「会話を開始」**で設定画面が閉じ、既存のチャット用サイドバーに文字起こしを順次表示します。メッセージ下でミュート・停止・終了を操作できます。停止中は**「通話設定」**でデバイス・モデル・声・Vaultの参照・書き込み、File Search、Web検索（Google）を変更して再開できます。Web検索を有効にすると、文字起こしと検索候補は通話中だけ表示されます。
 
+**Gemini 4 Live** は既定の高速モードと、低・中・高の推論レベルを選べます。音声を通訳するには **Gemini 4 Live Translate** を選び、翻訳先の言語を指定してください。
+
 ノートの編集、サイドバーの非表示、ワークフロータブへの切り替え中も通話を維持し、Obsidianのステータスバーから復帰・停止できます。通話終了後は下書きを保った入力欄に戻り、そのままテキストで続きを話せます。履歴の途中保存・最終保存は暗号化・自動保存設定とGoogle Web検索による保存制限に従います。別のチャットを開始・読み込みする場合は先に通話を終了してください。speech-popupは不要です。API利用料がかかり、応答音声はAIが生成します。
 
 ## スラッシュコマンド
@@ -657,6 +659,8 @@ Gemini HelperでGoogle Gemini APIキーとAPIプランを設定し、Discussion 
 | Gemini 3.1 Pro Preview | 最新のフラッグシップモデル、1Mコンテキスト（推奨） |
 | Gemini 3.1 Pro Preview (Custom Tools) | カスタムツールとbash向けに最適化されたエージェントワークフロー |
 | Gemini 3.5 Flash Lite | 低レイテンシ・低コストモデル、1Mコンテキスト |
+| Gemini Nano Banana 3 | 画像の生成・編集。チャットが画像生成に自動で切り替える際のモデル |
+| Gemini Nano Banana 2.1 | 画像内の文字や細部を重視した画像生成・編集 |
 | Gemini 3 Pro (Image)     | Pro品質の画像生成、4K                          |
 | Gemini 3.1 Flash (Image) | 高速・低コストの画像生成 |
 | Gemini 3.1 Flash Lite (Image) | 最速・最安の画像生成、1K |

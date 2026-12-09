@@ -327,6 +327,8 @@ export type ModelType =
   | "gemini-3.1-pro-preview"
   | "gemini-3.1-pro-preview-customtools"
   | "gemini-3.5-flash-lite"
+  | "gemini-nano-banana-3"
+  | "gemini-nano-banana-2.1"
   | "gemini-3-pro-image"
   | "gemini-3.1-flash-image"
   | "gemini-3.1-flash-lite-image"
@@ -403,6 +405,19 @@ export const PAID_MODELS: ModelInfo[] = [
     name: "gemma-4-26b-a4b-it",
     displayName: "Gemma 4 26B A4B (MoE)",
     description: "Gemma 4 MoE model with function calling and thinking",
+  },
+  {
+    name: "gemini-nano-banana-3",
+    displayName: "Gemini Nano Banana 3",
+    description: "Image generation and editing with transparency support",
+    isImageModel: true,
+  },
+  {
+    name: "gemini-nano-banana-2.1",
+    displayName: "Gemini Nano Banana 2.1",
+    description: "Efficient image generation and editing with improved text rendering",
+    isImageModel: true,
+    acceptsPdf: true,
   },
   {
     name: "gemini-3-pro-image",

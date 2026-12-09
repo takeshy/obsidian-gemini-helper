@@ -24,6 +24,8 @@ Free API keys support basic chat, vault operations, web search, limited RAG sync
 - Gemini 3.5 Flash Lite - low-latency, cost-effective 1M-context model.
 - Gemma 4 31B.
 - Gemma 4 26B A4B MoE.
+- Gemini Nano Banana 3 - image generation and editing. Chat selects this model for automatic image generation on the paid plan.
+- Gemini Nano Banana 2.1 - efficient image generation and editing with improved text rendering.
 - Gemini 3 Pro (Image) - Pro image generation, up to 4K.
 - Gemini 3.1 Flash (Image) - fast, low-cost image generation.
 - Gemini 3.1 Flash Lite (Image) - fastest, lowest-cost image generation, up to 1K.

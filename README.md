@@ -92,6 +92,8 @@ The AI Chat feature provides an interactive conversation interface with Google G
 
 Save your Google API key, click the microphone in the chat header, and choose a Gemini Live model, voice, microphone, and audio output. **Start conversation** closes setup and shows the transcript in the existing chat sidebar. Use **Mute**, **Stop**, and **End conversation** below the messages. While stopped, **Call settings** lets you change devices, model, voice, and Vault reading, Vault writing, File Search, and Web search (Google). With Web search enabled, the transcript and search suggestions stay in the call.
 
+**Gemini 4 Live** offers fast responses by default and low, medium, or high reasoning. For speech translation, choose **Gemini 4 Live Translate** and select the target language.
+
 The call continues while you edit notes, hide the sidebar, or switch to Workflow. Use the Obsidian status bar to return or stop. End the call to continue by text with your draft preserved. History checkpoints and the final transcript follow existing encryption and automatic-save settings, including Google Web search restrictions. Finish the call before starting or loading another chat. Live does not require speech-popup; API charges apply, and the voice is AI generated.
 
 ## Slash Commands
@@ -661,6 +663,8 @@ Configure your Google Gemini API key and API plan in Gemini Helper, then select 
 | Gemini 3.1 Pro Preview | Latest flagship model, 1M context (recommended) |
 | Gemini 3.1 Pro Preview (Custom Tools) | Optimized for agentic workflows with custom tools and bash |
 | Gemini 3.5 Flash Lite | Low-latency, cost-effective model, 1M context |
+| Gemini Nano Banana 3 | Image generation and editing. Used when chat switches to image generation automatically |
+| Gemini Nano Banana 2.1 | Efficient image generation and editing with improved text rendering |
 | Gemini 3 Pro (Image) | Pro image generation, 4K |
 | Gemini 3.1 Flash (Image) | Fast, low-cost image generation |
 | Gemini 3.1 Flash Lite (Image) | Fastest, lowest-cost image generation, 1K |

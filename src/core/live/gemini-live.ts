@@ -4,7 +4,7 @@ import { extractGoogleSearchSuggestions } from "obsidian-llm-hub-common/core";
 import { liveMicrophoneConstraints, openLiveMicrophone, setLiveAudioOutput } from "./live-audio";
 import { GEMINI_LIVE_RECORDER_SOURCE } from "./gemini-recorder";
 import type { LiveConnectionConfig } from "./live-session";
-import { geminiLiveSetup } from "./gemini-live-config";
+import { geminiLiveSetup, LIVE_TRANSLATE_MODEL } from "./gemini-live-config";
 import type { LiveCallbacks, LiveOptions, LiveSession, LiveTranscript } from "./live-session";
 import { LiveToolDispatcher } from "./live-tool-definitions";
 
@@ -237,7 +237,10 @@ export class GeminiLiveSession implements LiveSession {
       finally { URL.revokeObjectURL(workletUrl); }
       if (!current()) return;
       this.input = context.createMediaStreamSource(microphone);
-      this.recorder = new AudioWorkletNode(context, "gemini-live-recorder", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+      this.recorder = new AudioWorkletNode(context, "gemini-live-recorder", {
+        numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+        processorOptions: { frameSamples: options.model === LIVE_TRANSLATE_MODEL ? 1600 : 640 },
+      });
       this.input.connect(this.recorder); this.recorder.connect(context.destination);
       this.recorder.port.onmessage = (event: MessageEvent<ArrayBuffer>) => {
         if (!current() || !this.ready || this.muted || this.socket?.readyState !== WebSocket.OPEN) return;

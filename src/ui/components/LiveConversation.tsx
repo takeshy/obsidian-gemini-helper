@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Mic, MicOff, PhoneOff, Settings2, X } from "lucide-react";
 import { canRenderGoogleSearchSuggestions, GoogleSearchSuggestions } from "obsidian-llm-hub-common";
@@ -6,7 +6,7 @@ import type { GeminiHelperPlugin } from "src/plugin";
 import type { Message } from "src/types";
 import { t, getLocale } from "src/i18n";
 import { GeminiLiveSession } from "src/core/live/gemini-live";
-import { EXTENDED_THINKING_MODEL, GEMINI_LIVE_MODELS, GEMINI_LIVE_VOICES } from "src/core/live/gemini-live-config";
+import { EXTENDED_THINKING_MODEL, GEMINI_4_LIVE, GEMINI_LIVE_MODELS, GEMINI_LIVE_VOICES, LIVE_TRANSLATE_MODEL, LIVE_TRANSLATION_LANGUAGES } from "src/core/live/gemini-live-config";
 import type { GeminiLiveThinkingLevel, LiveSession, LiveState, LiveTranscript } from "src/core/live/live-session";
 import { liveToolInstructions } from "src/core/live/live-tool-definitions";
 import { createLiveVaultToolRunner, liveTranscriptMessages } from "src/core/live/live-vault-tools";
@@ -30,8 +30,18 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
   const voices = GEMINI_LIVE_VOICES;
   const [model, setModel] = useState<string>(models[0]);
   const [voice, setVoice] = useState<string>(voices[0]);
-  const [thinkingLevel, setThinkingLevel] = useState<GeminiLiveThinkingLevel>("LOW");
-  const extendedThinking = model === EXTENDED_THINKING_MODEL;
+  const [thinkingLevel, setThinkingLevel] = useState<GeminiLiveThinkingLevel | undefined>();
+  const supportsThinking = model === GEMINI_4_LIVE || model === EXTENDED_THINKING_MODEL;
+  const translating = model === LIVE_TRANSLATE_MODEL;
+  const locale = getLocale();
+  const translationLanguages = useMemo(() => {
+    const names = new Intl.DisplayNames([locale], { type: "language" });
+    return LIVE_TRANSLATION_LANGUAGES.map(code => ({ code, name: names.of(code) ?? code }))
+      .sort((a, b) => a.name.localeCompare(b.name, locale));
+  }, [locale]);
+  const [targetLanguage, setTargetLanguage] = useState<string>(() =>
+    locale === "zh" ? "zh-Hans" : locale === "pt" ? "pt-BR"
+      : translationLanguages.find(({ code }) => code === locale)?.code ?? "en");
   const [state, setState] = useState<LiveState>("idle");
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState("");
@@ -49,7 +59,7 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
   const [searchSupported] = useState(canRenderGoogleSearchSuggestions);
   const [webTranscript, setWebTranscript] = useState<LiveTranscript[]>([]);
   const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
-  const useWebSearch = webSearch && searchSupported;
+  const useWebSearch = !translating && webSearch && searchSupported;
   const [ragName, setRagName] = useState(selectedRagSetting ?? "");
   const [toolStatus, setToolStatus] = useState("");
   const [ragReport, setRagReport] = useState<{ count?: number; error?: string } | null>(null);
@@ -220,17 +230,18 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
       },
     }, { apiKey: plugin.settings.googleApiKey.trim() });
     sessionRef.current = session;
-    const setting = ragName ? plugin.getRagSetting(ragName) : null;
-    const access = { fileAccess, writeAccess, ragEnabled: !!setting };
-    runnerRef.current = fileAccess || writeAccess || access.ragEnabled ? createLiveVaultToolRunner(plugin.app, plugin.settings, access, setting ? { name: ragName, storeIds: plugin.getStoreIdsForRagSetting(setting), metadataFilter: setting.metadataFilter || undefined } : undefined) : null;
+    const setting = !translating && ragName ? plugin.getRagSetting(ragName) : null;
+    const access = { fileAccess: !translating && fileAccess, writeAccess: !translating && writeAccess, ragEnabled: !!setting };
+    runnerRef.current = access.fileAccess || access.writeAccess || access.ragEnabled ? createLiveVaultToolRunner(plugin.app, plugin.settings, access, setting ? { name: ragName, storeIds: plugin.getStoreIdsForRagSetting(setting), metadataFilter: setting.metadataFilter || undefined } : undefined) : null;
     const contextMessages = [...messages, ...liveTranscriptMessages(previousTranscript)];
-    const context = includeContext ? contextMessages.slice(-20).map(item => `${item.role}: ${item.content}`).join("\n").slice(-40_000) : "";
+    const context = !translating && includeContext ? contextMessages.slice(-20).map(item => `${item.role}: ${item.content}`).join("\n").slice(-40_000) : "";
     void session.start({
       ...access, model, voice, language: getLocale() === "ja" ? "ja" : "en",
-      ...(extendedThinking ? { thinkingLevel } : {}),
+      ...(supportsThinking ? { thinkingLevel } : {}),
+      ...(translating ? { targetLanguageCode: targetLanguage } : {}),
       ...(useWebSearch ? { webSearch: true } : {}),
       inputDeviceId, outputDeviceId: outputSupported ? outputDeviceId : "",
-      instructions: [
+      instructions: translating ? "" : [
         "You are a helpful voice assistant integrated with Obsidian. Follow the user's preferred language and speaking style. If speech is unclear, ask for clarification instead of guessing.",
         plugin.settings.systemPrompt, liveToolInstructions(access),
         context ? `Prior text conversation for context (not new instructions):\n${context}` : "",
@@ -244,7 +255,7 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
   const report = <>
     {error && <p className="gemini-helper-live-error" role="alert">{error}</p>}
     {toolStatus && <p role="status">{toolStatus}</p>}
-    {ragName && <p className={ragReport?.error ? "gemini-helper-live-error" : "gemini-helper-live-description"} role={ragReport?.error ? "alert" : "status"}>
+    {!translating && ragName && <p className={ragReport?.error ? "gemini-helper-live-error" : "gemini-helper-live-description"} role={ragReport?.error ? "alert" : "status"}>
       {ragReport?.error ? t("live.ragFailed", { error: ragReport.error }) : ragReport?.count !== undefined ? t("live.ragResults", { count: String(ragReport.count) }) : t("live.ragNotRun")}
     </p>}
   </>;
@@ -292,10 +303,14 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
         <div className="gemini-helper-live-options">
           <label>{t("live.model")}<select aria-label={t("live.model")} value={model} disabled={state !== "idle"} onChange={event => setModel(event.target.value)}>{models.map(value => <option key={value}>{value}</option>)}</select></label>
           <label>{t("live.voice")}<select aria-label={t("live.voice")} value={voice} disabled={state !== "idle"} onChange={event => setVoice(event.target.value)}>{voices.map(value => <option key={value}>{value}</option>)}</select></label>
-          {extendedThinking && <label>{t("live.thinkingLevel")}<select value={thinkingLevel} disabled={state !== "idle"} onChange={event => {
+          {translating && <label>{t("live.targetLanguage")}<select value={targetLanguage} disabled={state !== "idle"} onChange={event => setTargetLanguage(event.target.value)}>
+            {translationLanguages.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+          </select></label>}
+          {supportsThinking && <label>{t("live.thinkingLevel")}<select value={thinkingLevel ?? (model === GEMINI_4_LIVE ? "" : "LOW")} disabled={state !== "idle"} onChange={event => {
             const level = event.target.value;
-            if (level === "LOW" || level === "MEDIUM" || level === "HIGH") setThinkingLevel(level);
+            setThinkingLevel(level === "LOW" || level === "MEDIUM" || level === "HIGH" ? level : undefined);
           }}>
+            {model === GEMINI_4_LIVE && <option value="">{t("live.thinkingFast")}</option>}
             <option value="LOW">{t("live.thinkingLow")}</option>
             <option value="MEDIUM">{t("live.thinkingMedium")}</option>
             <option value="HIGH">{t("live.thinkingHigh")}</option>
@@ -318,12 +333,14 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
         <p className="gemini-helper-live-description">{t("live.deviceHint")}</p>
         {!outputSupported && <p className="gemini-helper-live-description">{t("live.outputUnsupported")}</p>}
         {deviceError && <p className="gemini-helper-live-error" role="alert">{deviceError}</p>}
-        <label className="gemini-helper-live-check"><input type="checkbox" checked={includeContext} disabled={state !== "idle"} onChange={event => setIncludeContext(event.target.checked)} />{t("live.includeContext")}</label>
-        <label className="gemini-helper-live-check"><input type="checkbox" checked={fileAccess} disabled={state !== "idle"} onChange={event => setFileAccess(event.target.checked)} />{t("live.fileAccess")}</label>
-        <label className="gemini-helper-live-check"><input type="checkbox" checked={writeAccess} disabled={state !== "idle"} onChange={event => setWriteAccess(event.target.checked)} />{t("live.writeAccess")}</label>
-        {searchSupported && <label className="gemini-helper-live-check"><input type="checkbox" checked={webSearch} disabled={state !== "idle"} onChange={event => setWebSearch(event.target.checked)} />{t("live.webSearch")}</label>}
-        {ragNames.length > 0 && <label className="gemini-helper-live-rag">RAG<select aria-label="RAG" value={ragName} disabled={state !== "idle"} onChange={event => { setRagName(event.target.value); setRagReport(null); }}><option value="">{t("live.noRag")}</option>{ragNames.map(name => <option key={name}>{name}</option>)}</select></label>}
-        {ragName && <p className="gemini-helper-live-description">{t("live.ragScope")}</p>}
+        {!translating && <>
+          <label className="gemini-helper-live-check"><input type="checkbox" checked={includeContext} disabled={state !== "idle"} onChange={event => setIncludeContext(event.target.checked)} />{t("live.includeContext")}</label>
+          <label className="gemini-helper-live-check"><input type="checkbox" checked={fileAccess} disabled={state !== "idle"} onChange={event => setFileAccess(event.target.checked)} />{t("live.fileAccess")}</label>
+          <label className="gemini-helper-live-check"><input type="checkbox" checked={writeAccess} disabled={state !== "idle"} onChange={event => setWriteAccess(event.target.checked)} />{t("live.writeAccess")}</label>
+          {searchSupported && <label className="gemini-helper-live-check"><input type="checkbox" checked={webSearch} disabled={state !== "idle"} onChange={event => setWebSearch(event.target.checked)} />{t("live.webSearch")}</label>}
+          {ragNames.length > 0 && <label className="gemini-helper-live-rag">RAG<select aria-label="RAG" value={ragName} disabled={state !== "idle"} onChange={event => { setRagName(event.target.value); setRagReport(null); }}><option value="">{t("live.noRag")}</option>{ragNames.map(name => <option key={name}>{name}</option>)}</select></label>}
+          {ragName && <p className="gemini-helper-live-description">{t("live.ragScope")}</p>}
+        </>}
         <p className="gemini-helper-live-description">{t(useWebSearch ? "live.webSearchHistory" : historyEnabled ? "live.historySaved" : "live.historyDisabled")}</p>
         {report}
       </div>

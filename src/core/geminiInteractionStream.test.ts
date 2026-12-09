@@ -140,10 +140,11 @@ describe("Gemini shared runner wiring", () => {
     expect(await all(client.generateWorkflowStream([]))).toEqual([{ type: "error", error: "No user message to send" }]);
     expect(createChat).toHaveBeenCalledTimes(1);
   });
-  it("generates images without native search tools", async () => {
+  it.each(["gemini-3.1-flash-image", "gemini-nano-banana-3", "gemini-nano-banana-2.1"] as const)("generates images with %s without native search tools", async model => {
     generateContent.mockResolvedValue({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: "abc" } }] } }] });
-    const chunks = await all(new GeminiClient("key").generateImageStream(messages, "gemini-3.1-flash-image", "instructions", false));
+    const chunks = await all(new GeminiClient("key").generateImageStream(messages, model, "instructions", false));
     expect(chunks.map(chunk => chunk.type)).toEqual(["image_generated", "done"]);
+    expect(generateContent.mock.calls[0][0].model).toBe(model);
     expect(generateContent.mock.calls[0][0].config).toMatchObject({ responseModalities: ["TEXT", "IMAGE"] });
     expect(generateContent.mock.calls[0][0].config.tools).toBeUndefined();
   });

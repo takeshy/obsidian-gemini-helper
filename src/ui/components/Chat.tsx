@@ -1053,14 +1053,10 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 				// Auto-switch to image model when image generation keywords detected
 				let autoSwitchedToImage = false;
 				if (!isImageGenerationModel(allowedModel) && shouldUseImageModel(content)) {
-					if (isModelAllowedForPlan(apiPlan, "gemini-3.1-flash-image")) {
-						allowedModel = "gemini-3.1-flash-image";
-						autoSwitchedToImage = true;
-					} else if (isModelAllowedForPlan(apiPlan, "gemini-3-pro-image")) {
-						allowedModel = "gemini-3-pro-image";
+					if (isModelAllowedForPlan(apiPlan, "gemini-nano-banana-3")) {
+						allowedModel = "gemini-nano-banana-3";
 						autoSwitchedToImage = true;
 					}
-					// If neither is available, keep current model
 				}
 
 				if (allowedModel !== currentModel && !autoSwitchedToImage) {

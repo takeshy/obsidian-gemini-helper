@@ -207,6 +207,8 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const {
 		isLoading,
 		setIsLoading,
+		streamingMcpImages,
+		setStreamingMcpImages,
 		streamingContent,
 		setStreamingContent,
 		streamingThinking,
@@ -601,7 +603,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 			}
 		}, liveCall?.started ? 0 : 150);
 		return () => window.clearTimeout(timer);
-	}, [messages, streamingContent, liveCall?.started]);
+	}, [messages, streamingMcpImages, streamingContent, liveCall?.started]);
 
 	// Handle iOS keyboard visibility using focus events
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
@@ -1032,7 +1034,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		let takeEditFeedback: (() => { filePath: string; request: string } | null) | null = null;
 
 		await runChatTurn<GeminiTurnContext>({
-			messages, setMessages, setIsLoading, setStreamingContent, setStreamingThinking,
+			messages, setMessages, setIsLoading, setStreamingContent, setStreamingThinking, setStreamingMcpImages,
 			abortControllerRef, createStreamSession,
 			describeError: (error) => buildErrorMessage(error, apiPlan),
 		}, {
@@ -1215,16 +1217,14 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						? async (name: string, args: Record<string, unknown>) => {
 							// MCP tools start with "mcp_"
 							if (name.startsWith("mcp_") && mcpToolExecutor) {
-								const mcpResult = await mcpToolExecutor.execute(name, args);
+								const { mcpApp, ...modelResult } = await mcpToolExecutor.execute(name, args);
+								turn.addMcpImages(modelResult.attachments);
 								// Collect MCP App info if available
-								if (mcpResult.mcpApp) {
-									collectedMcpApps.push(mcpResult.mcpApp);
+								if (mcpApp) {
+									collectedMcpApps.push(mcpApp);
 								}
 								// Return result in expected format for compatibility
-								if (mcpResult.error) {
-									return { error: mcpResult.error };
-								}
-								return { result: mcpResult.result };
+								return modelResult;
 							}
 							// Skill workflow tool
 							if (name === "run_skill_workflow" && skillWorkflowMap.size > 0) {
@@ -1825,6 +1825,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					<MessageList
 						ref={messagesContainerRef}
 						messages={messages}
+						streamingMcpImages={streamingMcpImages}
 						streamingContent={streamingContent}
 						streamingThinking={streamingThinking}
 						streamingSearchSuggestions={streamingSearchSuggestions}

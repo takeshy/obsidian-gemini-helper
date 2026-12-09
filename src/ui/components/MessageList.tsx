@@ -12,6 +12,7 @@ interface DashboardLink {
 
 interface MessageListProps {
   messages: Message[];
+  streamingMcpImages?: Message["mcpImages"];
   streamingContent: string;
   streamingThinking: string;
   streamingSearchSuggestions?: string[];
@@ -33,6 +34,7 @@ const MessageList = forwardRef<HTMLDivElement, MessageListProps>((props, ref) =>
     classPrefix="gemini-helper"
     containerRef={ref}
     messages={props.messages}
+    streamingMcpImages={props.streamingMcpImages}
     streamingContent={props.streamingContent}
     streamingThinking={props.streamingThinking}
     isLoading={props.isLoading}

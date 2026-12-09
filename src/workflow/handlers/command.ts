@@ -188,18 +188,15 @@ export async function handleCommandNode(
       toolExecutor = async (name: string, args: Record<string, unknown>) => {
         // MCP tools start with "mcp_"
         if (name.startsWith("mcp_") && mcpToolExecutor) {
-          const mcpResult = await mcpToolExecutor.execute(name, args);
+          const { mcpApp, ...modelResult } = await mcpToolExecutor.execute(name, args);
           // Show MCP App UI if available and collect the info
-          if (mcpResult.mcpApp) {
-            collectedMcpAppInfo = mcpResult.mcpApp;
+          if (mcpApp) {
+            collectedMcpAppInfo = mcpApp;
             if (promptCallbacks?.showMcpApp) {
-              await promptCallbacks.showMcpApp(mcpResult.mcpApp);
+              await promptCallbacks.showMcpApp(mcpApp);
             }
           }
-          if (mcpResult.error) {
-            return { error: mcpResult.error };
-          }
-          return { result: mcpResult.result };
+          return modelResult;
         }
         // JavaScript sandbox tool
         if (name === "execute_javascript") {
@@ -225,18 +222,15 @@ export async function handleCommandNode(
             return await handleExecuteJavascriptTool(args);
           }
           if (mcpToolExecutor) {
-            const mcpResult = await mcpToolExecutor.execute(name, args);
+            const { mcpApp, ...modelResult } = await mcpToolExecutor.execute(name, args);
             // Show MCP App UI if available and collect the info
-            if (mcpResult.mcpApp) {
-              collectedMcpAppInfo = mcpResult.mcpApp;
+            if (mcpApp) {
+              collectedMcpAppInfo = mcpApp;
               if (promptCallbacks?.showMcpApp) {
-                await promptCallbacks.showMcpApp(mcpResult.mcpApp);
+                await promptCallbacks.showMcpApp(mcpApp);
               }
             }
-            if (mcpResult.error) {
-              return { error: mcpResult.error };
-            }
-            return { result: mcpResult.result };
+            return modelResult;
           }
           return { error: `Unknown tool: ${name}` };
         };

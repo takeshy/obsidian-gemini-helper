@@ -1,5 +1,9 @@
 # Shared library package
 
+Version 0.2.8 shows MCP images inline and restores them from saved chat history. Archive integrity: `sha512-N0jRoBNO9aV1eMNXmuQgftpL6ipqi5EakHdAH0W51zk0pbvYKeUOOj142erRLd05GmYsyb3/MZP5E391ertfxQ==`.
+
+Version 0.2.7 forwards MCP image blocks to vision models during chat. Archive integrity: `sha512-3s4CcqveH+YUn7N4B08ubg2QjcKw/6qjptYqm93z5xQaWPCzDzBouIom1c0yYUZVhxZurM3kHujHyVTDCAbzjQ==`.
+
 Version 0.2.6 rejects invalid workflow nodes and unsupported node handlers. Archive integrity: `sha512-Rn8z6Ze3oQXftTZ/+R6tTGSrdVWObTYTaQUFup/L/fhJ+hu9xLSrLEgJlUPZUVzhhGksNya+66bcCJX961ideA==`.
 
 Version 0.2.5 adds MCP file outputs and folder destinations for file-save. Archive integrity: `sha512-+OHA8c00IOeqizLpnJ4W7xt0eAnoXSQbz8blysey5yEjCV8ze43HdhYqBMko8BDvO7nBf/IyBbQ/M7Llp4Awyg==`.

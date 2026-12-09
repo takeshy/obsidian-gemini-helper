@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.2.9 preserves structured MCP tool results in chat and workflows, recognizes flat MCP App UI metadata in workflows, and skips empty file-save batches. Archive integrity: `sha512-xvUm6M8KSSaNof7LDT8+IQOD8tI7mc/dOaEote67g0GiWax3AG2yR4i0o0Bc3flBNZl5KT9/2JVzMMcrFIMqYA==`.
+
 Version 0.2.8 shows MCP images inline and restores them from saved chat history. Archive integrity: `sha512-N0jRoBNO9aV1eMNXmuQgftpL6ipqi5EakHdAH0W51zk0pbvYKeUOOj142erRLd05GmYsyb3/MZP5E391ertfxQ==`.
 
 Version 0.2.7 forwards MCP image blocks to vision models during chat. Archive integrity: `sha512-3s4CcqveH+YUn7N4B08ubg2QjcKw/6qjptYqm93z5xQaWPCzDzBouIom1c0yYUZVhxZurM3kHujHyVTDCAbzjQ==`.

@@ -5,6 +5,7 @@
 # Intellij
 *.iml
 .idea
+tmp/
 
 # npm
 node_modules

@@ -1,5 +1,9 @@
 # Shared library package
 
+Version 0.2.12 adds in-place Live note editing and uses the chat diff dialog for all Live writes. Archive integrity: `sha512-IJ6jeMwvoJKicCJO/BWNxMCU3jaTRnQtKLC3bx1RkVaUScuLL+SLkvvoOXLylzhdA/H4dYftXn48bdx0FUmXUg==`.
+
+Version 0.2.11 shares Live note creation and appends, including chat write approval and vault folder checks. Archive integrity: `sha512-VphWzujojfdNzYjFh3CBtbtJHndDCBEcOODIqMTPypcEaQvN0mvJXhw2Q2Tedcf7RMb4bxM6XJrV2jWaDlllnA==`.
+
 Version 0.2.10 reads PDF sections by bookmark and preserves readable page excerpts from encrypted and linked documents. Archive integrity: `sha512-5OuSTof/qInjd7LwpBryHLtDQxqQ1nPVOeFsG5T9WOOaSaqnlobDhqRTmpgKeHqHF+78BZAuJ9VLcuasWySuEg==`.
 
 Version 0.2.9 preserves structured MCP tool results in chat and workflows, recognizes flat MCP App UI metadata in workflows, and skips empty file-save batches. Archive integrity: `sha512-xvUm6M8KSSaNof7LDT8+IQOD8tI7mc/dOaEote67g0GiWax3AG2yR4i0o0Bc3flBNZl5KT9/2JVzMMcrFIMqYA==`.

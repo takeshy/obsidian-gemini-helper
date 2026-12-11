@@ -8,7 +8,6 @@ export interface LiveOptions extends LiveFileAccess {
   inputDeviceId?: string; outputDeviceId?: string;
   thinkingLevel?: GeminiLiveThinkingLevel;
   targetLanguageCode?: string;
-  webSearch?: boolean;
 }
 export interface LiveConnectionConfig { apiKey: string }
 export interface LiveCallbacks {

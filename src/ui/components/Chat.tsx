@@ -196,6 +196,11 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		? supportsGoogleSearch(model) && canRenderGoogleSearchSuggestions()
 		: plugin.settings.webSearchMode === "external" && isWebSearchConfigured(plugin.settings.webSearch);
 	const [chatWriteApproval, setChatWriteApproval] = useState(plugin.settings.chatWriteApproval);
+	const updateWriteApproval = (approval: typeof chatWriteApproval) => {
+		setChatWriteApproval(approval);
+		plugin.settings.chatWriteApproval = approval;
+		void plugin.saveSettings();
+	};
 	const [vaultToolMode, setVaultToolMode] = useState<"all" | "noSearch" | "readOnly" | "none">("all");
 	// Reason why vault tools are "none" - determines whether MCP should also be disabled
 	const [, setVaultToolNoneReason] = useState<VaultToolNoneReason | null>(null);
@@ -1861,11 +1866,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						onRagSettingChange={handleRagSettingChange}
 						chatWriteApproval={chatWriteApproval}
 						writeTargetFolders={plugin.settings.aiVaultToolAllowedFolders}
-						onWriteApprovalChange={approval => {
-						  setChatWriteApproval(approval);
-						  plugin.settings.chatWriteApproval = approval;
-						  void plugin.saveSettings();
-						}}
+						onWriteApprovalChange={updateWriteApproval}
 						vaultToolMode={vaultToolMode}
 						onVaultToolModeChange={handleVaultToolModeChange}
 						vaultToolModeOnlyNone={false}
@@ -1945,6 +1946,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 				</div>
 			)}
 			{liveCall && <LiveConversation plugin={plugin} messages={liveCall.messages} historyEnabled={liveCall.historyEnabled}
+				chatWriteApproval={chatWriteApproval} onWriteApprovalChange={updateWriteApproval}
 				selectedRagSetting={liveCall.ragSetting} initialFileAccess={vaultToolMode === "all" || vaultToolMode === "readOnly"}
 				onStart={() => setLiveCall(previous => previous ? { ...previous, started: true } : null)}
 				onTranscript={updateLiveTranscript} onReveal={onRevealChat} onClose={closeLive} />}

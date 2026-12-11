@@ -90,7 +90,11 @@ The AI Chat feature provides an interactive conversation interface with Google G
 
 ## Live Voice Conversation
 
-Save your Google API key, click the microphone in the chat header, and choose a Gemini Live model, voice, microphone, and audio output. **Start conversation** closes setup and shows the transcript in the existing chat sidebar. Use **Mute**, **Stop**, and **End conversation** below the messages. While stopped, **Call settings** lets you change devices, model, voice, and Vault reading, Vault writing, File Search, and Web search (Google). With Web search enabled, the transcript and search suggestions stay in the call.
+![Gemini call settings with vault writing enabled and auto-approval scoped to the work/ folder](docs/images/gemini_live.png)
+
+Save your Google API key, click the microphone in the chat header, and choose a Gemini Live model, voice, microphone, and audio output. **Start conversation** closes setup and shows the transcript in the existing chat sidebar. Use **Mute**, **Stop**, and **End conversation** below the messages. While stopped, **Call settings** lets you change devices, model, voice, and Vault reading, Vault writing, File Search, and Web search. Search is off by default. Choose Google Search, Tavily, or Brave Search for the call. Tavily and Brave use their saved keys from Settings → Web search. With Google Search, the transcript and search suggestions stay in the call.
+
+Enable **Write vault notes** in Call settings to set auto-approval and choose its target. Chat and Live share these settings. Within the allowed Vault folders, writes outside the auto-approved target open the chat diff dialog, where you can apply, request changes, or cancel.
 
 **Gemini 4 Live** offers fast responses by default and low, medium, or high reasoning. For speech translation, choose **Gemini 4 Live Translate** and select the target language.
 

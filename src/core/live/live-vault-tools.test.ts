@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { MarkdownView, TFile } from "obsidian";
+import { MarkdownView, TFile, requestUrl } from "obsidian";
 import type { App } from "obsidian";
 import { DEFAULT_SETTINGS } from "src/types";
 import { createLiveVaultToolRunner, liveTranscriptMessages } from "./live-vault-tools";
@@ -8,7 +8,7 @@ import { LiveToolDispatcher, liveToolDefinitions, liveToolInstructions } from ".
 const { execute, makeExecutor, searchRag } = vi.hoisted(() => ({ execute: vi.fn(), makeExecutor: vi.fn(), searchRag: vi.fn() }));
 vi.mock("src/vault/toolExecutor", () => ({ createToolExecutor: makeExecutor }));
 vi.mock("./live-rag", () => ({ searchLiveRag: searchRag }));
-vi.mock("obsidian", async original => ({ ...await original<object>(), MarkdownView: class { file: unknown; editor: unknown; } }));
+vi.mock("obsidian", async original => ({ ...await original<object>(), requestUrl: vi.fn(), MarkdownView: class { file: unknown; editor: unknown; } }));
 beforeEach(() => { vi.resetAllMocks(); makeExecutor.mockReturnValue(execute); vi.stubGlobal("window", globalThis); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -17,7 +17,7 @@ function fixture(path: string) {
   const view = new MarkdownView();
   Object.assign(view, { file, editor: { getValue: () => "unsaved editor text" } });
   const app = { workspace: { getMostRecentLeaf: () => ({ view }), getActiveFile: () => file } } as unknown as App;
-  const settings = { ...DEFAULT_SETTINGS, aiVaultToolAllowedFolders: ["Shared"] };
+  const settings = { ...DEFAULT_SETTINGS, chatWriteApproval: { enabled: true, target: "Shared/" }, aiVaultToolAllowedFolders: ["Shared"] };
   return { app, settings, run: createLiveVaultToolRunner(app, settings, { fileAccess: true }) };
 }
 
@@ -62,35 +62,36 @@ describe("Live vault access", () => {
     expect(create).toHaveBeenCalledTimes(1);
     expect(execute).not.toHaveBeenCalled();
   });
-  it("appends to the current editor without replacing unsaved text", async () => {
+  it("edits the requested passage only when Live writing is enabled", async () => {
     const f = fixture("Shared/note.md");
-    const leaf = f.app.workspace.getMostRecentLeaf()!;
-    const view = leaf.view as MarkdownView;
+    const view = f.app.workspace.getMostRecentLeaf()!.view as MarkdownView;
     const replaceRange = vi.fn();
-    Object.assign(view.editor, { lastLine: () => 1, getLine: () => "Unsaved", replaceRange });
-    const process = vi.fn();
-    Object.assign(f.app, { vault: { getFileByPath: () => view.file, process } });
-    Object.assign(f.app.workspace, { getLeavesOfType: () => [leaf] });
-    const run = createLiveVaultToolRunner(f.app, f.settings, { writeAccess: true });
-    expect(await run({ id: "append", name: "append_to_note", args: { content: "Dictated text" } }, new AbortController().signal)).toEqual({ success: true, path: "Shared/note.md" });
-    expect(replaceRange).toHaveBeenCalledWith("\nDictated text", { line: 1, ch: 7 });
-    expect(process).not.toHaveBeenCalled();
+    Object.assign(view.editor, { offsetToPos: (ch: number) => ({ line: 0, ch }), replaceRange });
+    Object.assign(f.app, { vault: { getFileByPath: () => view.file } });
+    const call = { id: "edit", name: "edit_note", args: { oldText: "editor", content: "note" } };
+    const signal = new AbortController().signal;
+    expect(await f.run(call, signal)).toHaveProperty("error");
+    const write = createLiveVaultToolRunner(f.app, f.settings, { writeAccess: true });
+    expect(await write(call, signal)).toEqual({ success: true, path: "Shared/note.md" });
+    expect(replaceRange).toHaveBeenCalledWith("note", { line: 0, ch: 8 }, { line: 0, ch: 14 });
   });
-  it("appends to a closed note atomically and checks cancellation before applying the change", async () => {
-    const f = fixture("Shared/note.md");
-    const file = f.app.workspace.getActiveFile();
-    const abort = new AbortController();
-    let existing = "Original\n";
-    const process = vi.fn(async (_file, transform: (text: string) => string) => { existing = transform(existing); });
-    Object.assign(f.app, { vault: { getFileByPath: () => file, process } });
-    Object.assign(f.app.workspace, { getLeavesOfType: () => [] });
-    const run = createLiveVaultToolRunner(f.app, f.settings, { writeAccess: true });
-    const call = { id: "append", name: "append_to_note", args: { path: "Shared/note.md", content: "First addition" } };
-    await run(call, abort.signal);
-    expect(existing).toBe("Original\nFirst addition");
-    process.mockImplementationOnce(async (_file, transform) => { abort.abort(); existing = transform(existing); });
-    await expect(run({ ...call, id: "late" }, abort.signal)).rejects.toThrow();
-    expect(existing).toBe("Original\nFirst addition");
+  it.each(["tavily", "brave"] as const)("routes a Live search only to the selected %s endpoint", async provider => {
+    const f = fixture("Shared/current.md");
+    f.settings.webSearch = { ...f.settings.webSearch, provider: "none", tavilyApiKey: "tavily-key", braveApiKey: "brave-key" };
+    const run = createLiveVaultToolRunner(f.app, f.settings, { webSearch: provider });
+    const hit = { title: "Source", url: "https://example.org", content: "Text", description: "Text" };
+    const json = provider === "tavily" ? { results: [hit] } : { web: { results: [hit] } };
+    vi.mocked(requestUrl).mockResolvedValue({ status: 200, json, headers: {} } as never);
+    const call = { id: "search", name: "web_search", args: { query: "weather forecast" } };
+    const signal = new AbortController().signal;
+    expect(await run(call, signal)).toEqual({ results: [{ title: hit.title, url: hit.url, snippet: "Text" }] });
+    const [request] = vi.mocked(requestUrl).mock.calls[0];
+    expect(request).toMatchObject(provider === "tavily"
+      ? { url: "https://api.tavily.com/search", headers: { Authorization: "Bearer tavily-key" } }
+      : { url: expect.stringContaining("https://api.search.brave.com/"), headers: { "X-Subscription-Token": "brave-key" } });
+    expect(await f.run(call, signal)).toHaveProperty("error");
+    expect(requestUrl).toHaveBeenCalledOnce();
+    expect(execute).not.toHaveBeenCalled();
   });
   it("preserves transcript order and omits empty audio turns", () => {
     expect(liveTranscriptMessages([
@@ -136,11 +137,14 @@ describe("Live tool dispatch", () => {
     const names = liveToolDefinitions({ fileAccess: true, ragEnabled: true }).map(tool => tool.name);
     expect(names).toContain("rag_search");
     expect(names).not.toContain("create_note");
-    expect(liveToolDefinitions({ writeAccess: true }).map(tool => tool.name)).toEqual(["create_note", "append_to_note"]);
+    expect(liveToolDefinitions({ writeAccess: true }).map(tool => tool.name)).toEqual(["create_note", "append_to_note", "edit_note"]);
     expect(names).not.toContain("execute_javascript");
   });
   it("describes only the enabled sources in the Live instructions", () => {
-    expect(liveToolInstructions({})).toBe("");
+    expect(liveToolInstructions({})).toContain("Vault writing is turned off");
+    const readWrite = { fileAccess: true, writeAccess: true };
+    expect(liveToolInstructions(readWrite)).toContain("save the requested result using create_note");
+    expect(liveToolDefinitions(readWrite).map(tool => tool.name)).toEqual(expect.arrayContaining(["read_current_file", "create_note"]));
     const ragOnly = liveToolInstructions({ fileAccess: false, ragEnabled: true });
     expect(ragOnly).toContain("Direct Vault file access is disabled");
     expect(ragOnly).toContain("rag_search");

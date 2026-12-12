@@ -9,7 +9,6 @@ export const ja: Record<string, string> = {
   "live.model": "モデル",
   "live.voice": "声",
   "live.thinkingLevel": "推論レベル",
-  "live.targetLanguage": "翻訳先の言語",
   "live.thinkingFast": "最小（高速）",
   "live.thinkingLow": "低",
   "live.thinkingMedium": "中",

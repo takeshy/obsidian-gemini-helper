@@ -96,7 +96,7 @@ Save your Google API key, click the microphone in the chat header, and choose a 
 
 Enable **Write vault notes** in Call settings to set auto-approval and choose its target. Chat and Live share these settings. Within the allowed Vault folders, writes outside the auto-approved target open the chat diff dialog, where you can apply, request changes, or cancel.
 
-**Gemini 4 Live** offers fast responses by default and low, medium, or high reasoning. For speech translation, choose **Gemini 4 Live Translate** and select the target language.
+**Gemini 4 Live** offers fast responses by default and low, medium, or high reasoning.
 
 The call continues while you edit notes, hide the sidebar, or switch to Workflow. Use the Obsidian status bar to return or stop. End the call to continue by text with your draft preserved. History checkpoints and the final transcript follow existing encryption and automatic-save settings, including Google Web search restrictions. Finish the call before starting or loading another chat. Live does not require speech-popup; API charges apply, and the voice is AI generated.
 

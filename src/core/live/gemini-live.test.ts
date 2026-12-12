@@ -151,23 +151,6 @@ test.for([
   assert.deepEqual(liveToolDefinitions(access), declarations);
 });
 
-test("Live Translate binds the same audio-only translation setup to the token and socket", async t => {
-  const f = fixture(t, undefined, undefined, {
-    model: "gemini-4-live-translate", targetLanguageCode: "fr", voice: "Aoede",
-    fileAccess: true, writeAccess: true, ragEnabled: true, webSearch: "google", thinkingLevel: "HIGH",
-  });
-  await f.connect();
-  const setup = JSON.parse(f.sockets[0].sent[0]).setup;
-  assert.deepEqual(JSON.parse(requestToken.mock.calls[0][1]!.body as string).bidiGenerateContentSetup, setup);
-  assert.deepEqual(setup, {
-    model: "models/gemini-4-live-translate", inputAudioTranscription: {}, outputAudioTranscription: {},
-    generationConfig: {
-      responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } },
-      translationConfig: { targetLanguageCode: "fr" },
-    },
-  });
-});
-
 test("Gemini offers Google Search independently of Vault and RAG", async t => {
   const f = fixture(t, undefined, undefined, { webSearch: "google" });
   await f.connect();

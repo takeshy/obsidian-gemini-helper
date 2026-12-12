@@ -4,16 +4,7 @@ import { liveToolDefinitions } from "./live-tool-definitions";
 
 export const EXTENDED_THINKING_MODEL = "gemini-3.8-live-extended-thinking";
 export const GEMINI_4_LIVE = "gemini-4-live";
-export const LIVE_TRANSLATE_MODEL = "gemini-4-live-translate";
-export const GEMINI_LIVE_MODELS = [GEMINI_4_LIVE, LIVE_TRANSLATE_MODEL, "gemini-3.8-live", EXTENDED_THINKING_MODEL, "gemini-3.1-flash-live-preview"] as const;
-// https://aistudio.google.com/docs/live-api/live-translate#supported-languages
-export const LIVE_TRANSLATION_LANGUAGES = [
-  "af", "ak", "sq", "am", "ar", "hy", "az", "eu", "be", "bn", "bg", "my", "ca", "zh-Hans", "zh-Hant",
-  "hr", "cs", "da", "nl", "en", "et", "fil", "fi", "fr", "gl", "ka", "de", "el", "gu", "ha", "he", "hi",
-  "hu", "is", "id", "it", "ja", "jv", "kn", "kk", "km", "rw", "ko", "lo", "lv", "lt", "mk", "ms", "ml",
-  "mr", "mn", "ne", "no", "fa", "pl", "pt-BR", "pt-PT", "pa", "ro", "ru", "sr", "sd", "si", "sk", "sl",
-  "es", "su", "sw", "sv", "ta", "te", "th", "tr", "uk", "ur", "uz", "vi", "zu",
-] as const;
+export const GEMINI_LIVE_MODELS = [GEMINI_4_LIVE, "gemini-3.8-live", EXTENDED_THINKING_MODEL, "gemini-3.1-flash-live-preview"] as const;
 export const GEMINI_LIVE_VOICES = ["Kore", "Puck", "Aoede", "Charon", "Fenrir", "Leda", "Orus", "Zephyr"] as const;
 
 /** Wire-format setup, also locked into the single-use ephemeral token. */
@@ -27,15 +18,6 @@ export function geminiLiveSetup(options: LiveOptions) {
     inputAudioTranscription: {},
     outputAudioTranscription: {},
   };
-  if (options.model === LIVE_TRANSLATE_MODEL) {
-    return {
-      ...setup,
-      generationConfig: {
-        ...audioConfig,
-        translationConfig: { targetLanguageCode: options.targetLanguageCode ?? options.language },
-      },
-    };
-  }
   const declarations = liveToolDefinitions(options);
   const thinkingLevel = options.model === EXTENDED_THINKING_MODEL ? options.thinkingLevel ?? "LOW"
     : options.model === GEMINI_4_LIVE ? options.thinkingLevel : undefined;

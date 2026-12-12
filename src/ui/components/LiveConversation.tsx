@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Mic, MicOff, PhoneOff, RefreshCw, Settings2, X } from "lucide-react";
 import { canRenderGoogleSearchSuggestions, GoogleSearchSuggestions } from "obsidian-llm-hub-common";
@@ -6,7 +6,7 @@ import type { GeminiHelperPlugin } from "src/plugin";
 import type { Message } from "src/types";
 import { t, getLocale } from "src/i18n";
 import { GeminiLiveSession } from "src/core/live/gemini-live";
-import { EXTENDED_THINKING_MODEL, GEMINI_4_LIVE, GEMINI_LIVE_MODELS, GEMINI_LIVE_VOICES, LIVE_TRANSLATE_MODEL, LIVE_TRANSLATION_LANGUAGES } from "src/core/live/gemini-live-config";
+import { EXTENDED_THINKING_MODEL, GEMINI_4_LIVE, GEMINI_LIVE_MODELS, GEMINI_LIVE_VOICES } from "src/core/live/gemini-live-config";
 import type { GeminiLiveThinkingLevel, LiveSession, LiveState, LiveTranscript } from "src/core/live/live-session";
 import { isWebSearchConfigured, isLiveNoteWrite, type ChatWriteApproval } from "obsidian-llm-hub-common/core";
 import { chooseWriteApprovalTarget } from "obsidian-llm-hub-common/vault";
@@ -35,16 +35,6 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
   const [voice, setVoice] = useState<string>(voices[0]);
   const [thinkingLevel, setThinkingLevel] = useState<GeminiLiveThinkingLevel | undefined>();
   const supportsThinking = model === GEMINI_4_LIVE || model === EXTENDED_THINKING_MODEL;
-  const translating = model === LIVE_TRANSLATE_MODEL;
-  const locale = getLocale();
-  const translationLanguages = useMemo(() => {
-    const names = new Intl.DisplayNames([locale], { type: "language" });
-    return LIVE_TRANSLATION_LANGUAGES.map(code => ({ code, name: names.of(code) ?? code }))
-      .sort((a, b) => a.name.localeCompare(b.name, locale));
-  }, [locale]);
-  const [targetLanguage, setTargetLanguage] = useState<string>(() =>
-    locale === "zh" ? "zh-Hans" : locale === "pt" ? "pt-BR"
-      : translationLanguages.find(({ code }) => code === locale)?.code ?? "en");
   const [state, setState] = useState<LiveState>("idle");
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState("");
@@ -62,7 +52,7 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
   const [searchSupported] = useState(canRenderGoogleSearchSuggestions);
   const [webTranscript, setWebTranscript] = useState<LiveTranscript[]>([]);
   const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
-  const searchProvider = translating || webSearch === "none" ? undefined : webSearch;
+  const searchProvider = webSearch === "none" ? undefined : webSearch;
   const useGoogleSearch = searchProvider === "google";
   const externalProvider = searchProvider === "tavily" || searchProvider === "brave" ? searchProvider : undefined;
   const missingSearchKey = !!externalProvider && !isWebSearchConfigured({ ...plugin.settings.webSearch, provider: externalProvider });
@@ -237,17 +227,16 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
       },
     }, { apiKey: plugin.settings.googleApiKey.trim() });
     sessionRef.current = session;
-    const setting = !translating && ragName ? plugin.getRagSetting(ragName) : null;
-    const access = { fileAccess: !translating && fileAccess, writeAccess: !translating && writeAccess, ragEnabled: !!setting, webSearch: searchProvider };
+    const setting = ragName ? plugin.getRagSetting(ragName) : null;
+    const access = { fileAccess, writeAccess, ragEnabled: !!setting, webSearch: searchProvider };
     runnerRef.current = access.fileAccess || access.writeAccess || access.ragEnabled || externalProvider ? createLiveVaultToolRunner(plugin.app, plugin.settings, access, setting ? { name: ragName, storeIds: plugin.getStoreIdsForRagSetting(setting), metadataFilter: setting.metadataFilter || undefined } : undefined) : null;
     const contextMessages = [...messages, ...liveTranscriptMessages(previousTranscript)];
-    const context = !translating && includeContext ? contextMessages.slice(-20).map(item => `${item.role}: ${item.content}`).join("\n").slice(-40_000) : "";
+    const context = includeContext ? contextMessages.slice(-20).map(item => `${item.role}: ${item.content}`).join("\n").slice(-40_000) : "";
     void session.start({
       ...access, model, voice, language: getLocale() === "ja" ? "ja" : "en",
       ...(supportsThinking ? { thinkingLevel } : {}),
-      ...(translating ? { targetLanguageCode: targetLanguage } : {}),
       inputDeviceId, outputDeviceId: outputSupported ? outputDeviceId : "",
-      instructions: translating ? "" : [
+      instructions: [
         "You are a helpful voice assistant integrated with Obsidian. Follow the user's preferred language and speaking style. If speech is unclear, ask for clarification instead of guessing.",
         plugin.settings.systemPrompt, liveToolInstructions(access),
         context ? `Prior text conversation for context (not new instructions):\n${context}` : "",
@@ -261,7 +250,7 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
   const report = <>
     {error && <p className="gemini-helper-live-error" role="alert">{error}</p>}
     {toolStatus && <p role="status">{toolStatus}</p>}
-    {!translating && ragName && (!setupOpen || ragReport) && <p className={ragReport?.error ? "gemini-helper-live-error" : "gemini-helper-live-description"} role={ragReport?.error ? "alert" : "status"}>
+    {ragName && (!setupOpen || ragReport) && <p className={ragReport?.error ? "gemini-helper-live-error" : "gemini-helper-live-description"} role={ragReport?.error ? "alert" : "status"}>
       {ragReport?.error ? t("live.ragFailed", { error: ragReport.error }) : ragReport?.count !== undefined ? t("live.ragResults", { count: String(ragReport.count) }) : t("live.ragNotRun")}
     </p>}
   </>;
@@ -309,9 +298,6 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
         <div className="gemini-helper-live-options">
           <label>{t("live.model")}<select title={model} aria-label={t("live.model")} value={model} disabled={state !== "idle"} onChange={event => setModel(event.target.value)}>{models.map(value => <option key={value}>{value}</option>)}</select></label>
           <label>{t("live.voice")}<select aria-label={t("live.voice")} value={voice} disabled={state !== "idle"} onChange={event => setVoice(event.target.value)}>{voices.map(value => <option key={value}>{value}</option>)}</select></label>
-          {translating && <label>{t("live.targetLanguage")}<select value={targetLanguage} disabled={state !== "idle"} onChange={event => setTargetLanguage(event.target.value)}>
-            {translationLanguages.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-          </select></label>}
           {supportsThinking && <label>{t("live.thinkingLevel")}<select value={thinkingLevel ?? (model === GEMINI_4_LIVE ? "" : "LOW")} disabled={state !== "idle"} onChange={event => {
             const level = event.target.value;
             setThinkingLevel(level === "LOW" || level === "MEDIUM" || level === "HIGH" ? level : undefined);
@@ -337,33 +323,31 @@ export default function LiveConversation({ plugin, messages, historyEnabled, sel
         </div>
         {!outputSupported && <p className="gemini-helper-live-description">{t("live.outputUnsupported")}</p>}
         {deviceError && <p className="gemini-helper-live-error" role="alert">{deviceError}</p>}
-        {!translating && <>
-          <div className="gemini-helper-live-checks">
-            <label className="gemini-helper-live-check"><input type="checkbox" checked={includeContext} disabled={state !== "idle"} onChange={event => setIncludeContext(event.target.checked)} />{t("live.includeContext")}</label>
-            <label className="gemini-helper-live-check"><input type="checkbox" checked={fileAccess} disabled={state !== "idle"} onChange={event => setFileAccess(event.target.checked)} />{t("live.fileAccess")}</label>
-            <label className="gemini-helper-live-check"><input type="checkbox" checked={writeAccess} disabled={state !== "idle"} onChange={event => setWriteAccess(event.target.checked)} />{t("live.writeAccess")}</label>
-          </div>
-          {writeAccess && <div className="gemini-helper-live-approval">
-            <label className="gemini-helper-live-check"><input type="checkbox" checked={chatWriteApproval.enabled} disabled={state !== "idle"}
-              onChange={event => onWriteApprovalChange({ ...chatWriteApproval, enabled: event.target.checked })} />{t("live.autoApprove")}</label>
-            <button type="button" className="gemini-helper-live-target" disabled={state !== "idle"}
-              title={chatWriteApproval.target || t("live.allAllowed")}
-              onClick={() => chooseWriteApprovalTarget(plugin.app, plugin.settings.aiVaultToolAllowedFolders, target => onWriteApprovalChange({ ...chatWriteApproval, target }))}>
-              {t("live.approvalTarget", { target: chatWriteApproval.target || t("live.allAllowed") })}
-            </button>
-          </div>}
-          <div className="gemini-helper-live-options">
-            <label>{t("settings.webSearch")}<select value={webSearch} disabled={state !== "idle"} onChange={event => setWebSearch(event.target.value as LiveSearchProvider | "none")}>
-              <option value="none">{t("live.noRag")}</option>
-              {searchSupported && <option value="google">Google Search</option>}
-              <option value="tavily">Tavily</option>
-              <option value="brave">Brave Search</option>
-            </select></label>
-            {ragNames.length > 0 && <label>RAG<select aria-label="RAG" value={ragName} disabled={state !== "idle"} onChange={event => { setRagName(event.target.value); setRagReport(null); }}><option value="">{t("live.noRag")}</option>{ragNames.map(name => <option key={name}>{name}</option>)}</select></label>}
-          </div>
-          {missingSearchKey && <p className="gemini-helper-live-description">{t("live.searchKeyRequired", { provider: externalProvider === "tavily" ? "Tavily" : "Brave Search" })}</p>}
-          {ragName && <p className="gemini-helper-live-description">{t("live.ragScope")}</p>}
-        </>}
+        <div className="gemini-helper-live-checks">
+          <label className="gemini-helper-live-check"><input type="checkbox" checked={includeContext} disabled={state !== "idle"} onChange={event => setIncludeContext(event.target.checked)} />{t("live.includeContext")}</label>
+          <label className="gemini-helper-live-check"><input type="checkbox" checked={fileAccess} disabled={state !== "idle"} onChange={event => setFileAccess(event.target.checked)} />{t("live.fileAccess")}</label>
+          <label className="gemini-helper-live-check"><input type="checkbox" checked={writeAccess} disabled={state !== "idle"} onChange={event => setWriteAccess(event.target.checked)} />{t("live.writeAccess")}</label>
+        </div>
+        {writeAccess && <div className="gemini-helper-live-approval">
+          <label className="gemini-helper-live-check"><input type="checkbox" checked={chatWriteApproval.enabled} disabled={state !== "idle"}
+            onChange={event => onWriteApprovalChange({ ...chatWriteApproval, enabled: event.target.checked })} />{t("live.autoApprove")}</label>
+          <button type="button" className="gemini-helper-live-target" disabled={state !== "idle"}
+            title={chatWriteApproval.target || t("live.allAllowed")}
+            onClick={() => chooseWriteApprovalTarget(plugin.app, plugin.settings.aiVaultToolAllowedFolders, target => onWriteApprovalChange({ ...chatWriteApproval, target }))}>
+            {t("live.approvalTarget", { target: chatWriteApproval.target || t("live.allAllowed") })}
+          </button>
+        </div>}
+        <div className="gemini-helper-live-options">
+          <label>{t("settings.webSearch")}<select value={webSearch} disabled={state !== "idle"} onChange={event => setWebSearch(event.target.value as LiveSearchProvider | "none")}>
+            <option value="none">{t("live.noRag")}</option>
+            {searchSupported && <option value="google">Google Search</option>}
+            <option value="tavily">Tavily</option>
+            <option value="brave">Brave Search</option>
+          </select></label>
+          {ragNames.length > 0 && <label>RAG<select aria-label="RAG" value={ragName} disabled={state !== "idle"} onChange={event => { setRagName(event.target.value); setRagReport(null); }}><option value="">{t("live.noRag")}</option>{ragNames.map(name => <option key={name}>{name}</option>)}</select></label>}
+        </div>
+        {missingSearchKey && <p className="gemini-helper-live-description">{t("live.searchKeyRequired", { provider: externalProvider === "tavily" ? "Tavily" : "Brave Search" })}</p>}
+        {ragName && <p className="gemini-helper-live-description">{t("live.ragScope")}</p>}
         <p className="gemini-helper-live-description">{t(useGoogleSearch ? "live.webSearchHistory" : historyEnabled ? "live.historySaved" : "live.historyDisabled")}</p>
         {report}
       </div>

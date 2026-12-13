@@ -24,6 +24,7 @@ export const en = {
   "live.outputUnsupported": "Choose the output in your system sound settings.",
   "live.deviceError": "Could not load audio devices. Check microphone permission in your system settings and try again. {{error}}",
   "live.linkChat": "Use current chat settings",
+  "live.showWorkflowProgress": "Show workflow progress",
   "live.linkChatDescription": "The chat model uses shared history and sends results to the voice model. Both may incur charges.",
   "live.agentModel": "Chat model",
   "live.vaultAccess": "Vault access",

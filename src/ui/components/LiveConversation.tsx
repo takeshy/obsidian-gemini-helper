@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { LiveWorkflowOptions } from "obsidian-llm-hub-common/workflow";
 import { createPortal } from "react-dom";
 import { Mic, MicOff, PhoneOff, RefreshCw, Settings2, X } from "lucide-react";
 import { canRenderGoogleSearchSuggestions, GoogleSearchSuggestions } from "obsidian-llm-hub-common";
@@ -20,7 +21,7 @@ const DEVICE_CHANGE_DEBOUNCE_MS = 200;
 
 interface Props {
   chatAgent?: {
-    run: (prompt: string, signal: AbortSignal) => Promise<unknown>;
+    run: (prompt: string, live: LiveWorkflowOptions) => Promise<unknown>;
     model: string; vault: "all" | "noSearch" | "readOnly" | "none";
     skills: string[]; servers: string[]; webSearch: boolean; rag: string | null; messages: Message[];
   };
@@ -51,6 +52,7 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
   const [deviceError, setDeviceError] = useState("");
   const deviceRequestRef = useRef(0);
   const [linkChat, setLinkChat] = useState(false);
+  const [showWorkflowProgress, setShowWorkflowProgress] = useState(false);
   const agentRef = useRef(chatAgent);
   agentRef.current = chatAgent;
   const [includeContext, setIncludeContext] = useState(true);
@@ -227,7 +229,7 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
             const prompt = call.args.prompt;
             if (typeof prompt !== "string" || !prompt.trim()) throw new Error("A spoken request is required.");
             if (!agentRef.current) throw new Error("Chat is unavailable.");
-            return await agentRef.current.run(prompt, signal);
+            return await agentRef.current.run(prompt, { signal, showWorkflowProgress });
           }
           if (!runnerRef.current) throw new Error("This Live tool is unavailable.");
           const result = await runnerRef.current(call, signal);
@@ -358,6 +360,10 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
               {chatAgent.rag && <><dt>RAG</dt><dd>{chatAgent.rag}</dd></>}
               {chatAgent.webSearch && <><dt>{t("settings.webSearch")}</dt><dd>{t("live.on")}</dd></>}
             </dl>
+            <label className="gemini-helper-live-inherit-toggle">
+              <input type="checkbox" checked={showWorkflowProgress} disabled={state !== "idle"} onChange={event => setShowWorkflowProgress(event.target.checked)} />
+              {t("live.showWorkflowProgress")}
+            </label>
           </>}
         </div>}
         {!(linkChat && chatAgent) && <>

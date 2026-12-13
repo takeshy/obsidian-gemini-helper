@@ -17,7 +17,7 @@ function fixture() {
   const history = new LiveChatHistory([], save, vi.fn());
   history.update([spoken]);
   const controller = new AbortController();
-  const agent = new LiveAgentTurn(history, controller.signal, () => true);
+  const agent = new LiveAgentTurn(history, { signal: controller.signal, showWorkflowProgress: false }, () => true);
   const ui: ChatTurnUi = {
     messages: [], abortControllerRef: { current: null }, describeError: String,
     setMessages: vi.fn(), setIsLoading: vi.fn(), setStreamingContent: vi.fn(),
@@ -59,7 +59,7 @@ describe("Live chat delegation", () => {
     history.update([corrected, summary]);
     const followUp = { ...spoken, content: "Where?" };
     history.update([corrected, summary, followUp]);
-    const next = new LiveAgentTurn(history, new AbortController().signal, () => true);
+    const next = new LiveAgentTurn(history, { signal: new AbortController().signal, showWorkflowProgress: true }, () => true);
     expect(next.messages).toEqual([corrected, answer, summary]);
     await history.finish([corrected, summary, followUp]);
     expect(save).toHaveBeenCalledExactlyOnceWith([corrected, answer, summary, followUp]);

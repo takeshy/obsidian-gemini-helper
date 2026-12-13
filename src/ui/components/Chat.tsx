@@ -92,6 +92,7 @@ import { DEFAULT_BUILTIN_SKILL_IDS, builtinFolderPath, restoredSkillPaths, prune
 import { promptForValue } from "./workflow/ValuePromptModal";
 import { promptForDialog } from "./workflow/DialogPromptModal";
 import { t } from "src/i18n";
+import type { LiveWorkflowOptions } from "obsidian-llm-hub-common/workflow";
 import { LiveAgentTurn } from "./liveAgentTurn";
 import LiveConversation from "./LiveConversation";
 import { LiveChatHistory } from "./liveChatHistory";
@@ -1032,7 +1033,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		if (agent && (!liveCallRef.current || agent !== liveAgentRef.current)) return;
 		if (!agent && liveCallRef.current) return;
 		if (groundingConsentRef.current && !await groundingConsentRef.current) return;
-		if (webSearchEnabledRef.current && !plugin.settings.chatRoutingEnabled && plugin.settings.webSearchMode === "google" && !await ensureGroundingConsent(agent ? { chatId: liveCallRef.current!.chatId, signal: agent.signal } : undefined)) return;
+		if (webSearchEnabledRef.current && !plugin.settings.chatRoutingEnabled && plugin.settings.webSearchMode === "google" && !await ensureGroundingConsent(agent ? { chatId: liveCallRef.current!.chatId, signal: agent.live.signal } : undefined)) return;
 		const requestWebSearch = webSearchEnabledRef.current;
 		const googleSearchAllowed = plugin.settings.webSearchMode === "google" && getChatSession().autoSaveDisabledByGrounding && canRenderGoogleSearchSuggestions();
 		setStreamingSearchSuggestions([]);
@@ -1191,7 +1192,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					const tools = [...selected.tools.filter(tool => tool.name !== "file_search"), ...mcpTools];
 					if (!isImageGeneration && selected.okfBundleIds.length) tools.push(READ_OKF_DOCUMENT_TOOL);
 					const skillTools = vaultToolsEnabled
-						? createGeminiSkillToolset(plugin.app, loadedSkillsList, settings.aiVaultToolAllowedFolders)
+						? createGeminiSkillToolset(plugin.app, loadedSkillsList, settings.aiVaultToolAllowedFolders, agent?.live)
 						: undefined;
 					if (skillTools) tools.push(...skillTools.tools);
 
@@ -1709,14 +1710,14 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		inputAreaRef.current?.focus();
 	}, []);
 
-	const runLiveAgent = async (prompt: string, signal: AbortSignal) => {
+	const runLiveAgent = async (prompt: string, live: LiveWorkflowOptions) => {
 		const call = liveCallRef.current;
 		if (!call?.started || isLoading || liveAgentRef.current) throw new Error("Chat is unavailable or busy.");
 		const current = () => liveCallRef.current?.history === call.history && getCurrentChatId() === call.chatId;
 		let feedback = false;
 		while (current()) {
-			signal.throwIfAborted();
-			const agent = new LiveAgentTurn(call.history, signal, current, feedback);
+			live.signal.throwIfAborted();
+			const agent = new LiveAgentTurn(call.history, live, current, feedback);
 			liveAgentRef.current = agent;
 			try {
 				await sendMessage(prompt, undefined, undefined, agent);

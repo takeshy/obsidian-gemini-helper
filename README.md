@@ -102,6 +102,8 @@ Save your Google API key. The **microphone in the chat header** opens **Call set
 
 In this example, `gemini-4-live` handles the conversation and `gemini-4-hydrogen` runs the `kobun` workflow using chat’s tools and approval settings. The auto-approval target is `work/`. The models share recent history, and chat sends the text result back to Live. Both models may incur charges.
 
+**Show workflow progress** is off by default for each Live call. Turn it on to see the progress window when a skill runs a workflow. Required prompts and approvals still appear, and workflow history is saved either way.
+
 ### Configure Live separately
 
 Leave **Use current chat settings** off to choose **Chat context**, Vault reading and writing, File Search (RAG), and Web search independently. **Chat context** shares recent messages only. To use chat skills or MCP servers, turn on **Use current chat settings**.

@@ -22,6 +22,7 @@ export const ja: Record<string, string> = {
   "live.outputUnsupported": "出力先はシステムのサウンド設定で変更できます。",
   "live.deviceError": "音声デバイスを取得できませんでした。システム設定のマイク権限を確認して再試行してください。{{error}}",
   "live.linkChat": "チャットの設定を引き継ぐ",
+  "live.showWorkflowProgress": "ワークフローの進捗を表示",
   "live.linkChatDescription": "チャットが会話履歴を参照して依頼を処理し、結果を Live に返します。両モデルで料金が発生する場合があります。",
   "live.agentModel": "チャットモデル",
   "live.vaultAccess": "Vault 権限",

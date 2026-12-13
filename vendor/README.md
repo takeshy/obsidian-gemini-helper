@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.2.14 stacks the workflow file list and preview on narrow screens to keep both actions visible. Live can also hide workflow progress while keeping prompts and approvals. The archive integrity is `sha512-PL+bosR3eY/FK/xQ+rktNt8qwk5cF89aOsxAiFgrIalrVW/J6LLk58C1NIc1rxz4vrkToN6iXa24P/Uov4d1Jw==`.
+
 Version 0.2.13 exposes registered skill workflow IDs to tools and text markers and resolves unambiguous short IDs. The archive integrity is `sha512-52BoIWhML+JELNQRnPQJhcZ/Z5ibgAW3GTr0kkoWxlxMH7YGzo4KquWwaamrScjUJ0wOnF7R5zCYHojsXvVcKA==`.
 
 Version 0.2.12 adds in-place Live note editing and uses the chat diff dialog for all Live writes. Archive integrity: `sha512-IJ6jeMwvoJKicCJO/BWNxMCU3jaTRnQtKLC3bx1RkVaUScuLL+SLkvvoOXLylzhdA/H4dYftXn48bdx0FUmXUg==`.

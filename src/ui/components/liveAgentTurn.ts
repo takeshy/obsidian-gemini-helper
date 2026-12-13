@@ -1,3 +1,4 @@
+import type { LiveWorkflowOptions } from "obsidian-llm-hub-common/workflow";
 import type { ChatTurnUi } from "obsidian-llm-hub-common/chat";
 import type { Message } from "src/types";
 import type { LiveChatHistory } from "./liveChatHistory";
@@ -12,7 +13,7 @@ export class LiveAgentTurn {
 
   constructor(
     private history: LiveChatHistory,
-    readonly signal: AbortSignal,
+    readonly live: LiveWorkflowOptions,
     private isCurrent: () => boolean,
     private isFeedback = false,
   ) {
@@ -23,7 +24,7 @@ export class LiveAgentTurn {
   }
 
   bind(ui: ChatTurnUi): ChatTurnUi {
-    this.signal.throwIfAborted();
+    this.live.signal.throwIfAborted();
     return {
       ...ui,
       messages: this.messages,
@@ -35,11 +36,11 @@ export class LiveAgentTurn {
         this.cancel = () => {
           if (session.isActive()) ui.abortControllerRef.current?.abort();
         };
-        this.signal.addEventListener("abort", this.cancel, { once: true });
+        this.live.signal.addEventListener("abort", this.cancel, { once: true });
         return {
           ...session,
           saveResult: messages => {
-            if (!session.isActive() || !this.isCurrent() || this.signal.aborted) return Promise.resolve();
+            if (!session.isActive() || !this.isCurrent() || this.live.signal.aborted) return Promise.resolve();
             const reply = messages[messages.length - 1];
             const merged = this.history.appendReply(messages[messages.length - 2], reply, this.isFeedback);
             if (merged) {
@@ -53,10 +54,10 @@ export class LiveAgentTurn {
     };
   }
 
-  dispose() { if (this.cancel) this.signal.removeEventListener("abort", this.cancel); }
+  dispose() { if (this.cancel) this.live.signal.removeEventListener("abort", this.cancel); }
 
   result() {
-    this.signal.throwIfAborted();
+    this.live.signal.throwIfAborted();
     if (this.error) return { error: this.error };
     if (!this.reply || !this.isCurrent()) return { error: "Chat did not complete the request." };
     const text = this.reply.content;

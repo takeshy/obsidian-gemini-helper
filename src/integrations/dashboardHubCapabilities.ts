@@ -5,7 +5,7 @@ import { GeminiClient } from "src/core/gemini";
 import { getEnabledVaultTools } from "obsidian-llm-hub-common/core";
 import { createToolExecutor } from "src/vault/toolExecutor";
 import { createMcpToolset, type McpToolset } from "obsidian-llm-hub-common/mcp";
-import { createSkillToolset } from "obsidian-llm-hub-common/workflow";
+import { createGeminiSkillToolset } from "src/core/skillTools";
 import {
   assertTimelineAnswerSupported, dashboardBasePrompt, dashboardRewritePrompt, dashboardWorkflowPrompt,
   listDashboardSkills, loadDashboardSkills, runDashboardWorkflow as runWorkflow, stripYamlFence,
@@ -40,8 +40,7 @@ async function generate(plugin: GeminiHelperPlugin, modelId: string, prompt: str
     limitVaultToolScope: true, vaultToolAllowedFolders: plugin.settings.aiVaultToolAllowedFolders }) : undefined;
   // Skill tools as Chat offers them: SKILL.md of vault skills is read on demand,
   // and skill workflows run in the usual execution modal with their own prompts.
-  const skills = createSkillToolset(plugin.app, search.skills ?? [],
-    { vaultToolAllowedFolders: plugin.settings.aiVaultToolAllowedFolders, readSkillMarker: false });
+  const skills = createGeminiSkillToolset(plugin.app, search.skills ?? [], plugin.settings.aiVaultToolAllowedFolders);
   const mcp = search.mcp ?? null;
   const tools = [...vaultTools, ...(mcp?.tools ?? []), ...skills.tools];
   const execute = tools.length > 0 ? async (name: string, args: Record<string, unknown>) => {

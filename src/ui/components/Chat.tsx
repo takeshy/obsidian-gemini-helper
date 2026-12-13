@@ -41,7 +41,7 @@ import { GeminiClient, getGeminiClient, getReasoningEffortOptions } from "src/co
 import { tracing } from "src/core/tracingHooks";
 import { getEnabledVaultTools, getSlashCommandSearchSelection, isVaultToolAllowed } from "obsidian-llm-hub-common/core";
 import { HOST_EXECUTES_RAG_SYNC_STATUS } from "src/vault/toolExecutor";
-import { skillWorkflowTool } from "src/core/skillTools";
+import { createGeminiSkillToolset } from "src/core/skillTools";
 import { handleExecuteJavascriptTool, EXECUTE_JAVASCRIPT_TOOL } from "src/core/sandboxExecutor";
 import { fetchMcpTools, createMcpToolExecutor, type McpToolDefinition, type McpToolExecutor } from "src/core/mcpTools";
 import { createToolExecutor } from "src/vault/toolExecutor";
@@ -74,7 +74,6 @@ import {
 	type ChatTurnOutcome,
 	type ChatTurnUi,
 } from "obsidian-llm-hub-common/chat";
-import { runSkillWorkflow } from "obsidian-llm-hub-common/workflow";
 import { extractPdfText } from "src/vault/pdfText";
 import {
 	useChatHistories,
@@ -84,7 +83,7 @@ import {
 	type ChatStorageHost,
 	type CommandVariableSources,
 } from "obsidian-llm-hub-common/chat";
-import { discoverSkills, loadSkill, buildSkillSystemPrompt, buildChatSystemPromptSuffix, watchSkillFiles, collectSkillWorkflows, type SkillMetadata, type LoadedSkill, type SkillWorkflowRef } from "src/core/skillsLoader";
+import { discoverSkills, loadSkill, buildSkillSystemPrompt, buildChatSystemPromptSuffix, watchSkillFiles, type SkillMetadata } from "src/core/skillsLoader";
 import { resolveAgentPluginMcpServers } from "src/core/agentPlugins";
 import { loadOkfRoutingIndexes, buildBuiltinOkfSystemPrompt, buildOkfSystemPrompt, discoverOkfBundles, getBuiltinOkfBundle, isBuiltinOkfBundleId, type OkfBundle } from "src/core/okfLoader";
 import { executeReadOkfDocumentTool, READ_OKF_DOCUMENT_TOOL, READ_OKF_DOCUMENT_TOOL_NAME } from "src/core/okfDocumentTool";
@@ -1191,7 +1190,10 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 					const tools = [...selected.tools.filter(tool => tool.name !== "file_search"), ...mcpTools];
 					if (!isImageGeneration && selected.okfBundleIds.length) tools.push(READ_OKF_DOCUMENT_TOOL);
-					if (vaultToolsEnabled && loadedSkillsList.some(s => s.workflows.length > 0)) tools.push(skillWorkflowTool);
+					const skillTools = vaultToolsEnabled
+						? createGeminiSkillToolset(plugin.app, loadedSkillsList, settings.aiVaultToolAllowedFolders)
+						: undefined;
+					if (skillTools) tools.push(...skillTools.tools);
 
 					// Create context for RAG tools (Obsidian tools only)
 					const obsidianToolExecutor = vaultToolsEnabled
@@ -1217,13 +1219,8 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					// Track MCP Apps with UI for message display
 					const collectedMcpApps: McpAppInfo[] = [];
 
-					// Build skill workflow map for tool execution
-					const skillWorkflowMap = loadedSkillsList.length > 0
-						? collectSkillWorkflows(loadedSkillsList)
-						: new Map<string, { skill: LoadedSkill; workflowRef: SkillWorkflowRef; vaultPath: string }>();
-
-					// Combined tool executor that routes to Obsidian, MCP, or Skill Workflow based on tool name
-					const baseToolExecutor = (obsidianToolExecutor || mcpToolExecutor || skillWorkflowMap.size > 0 || selected.okfBundleIds.length > 0)
+					// Combined tool executor that routes to Obsidian, MCP, or skill tools based on tool name
+					const baseToolExecutor = (obsidianToolExecutor || mcpToolExecutor || selected.okfBundleIds.length > 0)
 						? async (name: string, args: Record<string, unknown>) => {
 							// MCP tools start with "mcp_"
 							if (name.startsWith("mcp_") && mcpToolExecutor) {
@@ -1236,18 +1233,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 								// Return result in expected format for compatibility
 								return modelResult;
 							}
-							// Skill workflow tool
-							if (name === "run_skill_workflow" && skillWorkflowMap.size > 0) {
-								return await runSkillWorkflow(
-									plugin.app,
-									args.workflowId as string,
-									args.variables as string | undefined,
-									skillWorkflowMap,
-									// The same folders the chat's own Vault tools are held to:
-									// a workflow the model triggers is the same permission.
-									{ vaultToolAllowedFolders: settings.aiVaultToolAllowedFolders },
-								);
-							}
+							if (skillTools?.has(name)) return skillTools.execute(name, args);
 							// JavaScript sandbox tool
 							if (name === "execute_javascript") {
 								return await handleExecuteJavascriptTool(args);

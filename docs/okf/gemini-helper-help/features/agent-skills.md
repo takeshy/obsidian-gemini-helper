@@ -24,7 +24,7 @@ Agent Plugins v1.0.0 are portable packages installed from public GitHub reposito
 
 An Agent Plugin can also declare Streamable HTTP MCP servers. Gemini Helper tests supported servers during installation and keeps them disabled in normal settings. When a skill from the same enabled package is active, its successfully tested MCP servers are enabled for that chat turn. Stdio Agent Plugin servers are skipped because Gemini Helper supports HTTP MCP transport only.
 
-Users activate skills from the chat skill selector or by slash command using the skill folder name, for example `/weekly-report`. Built-in skills are fully inlined into the system prompt. Vault skills are lazy-loaded: chat initially sees only name, description, and `SKILL.md` path, then reads `SKILL.md` with `read_note` before invoking workflows. If a skill exposes workflows, chat gets a `run_skill_workflow` tool. Workflow results return all variables whose names do not start with `_`.
+Users activate skills from the chat skill selector or by slash command using the skill folder name, for example `/weekly-report`. Built-in skills are fully inlined into the system prompt. Chat loads Vault skills on demand. It calls `read_skill` with the active skill name to get instructions, references and registered workflow IDs before invoking workflows. If a skill exposes workflows, chat gets a `run_skill_workflow` tool. Workflow results return all variables whose names do not start with `_`.
 
 Skills can be created with AI from the Workflow / skill tab. The AI generates both the `SKILL.md` instructions and workflow YAML. Existing skills can be modified with AI from an active `SKILL.md`.
 

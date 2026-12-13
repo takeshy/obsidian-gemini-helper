@@ -25,7 +25,7 @@ Autocomplete shows matching skill folder names. The folder name is used, not nec
 
 Built-in skills are fully inlined into the system prompt with instructions, references, and workflow listings.
 
-Vault skills are intentionally lightweight in the initial prompt. The model sees the skill name, description, and `SKILL.md` path. It must call `read_note` on `SKILL.md` before invoking workflows because workflow IDs, descriptions, and required input variables live in the `skill-capabilities` block.
+The initial prompt lists each active Vault skill by name and description. Before running a workflow, call `read_skill` with the skill name to get its instructions, references, registered workflow IDs and input variables. Use the exact `workflowId` returned for the desired path. This also applies when Live uses the current chat settings.
 
 # run_skill_workflow
 

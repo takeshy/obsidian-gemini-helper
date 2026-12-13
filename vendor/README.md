@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.2.13 exposes registered skill workflow IDs to tools and text markers and resolves unambiguous short IDs. The archive integrity is `sha512-52BoIWhML+JELNQRnPQJhcZ/Z5ibgAW3GTr0kkoWxlxMH7YGzo4KquWwaamrScjUJ0wOnF7R5zCYHojsXvVcKA==`.
+
 Version 0.2.12 adds in-place Live note editing and uses the chat diff dialog for all Live writes. Archive integrity: `sha512-IJ6jeMwvoJKicCJO/BWNxMCU3jaTRnQtKLC3bx1RkVaUScuLL+SLkvvoOXLylzhdA/H4dYftXn48bdx0FUmXUg==`.
 
 Version 0.2.11 shares Live note creation and appends, including chat write approval and vault folder checks. Archive integrity: `sha512-VphWzujojfdNzYjFh3CBtbtJHndDCBEcOODIqMTPypcEaQvN0mvJXhw2Q2Tedcf7RMb4bxM6XJrV2jWaDlllnA==`.

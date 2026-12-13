@@ -72,6 +72,7 @@ import {
 	buildReadAloudSystemPrompt,
 	stopReadingAloud,
 	type ChatTurnOutcome,
+	type ChatTurnUi,
 } from "obsidian-llm-hub-common/chat";
 import { runSkillWorkflow } from "obsidian-llm-hub-common/workflow";
 import { extractPdfText } from "src/vault/pdfText";
@@ -92,6 +93,7 @@ import { DEFAULT_BUILTIN_SKILL_IDS, builtinFolderPath, restoredSkillPaths, prune
 import { promptForValue } from "./workflow/ValuePromptModal";
 import { promptForDialog } from "./workflow/DialogPromptModal";
 import { t } from "src/i18n";
+import { LiveAgentTurn } from "./liveAgentTurn";
 import LiveConversation from "./LiveConversation";
 import { LiveChatHistory } from "./liveChatHistory";
 import { PAID_RATE_LIMIT_RETRY_DELAYS_MS, buildErrorMessage, prepareGeminiChatHistory, shouldUseImageModel, type ChatHistory } from "./chat/chatUtils";
@@ -177,6 +179,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		messages: Message[]; chatId: string; ragSetting: string | null; historyEnabled: boolean;
 		started: boolean; history: LiveChatHistory;
 	} | null>(null);
+	const liveAgentRef = useRef<LiveAgentTurn | null>(null);
 	const liveCallRef = useRef(liveCall);
 	liveCallRef.current = liveCall;
 	const [currentModel, setCurrentModel] = useState<ModelType>(plugin.getSelectedModel());
@@ -723,15 +726,17 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	}, [apiPlan, currentModel, plugin]);
 
 	// Handle pending edit feedback (send after state update to avoid closure issues)
+	const formatEditFeedback = (filePath: string, request: string) => request.trim()
+		? `${t("message.editFeedbackHeader", { filePath })}\n\n${t("message.editFeedbackUserRequest")}\n\n${request}`
+		: `${t("message.editFeedbackHeader", { filePath })}\n\n${t("message.editFeedbackRetry")}`;
+
 	useEffect(() => {
 		if (pendingEditFeedback && !isLoading) {
 			const { filePath, request } = pendingEditFeedback;
 			setPendingEditFeedback(null);
 
 			// Build simple feedback message (chat already shows the original request and AI's proposal)
-			const feedbackMessage = request.trim()
-				? `${t("message.editFeedbackHeader", { filePath })}\n\n${t("message.editFeedbackUserRequest")}\n\n${request}`
-				: `${t("message.editFeedbackHeader", { filePath })}\n\n${t("message.editFeedbackRetry")}`;
+			const feedbackMessage = formatEditFeedback(filePath, request);
 
 			void sendMessage(feedbackMessage);
 		}
@@ -1023,10 +1028,12 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		googleSearchAllowed: boolean;
 	}
 
-	const sendMessage = async (content: string, attachments?: Attachment[], skillPath?: string) => {
-		if ((!content.trim() && !skillPath && (!attachments || attachments.length === 0)) || isLoading || liveCallRef.current) return;
+	const sendMessage = async (content: string, attachments?: Attachment[], skillPath?: string, agent?: LiveAgentTurn) => {
+		if ((!content.trim() && !skillPath && (!attachments || attachments.length === 0)) || isLoading) return;
+		if (agent && (!liveCallRef.current || agent !== liveAgentRef.current)) return;
+		if (!agent && liveCallRef.current) return;
 		if (groundingConsentRef.current && !await groundingConsentRef.current) return;
-		if (webSearchEnabledRef.current && !plugin.settings.chatRoutingEnabled && plugin.settings.webSearchMode === "google" && !await ensureGroundingConsent()) return;
+		if (webSearchEnabledRef.current && !plugin.settings.chatRoutingEnabled && plugin.settings.webSearchMode === "google" && !await ensureGroundingConsent(agent ? { chatId: liveCallRef.current!.chatId, signal: agent.signal } : undefined)) return;
 		const requestWebSearch = webSearchEnabledRef.current;
 		const googleSearchAllowed = plugin.settings.webSearchMode === "google" && getChatSession().autoSaveDisabledByGrounding && canRenderGoogleSearchSuggestions();
 		setStreamingSearchSuggestions([]);
@@ -1038,11 +1045,13 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		// how the feedback it collected gets back out to the finished turn.
 		let takeEditFeedback: (() => { filePath: string; request: string } | null) | null = null;
 
-		await runChatTurn<GeminiTurnContext>({
+		const history = agent?.messages ?? messages;
+		const ui: ChatTurnUi = {
 			messages, setMessages, setIsLoading, setStreamingContent, setStreamingThinking, setStreamingMcpImages,
 			abortControllerRef, createStreamSession,
 			describeError: (error) => buildErrorMessage(error, apiPlan),
-		}, {
+		};
+		await runChatTurn<GeminiTurnContext>(agent?.bind(ui) ?? ui, {
 			prepare: async () => {
 
 				if (!plugin.settings.googleApiKey.trim()) {
@@ -1140,7 +1149,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					availableSkills, availableOkfBundleIds: okfBundles.map(bundle => bundle.id),
 					availableServers: mcpServers,
 					loadOkfIndexes: ids => loadOkfRoutingIndexes(plugin.app, getOkfRoot(), ids),
-					message: userMessage, history: messages.slice(Math.max(0, messages.length - maxPreviousMessages)), signal: abortController.signal,
+					message: userMessage, history: history.slice(Math.max(0, history.length - maxPreviousMessages)), signal: abortController.signal,
 				}, settings).catch(error => {
 					if (abortController.signal.aborted) return null;
 					throw error;
@@ -1357,7 +1366,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					// date and time (computed per request so it survives midnight).
 					systemPrompt += await buildChatSystemPromptSuffix(plugin.app, candidates.skills);
 
-					const { messages: allMessages, previousInteractionId } = prepareGeminiChatHistory(messages, userMessage, maxPreviousMessages);
+					const { messages: allMessages, previousInteractionId } = prepareGeminiChatHistory(history, userMessage, maxPreviousMessages);
 
 					// Use streaming with tools
 					// Everything the stream says, gathered by the shared accumulator.
@@ -1518,7 +1527,8 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 			// back to the model now that this turn is saved.
 			onSaved: () => {
 				const requestInfo = takeEditFeedback?.();
-				if (requestInfo) setPendingEditFeedback(requestInfo);
+				if (requestInfo && agent) agent.feedback = requestInfo;
+				else if (requestInfo) setPendingEditFeedback(requestInfo);
 			},
 
 			onSettled: turn => {
@@ -1713,6 +1723,29 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		inputAreaRef.current?.focus();
 	}, []);
 
+	const runLiveAgent = async (prompt: string, signal: AbortSignal) => {
+		const call = liveCallRef.current;
+		if (!call?.started || isLoading || liveAgentRef.current) throw new Error("Chat is unavailable or busy.");
+		const current = () => liveCallRef.current?.history === call.history && getCurrentChatId() === call.chatId;
+		let feedback = false;
+		while (current()) {
+			signal.throwIfAborted();
+			const agent = new LiveAgentTurn(call.history, signal, current, feedback);
+			liveAgentRef.current = agent;
+			try {
+				await sendMessage(prompt, undefined, undefined, agent);
+				if (!agent.feedback) return agent.result();
+				const { filePath, request } = agent.feedback;
+				prompt = formatEditFeedback(filePath, request);
+				feedback = true;
+			} finally {
+				agent.dispose();
+				liveAgentRef.current = null;
+			}
+		}
+		throw new Error("This live session has ended.");
+	};
+
 	const openLive = () => {
 		if (liveCallRef.current) { onRevealChat(); return; }
 		if (!plugin.settings.googleApiKey.trim() || isLoading || isCompacting) return;
@@ -1745,7 +1778,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		liveCallRef.current = null;
 		setLiveCall(null);
 		pendingLiveSaveRef.current = call.history.finish(transcript);
-		if (transcript.length && getCurrentChatId() === call.chatId) setMessages(call.history.messages);
+		if (call.history.messages.length > call.history.initialMessages.length && getCurrentChatId() === call.chatId) setMessages(call.history.messages);
 		window.setTimeout(() => inputAreaRef.current?.focus(), 0);
 	};
 
@@ -1947,6 +1980,12 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 			)}
 			{liveCall && <LiveConversation plugin={plugin} messages={liveCall.messages} historyEnabled={liveCall.historyEnabled}
 				chatWriteApproval={chatWriteApproval} onWriteApprovalChange={updateWriteApproval}
+				chatAgent={{
+					run: runLiveAgent, model: currentModel, vault: vaultToolMode,
+					skills: availableSkills.filter(skill => activeSkillPaths.includes(skill.folderPath)).map(skill => skill.name),
+					servers: mcpServers.filter(server => server.enabled).map(server => server.name),
+					webSearch: webSearchEnabled, rag: selectedRagSetting, messages: liveCall.history.messages,
+				}}
 				selectedRagSetting={liveCall.ragSetting} initialFileAccess={vaultToolMode === "all" || vaultToolMode === "readOnly"}
 				onStart={() => setLiveCall(previous => previous ? { ...previous, started: true } : null)}
 				onTranscript={updateLiveTranscript} onReveal={onRevealChat} onClose={closeLive} />}

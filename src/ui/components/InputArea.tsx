@@ -5,7 +5,7 @@ import { CollapsedInput } from "obsidian-llm-hub-common";
 import ModelSelector from "./ModelSelector";
 import { InputArea as SharedInputArea } from "obsidian-llm-hub-common";
 import { Composer, Autocomplete, Attachments, VaultToolControl, WriteApprovalChip, ChipRow, ReadAloudChip, VoiceConversationChip, InputButtons, SearchSelector, ModelRow, ModelDropdown } from "obsidian-llm-hub-common";
-import { useState, useRef, useEffect, type ClipboardEvent, KeyboardEvent, ChangeEvent, forwardRef, useImperativeHandle } from "react";
+import { useState, useRef, useEffect, useLayoutEffect, type ClipboardEvent, KeyboardEvent, ChangeEvent, forwardRef, useImperativeHandle } from "react";
 import { Eye } from "lucide-react";
 import type { GeminiHelperPlugin } from "src/plugin";
 import { useChatSelection } from "./chat/useChatSelection";
@@ -205,6 +205,44 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
       }
     }
   }, [mentionIndex, showMentionAutocomplete]);
+
+  // Fit the popup above the Vault button, within the visible part of the chat.
+  useLayoutEffect(() => {
+    const anchor = vaultToolMenuRef.current;
+    const input = textareaRef.current;
+    if (!Platform.isMobile || !showVaultToolMenu || !anchor || !input) return;
+    const composer = anchor.closest(".gemini-helper-input-container");
+    const panel = anchor.closest(".gemini-helper-tab-panel");
+    if (!composer || !panel) return;
+
+    const viewport = anchor.ownerDocument.defaultView?.visualViewport;
+    const fitMenu = () => {
+      const button = anchor.getBoundingClientRect();
+      const bounds = input.getBoundingClientRect();
+      const top = Math.max(panel.getBoundingClientRect().top, viewport?.offsetTop ?? 0);
+      const bottom = viewport ? Math.min(button.top, viewport.offsetTop + viewport.height) : button.top;
+      const width = Math.min(320, bounds.width);
+      anchor.setCssProps({
+        "--gemini-helper-vault-menu-width": `${width}px`,
+        "--gemini-helper-vault-menu-left": `${Math.min(0, bounds.right - button.left - width)}px`,
+        "--gemini-helper-vault-menu-offset": `${button.top - bottom}px`,
+        // Leave 8px above the menu and 4px between the menu and button.
+        "--gemini-helper-vault-menu-height": `${Math.max(0, bottom - top - 12)}px`,
+      });
+    };
+    fitMenu();
+    const observer = new ResizeObserver(fitMenu);
+    observer.observe(panel);
+    observer.observe(input);
+    observer.observe(composer);
+    viewport?.addEventListener("resize", fitMenu);
+    viewport?.addEventListener("scroll", fitMenu);
+    return () => {
+      observer.disconnect();
+      viewport?.removeEventListener("resize", fitMenu);
+      viewport?.removeEventListener("scroll", fitMenu);
+    };
+  }, [showVaultToolMenu]);
 
   // Close vault tool menu when clicking outside
   useEffect(() => {

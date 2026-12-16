@@ -1,0 +1,36 @@
+diff --git original/dist/core/decision.js package/dist/core/decision.js
+index ceea9e3..eec8e97 100644
+--- original/dist/core/decision.js
++++ package/dist/core/decision.js
+@@ -2,3 +2,3 @@
+ const GEMINI_DECISIONS_URL = "https://generativelanguage.googleapis.com/v1beta/decisions";
+-const GEMINI_DECISION_MODEL = "gemini-decision-1";
++const GEMINI_DECISION_MODEL = "gemini-decision-2";
+ const OPENROUTER_DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions";
+diff --git original/dist/ui/workflow/NodeEditorModal.js package/dist/ui/workflow/NodeEditorModal.js
+index b390408..5b16413 100644
+--- original/dist/ui/workflow/NodeEditorModal.js
++++ package/dist/ui/workflow/NodeEditorModal.js
+@@ -158,2 +158,4 @@ export class NodeEditorModal extends Modal {
+                 const models = [{ value: "", label: t("nodeEditor.decisionDefaultModel") }, ...(workflowHost().getDecisionModelOptions?.() ?? [])];
++                if (this.editedProperties.model === "gemini-decision-1")
++                    this.editedProperties.model = "gemini-decision-2";
+                 const selected = this.editedProperties["model"] || "";
+diff --git original/dist/workflow/spec.js package/dist/workflow/spec.js
+index 1cb2865..5688c24 100644
+--- original/dist/workflow/spec.js
++++ package/dist/workflow/spec.js
+@@ -161,3 +161,3 @@ Conditional branching.
+ #### decision
+-Evaluate shared input through Jev or Gemini Decisions API. Gemini always uses gemini-decision-1, independently of chat models.
++Evaluate shared input through Jev or Gemini Decisions API. Gemini always uses gemini-decision-2, independently of chat models.
+ - **decisionType** (optional): boolean (default), noul, score, choice, or batch.
+diff --git original/package.json package/package.json
+index 9e0d23e..5d378f0 100644
+--- original/package.json
++++ package/package.json
+@@ -2,3 +2,3 @@
+   "name": "obsidian-llm-hub-common",
+-  "version": "0.2.14",
++  "version": "0.2.14-decision.2",
+   "description": "Shared React chat UI, workflow engine and core services for Obsidian AI plugins",

@@ -3,7 +3,7 @@ type: Feature Reference
 title: Workflow Nodes
 description: Reference for workflow node categories, important node properties, and practical node selection.
 tags: [workflow, nodes, automation]
-timestamp: 2026-07-04T00:00:00Z
+timestamp: 2026-12-16T00:00:00Z
 ---
 
 # Workflow Nodes
@@ -43,8 +43,12 @@ for batch decisions. API failures, missing/invalid answers, cancellation, and th
 20-second timeout stop execution without selecting a branch or saving partial
 batch results. Cloud API charges apply.
 
-Gemini Helper uses its saved API key and fixed `gemini-decision-1` model.
-An explicit `model` must be `gemini-decision-1`.
+Gemini Helper uses its saved API key for all decisions. Omit `model` or set it to
+`gemini-decision-2`. Existing nodes that specify `gemini-decision-1` also run
+on Decision 2. The node editor updates the old model name when you save the node.
+Decision 2 can return Noul probabilities across the full range from 0 to 1.
+Existing thresholds stay unchanged. Check that representative inputs still
+follow the expected branches, especially near your thresholds.
 
 ## Score and Noul thresholds
 

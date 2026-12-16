@@ -5,6 +5,7 @@ import type { App } from "obsidian";
 import { DEFAULT_SETTINGS } from "../types";
 import type { GeminiHelperPlugin } from "../plugin";
 import { getDecisionModelOptions, handleDecisionNode } from "./handlers/decision";
+import { getPluginWorkflowSpecification } from "./workflowSpec";
 
 vi.mock("obsidian-llm-hub-common/core", async original => ({ ...await original<object>(), geminiCorsFetch: vi.fn() }));
 vi.mock("obsidian", async original => ({ ...await original<object>(), parseYaml: JSON.parse }));
@@ -18,8 +19,18 @@ beforeEach(() => { vi.mocked(geminiCorsFetch).mockReset(); });
 
 describe("Gemini decision workflow node", () => {
   it("offers only the fixed decision model when an API key exists", () => {
-    expect(getDecisionModelOptions(settings)).toEqual([{ value: "gemini-decision-1", label: "Gemini / gemini-decision-1" }]);
+    expect(getDecisionModelOptions(settings)).toEqual([{ value: "gemini-decision-2", label: "Gemini / gemini-decision-2" }]);
     expect(getDecisionModelOptions({ googleApiKey: " " })).toEqual([]);
+  });
+  it("only advertises Decision 2 when generating workflows", () => {
+    const spec = getPluginWorkflowSpecification({ settings, workspaceState: { ragSettings: {} } } as GeminiHelperPlugin);
+    expect(spec).toContain("gemini-decision-2");
+    expect(spec).not.toContain("gemini-decision-1");
+  });
+  it.each(["gemini-decision-1", "gemini-decision-2"])("runs saved model %s with Decision 2", async model => {
+    vi.mocked(geminiCorsFetch).mockResolvedValue(Response.json({ answers: { decision: { type: "choice", choice: "true" } } }));
+    expect(await handleDecisionNode(request({ prompt: "Urgent?", model }), plugin)).toBe(true);
+    expect(JSON.parse(String(vi.mocked(geminiCorsFetch).mock.calls[0][1]?.body)).model).toBe("gemini-decision-2");
   });
   it.each(["true", "false"])("interpolates evidence and returns a strict choice (%s)", async choice => {
     vi.mocked(geminiCorsFetch).mockResolvedValue(new Response(JSON.stringify({ answers: { decision: { type: "choice", choice } } })));
@@ -27,7 +38,7 @@ describe("Gemini decision workflow node", () => {
     const [url, init] = vi.mocked(geminiCorsFetch).mock.calls[0];
     expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/decisions");
     expect(new Headers(init?.headers).get("x-goog-api-key")).toBe("gemini-only-key");
-    expect(JSON.parse(String(init?.body))).toMatchObject({ model: "gemini-decision-1", input: [{ type: "text", text: "Please help now" }] });
+    expect(JSON.parse(String(init?.body))).toMatchObject({ model: "gemini-decision-2", input: [{ type: "text", text: "Please help now" }] });
   });
   it("rejects chat-model overrides and missing credentials before fetching", async () => {
     expect(() => handleDecisionNode(request({ prompt: "Question", model: "gemini-3.8-flash" }), plugin)).toThrow("Unsupported decision model");
@@ -55,11 +66,11 @@ describe("typed Gemini decisions", () => {
   it.each([
     { decisionType: "score", criteria: JSON.stringify(["Low", "Medium", "High"]), answer: { type: "score", score: 1.8 }, expected: 1.8 },
     { decisionType: "choice", criteria: JSON.stringify({ urgent: "Needs action", normal: "Can wait" }), answer: { type: "choice", choice: "urgent" }, expected: "urgent" },
-    { decisionType: "noul", answer: { type: "noul", noul: 0.99 }, expected: 0.99 },
+    ...[0, 0.004, 0.997, 1].map(noul => ({ decisionType: "noul", answer: { type: "noul", noul }, expected: noul })),
   ])("preserves the $decisionType result", async test => {
     vi.mocked(geminiCorsFetch).mockResolvedValue(new Response(JSON.stringify({ answers: { decision: test.answer } })));
     const properties: Record<string, string> = { decisionType: test.decisionType, prompt: "Evaluate", input: "{{text}}" };
-    if (test.criteria) properties.criteria = test.criteria;
+    if ("criteria" in test) properties.criteria = test.criteria;
     expect(await handleDecisionNode(request(properties), plugin)).toBe(test.expected);
   });
   it("returns all named results from one mixed-question API call", async () => {
@@ -71,11 +82,11 @@ describe("typed Gemini decisions", () => {
     vi.mocked(geminiCorsFetch).mockResolvedValue(new Response(JSON.stringify({ answers: {
       refund: { type: "noul", noul: 0.99 }, category: { type: "choice", choice: "refund" }, urgency: { type: "score", score: 1.8 },
     } })));
-    expect(await handleDecisionNode(request({ decisionType: "batch", input: "{{text}}", questions: JSON.stringify(questions) }), plugin))
+    expect(await handleDecisionNode(request({ decisionType: "batch", model: "gemini-decision-1", input: "{{text}}", questions: JSON.stringify(questions) }), plugin))
       .toEqual({ refund: 0.99, category: "refund", urgency: 1.8 });
     expect(geminiCorsFetch).toHaveBeenCalledOnce();
     const body = JSON.parse(String(vi.mocked(geminiCorsFetch).mock.calls[0][1]?.body));
-    expect(body.model).toBe("gemini-decision-1");
+    expect(body.model).toBe("gemini-decision-2");
     expect(Object.keys(body.questions)).toEqual(Object.keys(questions));
   });
 });

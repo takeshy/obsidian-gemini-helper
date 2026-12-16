@@ -1,5 +1,18 @@
 # Shared library package
 
+Version `0.2.14-decision.2` is a local patch of `0.2.14` for Gemini Helper.
+It switches the Decisions API client and workflow generation instructions to
+Gemini Decision 2. The node editor upgrades the legacy model name on save.
+The archive integrity is `sha512-Nia8mgSmtKa6PKr0p/LAngm5W2Sn0chEd1qkrmkV+oaU0ts1DDSk2HZ3RkbMNPKT26ol/k+prdFhpQrd0ywoMA==`.
+
+To reproduce the archive from the repository root, run
+
+```sh
+workdir=$(mktemp -d)
+tar -xzf vendor/obsidian-llm-hub-common-0.2.14.tgz -C "$workdir"
+(cd "$workdir/package" && git apply - && npm pack --ignore-scripts) < vendor/decision-2.patch
+```
+
 Version 0.2.14 stacks the workflow file list and preview on narrow screens to keep both actions visible. Live can also hide workflow progress while keeping prompts and approvals. The archive integrity is `sha512-PL+bosR3eY/FK/xQ+rktNt8qwk5cF89aOsxAiFgrIalrVW/J6LLk58C1NIc1rxz4vrkToN6iXa24P/Uov4d1Jw==`.
 
 Version 0.2.13 exposes registered skill workflow IDs to tools and text markers and resolves unambiguous short IDs. The archive integrity is `sha512-52BoIWhML+JELNQRnPQJhcZ/Z5ibgAW3GTr0kkoWxlxMH7YGzo4KquWwaamrScjUJ0wOnF7R5zCYHojsXvVcKA==`.

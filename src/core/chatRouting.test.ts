@@ -76,8 +76,10 @@ describe("per-message chat routing", () => {
     });
     expect(request).toHaveBeenCalledOnce();
     const body = String(request.mock.calls[0][1]?.body);
-    const input = JSON.parse(JSON.parse(body).input[0].text);
-    expect(Object.keys(JSON.parse(body).questions)).toEqual(["tool_2", "tool_3", "skill_0", "server_0"]);
+    const payload = JSON.parse(body);
+    expect(payload.model).toBe("gemini-decision-2");
+    const input = JSON.parse(payload.input[0].text);
+    expect(Object.keys(payload.questions)).toEqual(["tool_2", "tool_3", "skill_0", "server_0"]);
     expect(input.candidates.map(({ name }: { name: string }) => name)).toEqual(["execute_javascript", "get_workflow_spec", "agenda", "Calendar"]);
     expect(input.latestMessage).toBe(message.content);
     expect(input.recentConversation).toEqual([{ role: "user", content: context.history[0].content }]);

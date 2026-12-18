@@ -36,7 +36,7 @@ beforeEach(() => {
   vi.mocked(requestUrl).mockReset();
   createChat.mockReturnValue({ sendMessageStream });
 });
-describe.each(["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-argon", "gemini-4-carbon"] as const)(
+describe.each(["gemini-helium", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-argon", "gemini-4-carbon"] as const)(
   "Google Search in %s text chat", model => {
     it.each([true, false])("sends the search tool only on a selected turn (%s)", async selected => {
       const html = "<div>Google search suggestions</div>";
@@ -131,7 +131,7 @@ describe("Gemini shared runner wiring", () => {
   it("passes model, contents and system prompt to nonstreaming chat", async () => {
     generateContent.mockResolvedValue({ text: "answer" });
     expect(await new GeminiClient("key").chat(messages, "instructions")).toBe("answer");
-    expect(generateContent).toHaveBeenCalledWith(expect.objectContaining({ model: "gemini-3.8-flash", contents: [{ role: "user", parts: [{ text: "question" }] }], config: expect.objectContaining({ systemInstruction: "instructions" }) }));
+    expect(generateContent).toHaveBeenCalledWith(expect.objectContaining({ model: "gemini-helium", contents: [{ role: "user", parts: [{ text: "question" }] }], config: expect.objectContaining({ systemInstruction: "instructions" }) }));
   });
   it("routes workflow summaries and rejects a missing user turn", async () => {
     sendMessageStream.mockResolvedValue(events([{ text: "workflow", candidates: [{ content: { parts: [{ thought: true, text: "plan" }] } }] }]));
@@ -180,6 +180,7 @@ describe("shared thinking and final-round SDK requests", () => {
     ["gemini-4-carbon", undefined, undefined, undefined],
     ["gemini-4-carbon", false, undefined, "low"],
     ["gemini-4-carbon", false, "high", "high"],
+    ["gemini-helium", false, "minimal", "minimal"],
     ["gemini-4-hydrogen", undefined, undefined, undefined],
     ["gemini-4-hydrogen", false, undefined, "low"],
     ["gemini-4-hydrogen", true, undefined, "high"],

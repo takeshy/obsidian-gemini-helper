@@ -210,7 +210,7 @@ Turn off **Open file after applying** in the Vault tools menu to keep your curre
 
 In **Settings → Web search**, select **Gemini Google Search**, **Tavily**, **Brave Search**, or **Disabled**. **Gemini Google Search** is the default. Existing external-provider selections and explicitly disabled settings are preserved. Only the selected provider's settings are displayed. Existing Tavily/Brave Search keys, their selected external provider, and quota displays are retained when switching modes.
 
-With **Settings → Chat → Select tools and skills per message** enabled, Gemini Decision 2 checks each text message before the main model runs. Web search, Vault tools and RAG search follow your chat selections on every turn. Gemini Decision 2 keeps every skill, MCP server and OKF bundle you select, including a skill invoked with a slash command. For each message it can add other available skills, configured MCP servers and OKF bundles, and offer JavaScript execution or workflow specification lookup. It sends the indexes of optional OKF bundles to the decision service. Additions apply only to that reply. With a configured decision service, you can also toggle **Automatic tool selection** in the Vault tool menu. Hydrogen, Neon, Argon and Carbon support built-in Google Search. When per-message selection is on, the first message sent with Google Search enabled asks for confirmation before switching the conversation to manual saving. The option is off by default. If the decision service is unavailable, Chat uses the enabled selections.
+With **Settings → Chat → Select tools and skills per message** enabled, Gemini Decision 2 checks each text message before the main model runs. Web search, Vault tools and RAG search follow your chat selections on every turn. Gemini Decision 2 keeps every skill, MCP server and OKF bundle you select, including a skill invoked with a slash command. For each message it can add other available skills, configured MCP servers and OKF bundles, and offer JavaScript execution or workflow specification lookup. It sends the indexes of optional OKF bundles to the decision service. Additions apply only to that reply. With a configured decision service, you can also toggle **Automatic tool selection** in the Vault tool menu. Helium, Hydrogen, Neon, Argon and Carbon support built-in Google Search. When per-message selection is on, the first message sent with Google Search enabled asks for confirmation before switching the conversation to manual saving. The option is off by default. If the decision service is unavailable, Chat uses the enabled selections.
 
 With per-message selection off, enabling Google Search in Chat asks for confirmation. Approval disables automatic saving for the entire conversation, even if no search is executed. Turning search off or switching providers does not restore automatic saving. A persistent notice remains above the messages; use the header's **Save conversation** button to save a complete snapshot explicitly. Restricted manual saves keep the restriction when reopened and exclude Search Suggestions and opaque search metadata. Manual saves follow **Settings → Chat → Manual chat save folder**, or the vault root when blank. Existing automatic history files remain untouched, including when saving manually. A new conversation starts without the restriction.
 
@@ -681,6 +681,7 @@ Configure your Google Gemini API key and API plan in Gemini Helper, then select 
 ### Paid Plan
 | Model | Description |
 |-------|-------------|
+| Gemini Helium | Default for new users on both plans, 1M unified context |
 | Gemini 4 Argon | Efficient frontier reasoning, 1M unified context |
 | Gemini 4 Carbon | Deep reasoning for complex tasks, 1M unified context |
 | Gemini 4 Neon | Fast frontier reasoning, 1M unified context, thinking up to `xhigh` |
@@ -695,13 +696,14 @@ Configure your Google Gemini API key and API plan in Gemini Helper, then select 
 | Gemini 3.1 Flash (Image) | Fast, low-cost image generation |
 | Gemini 3.1 Flash Lite (Image) | Fastest, lowest-cost image generation, 1K |
 
-> **Thinking mode:** Choose a model's supported thinking level in the selector beside the model picker. **Gemini 4 Neon and Hydrogen** offer `default` / `low` / `medium` / `high` / `xhigh`, with `high` as the API default. Other supported Gemini models offer levels up to `high`, with `minimal` where available. **Gemini 3.1 Pro** cannot disable thinking, so its lowest level is `low`. Gemma 4 and image models have no thinking selector. The setting is remembered per model, and prompts no longer change the thinking level automatically.
+> **Thinking mode:** Choose a model's supported thinking level in the selector beside the model picker. **Gemini 4 Neon and Hydrogen** offer `default` / `low` / `medium` / `high` / `xhigh`, with `high` as the API default. **Gemini Helium** adds `minimal` to those options and uses it when legacy workflows turn thinking off. Other supported Gemini models offer levels up to `high`, with `minimal` where available. **Gemini 3.1 Pro** cannot disable thinking, so its lowest level is `low`. Gemma 4 and image models have no thinking selector. The setting is remembered per model, and prompts no longer change the thinking level automatically.
 
 Gemini 4 Argon and Carbon require a paid API key. Both offer `default` / `low` / `medium` / `high`, with `default` using the API default of `medium`. Gemini 4 models cannot disable thinking; the legacy workflow thinking OFF option uses `low`.
 
 ### Free Plan
 | Model | Vault Operations |
 |-------|------------------|
+| Gemini Helium | ✅ |
 | Gemini 4 Hydrogen | ✅ |
 | Gemini 3.8 Flash | ✅ |
 | Gemini 3.5 Flash Lite | ✅ |

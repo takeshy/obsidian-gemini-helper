@@ -9,6 +9,18 @@ import {
   PAID_MODELS,
 } from "./index";
 
+describe("Gemini Helium", () => {
+  it.each(["free", "paid"] as const)("is the default on the %s API plan", (plan) => {
+    expect(getDefaultModelForPlan(plan)).toBe("gemini-helium");
+    expect(isModelAllowedForPlan(plan, "gemini-helium")).toBe(true);
+  });
+
+  it("accepts native PDFs and is a text model", () => {
+    expect(modelAcceptsPdf("gemini-helium")).toBe(true);
+    expect(isImageGenerationModel("gemini-helium")).toBe(false);
+  });
+});
+
 describe("Gemini 4 Hydrogen", () => {
   it.each(["free", "paid"] as const)("is selectable on the %s API plan", (plan) => {
     expect(isModelAllowedForPlan(plan, "gemini-4-hydrogen")).toBe(true);
@@ -51,10 +63,6 @@ describe("Gemini 3.8 Flash", () => {
     const models = AVAILABLE_MODELS.map(model => model.name as string);
     expect(models).not.toContain("gemini-2.5-flash");
     expect(models).not.toContain("gemini-2.5-pro");
-  });
-
-  it("is the default paid model", () => {
-    expect(getDefaultModelForPlan("paid")).toBe("gemini-3.8-flash");
   });
 });
 

@@ -319,6 +319,7 @@ export type ApiPlan = "paid" | "free";
 
 // Model types (includes both chat and image generation models)
 export type ModelType =
+  | "gemini-helium"
   | "gemini-4-hydrogen"
   | "gemini-4-argon"
   | "gemini-4-carbon"
@@ -347,7 +348,15 @@ export interface ModelInfo {
   acceptsPdf?: boolean;
 }
 
+const HELIUM_MODEL: ModelInfo = {
+  name: "gemini-helium",
+  displayName: "Gemini Helium",
+  description: "1M unified context with minimal to xhigh thinking",
+  acceptsPdf: true,
+};
+
 export const PAID_MODELS: ModelInfo[] = [
+  HELIUM_MODEL,
   {
     name: "gemini-4-argon",
     displayName: "Gemini 4 Argon",
@@ -440,6 +449,7 @@ export const PAID_MODELS: ModelInfo[] = [
 ];
 
 export const FREE_MODELS: ModelInfo[] = [
+  HELIUM_MODEL,
   {
     name: "gemini-4-hydrogen",
     displayName: "Gemini 4 Hydrogen",
@@ -564,8 +574,8 @@ export interface SyncStatus {
 // Streaming chunk types
 
 // Default models by plan
-export const DEFAULT_MODEL_FREE: ModelType = "gemma-4-31b-it";
-export const DEFAULT_MODEL_PAID: ModelType = "gemini-3.8-flash";
+export const DEFAULT_MODEL_FREE: ModelType = HELIUM_MODEL.name;
+export const DEFAULT_MODEL_PAID: ModelType = HELIUM_MODEL.name;
 
 // Default model (for backwards compatibility)
 export const DEFAULT_MODEL: ModelType = DEFAULT_MODEL_FREE;

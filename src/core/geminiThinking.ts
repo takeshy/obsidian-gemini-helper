@@ -8,13 +8,17 @@ import {
 
 // Gemini 4 uses thinking levels. Keep this adapter until the vendored shared
 // library supports these models.
+function isHelium(model: string): boolean {
+  return model.toLowerCase() === "gemini-helium";
+}
+
 function isGemini4(model: string): boolean {
-  return /^gemini-4-(?:hydrogen|argon|carbon|neon)$/i.test(model);
+  return isHelium(model) || /^gemini-4-(?:hydrogen|argon|carbon|neon)$/i.test(model);
 }
 
 // https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels
 function supportsGemini4Xhigh(model: string): boolean {
-  return /^gemini-4-(?:hydrogen|neon)$/i.test(model);
+  return isHelium(model) || /^gemini-4-(?:hydrogen|neon)$/i.test(model);
 }
 
 export function isGeminiThinkingRequired(model: string): boolean {
@@ -23,6 +27,7 @@ export function isGeminiThinkingRequired(model: string): boolean {
 
 export function getGeminiReasoningEffortOptions(model: string, isImageModel = false): ReasoningEffort[] {
   if (isGemini4(model) && !isImageModel) {
+    if (isHelium(model)) return ["default", "minimal", "low", "medium", "high", "xhigh"];
     return supportsGemini4Xhigh(model)
       ? ["default", "low", "medium", "high", "xhigh"]
       : ["default", "low", "medium", "high"];
@@ -38,6 +43,8 @@ export function resolveGeminiThinkingLevel(
   if (!isGemini4(model)) return resolveSharedThinkingLevel(model, enableThinking, reasoningEffort);
   if (reasoningEffort !== undefined) {
     switch (reasoningEffort) {
+      case "minimal":
+        return isHelium(model) ? reasoningEffort : undefined;
       case "low":
       case "medium":
       case "high":
@@ -48,7 +55,9 @@ export function resolveGeminiThinkingLevel(
         return undefined;
     }
   }
-  return enableThinking === undefined ? undefined : enableThinking ? "high" : "low";
+  if (enableThinking === undefined) return undefined;
+  if (enableThinking) return "high";
+  return isHelium(model) ? "minimal" : "low";
 }
 
 export function buildGeminiThinkingConfig(

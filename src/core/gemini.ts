@@ -15,6 +15,7 @@ import {
   type Interactions,
 } from "@google/genai";
 import {
+  DEFAULT_MODEL,
   DEFAULT_SETTINGS,
   type Message,
   type ToolDefinition,
@@ -107,7 +108,7 @@ async function* googleSearchEvents(events: AsyncIterable<Interactions.Interactio
 export class GeminiClient extends GeminiGenerationClient<ModelType> {
   private ai: GoogleGenAI;
 
-  constructor(private readonly apiKey: string, model: ModelType = "gemini-3.8-flash",
+  constructor(private readonly apiKey: string, model: ModelType = DEFAULT_MODEL,
     private readonly webSearchSettings: WebSearchSettings = DEFAULT_WEB_SEARCH_SETTINGS,
     private readonly webSearchMode: "google" | "external" | "none" = "external") {
     const ai = new GoogleGenAI({ apiKey });

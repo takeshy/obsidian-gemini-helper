@@ -6,6 +6,24 @@ import {
   resolveGeminiThinkingLevel,
 } from "./gemini";
 
+describe("Gemini Helium", () => {
+  const levels = ["minimal", "low", "medium", "high", "xhigh"] as const;
+
+  it("offers all levels and respects the API default", () => {
+    expect(getReasoningEffortOptions("gemini-helium")).toEqual(["default", ...levels]);
+    expect(resolveGeminiThinkingLevel("gemini-helium", false, "default")).toBeUndefined();
+    expect(buildGeminiThinkingConfig("gemini-helium", false)).toEqual({ thinkingLevel: "MINIMAL" });
+  });
+
+  it.each(levels)("supports %s thinking in both APIs", (level) => {
+    expect(resolveGeminiThinkingLevel("gemini-helium", false, level)).toBe(level);
+    expect(buildGeminiThinkingConfig("gemini-helium", false, level)).toEqual({
+      includeThoughts: true,
+      thinkingLevel: level.toUpperCase(),
+    });
+  });
+});
+
 describe("Gemini reasoning effort", () => {
   it.each(["low", "medium", "high", "xhigh"] as const)("supports Hydrogen %s thinking in both APIs", (level) => {
     expect(buildGeminiThinkingConfig("gemini-4-hydrogen", false, level)).toEqual({

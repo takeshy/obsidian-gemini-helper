@@ -3,7 +3,7 @@ import { attachmentsFromVariables, buildRegenerationPrompt } from "obsidian-llm-
 import { App } from "obsidian";
 import type { GeminiHelperPlugin } from "../../plugin";
 import { getGeminiClient } from "../../core/gemini";
-import { getAvailableModels, getDefaultModelForPlan, isImageGenerationModel, type ToolDefinition, type McpAppInfo, type StreamChunkUsage } from "../../types";
+import { getAvailableModels, getDefaultModelForPlan, isImageGenerationModel, migrateModelName, type ToolDefinition, type McpAppInfo, type StreamChunkUsage } from "../../types";
 import { filterVaultToolsForMode, getEnabledVaultTools, isVaultToolAllowed } from "obsidian-llm-hub-common/core";
 import { HOST_EXECUTES_RAG_SYNC_STATUS } from "../../vault/toolExecutor";
 import { fetchMcpTools, createMcpToolExecutor, type McpToolDefinition } from "../../core/mcpTools";
@@ -44,16 +44,10 @@ export async function handleCommandNode(
     context.regenerateInfo = undefined;
   }
 
-  // Get model (use node's model or current selection)
-  const modelName = node.properties["model"] || "";
-  const availableModels = new Set(getAvailableModels(plugin.settings.apiPlan).map((m) => m.name));
-  let model = (modelName || plugin.getSelectedModel()) as import("../../types").ModelType;
-
-  // Older workflows may still reference removed CLI models.
-  // Fall back to the plan default so those workflows remain executable.
-  if (modelName && !availableModels.has(model)) {
-    model = getDefaultModelForPlan(plugin.settings.apiPlan);
-  }
+  // Resolve old IDs before plan validation so saved image nodes still generate images.
+  const modelName = migrateModelName(node.properties["model"] || plugin.getSelectedModel());
+  const model = getAvailableModels(plugin.settings.apiPlan).find(m => m.name === modelName)?.name
+    ?? getDefaultModelForPlan(plugin.settings.apiPlan);
 
   if (!plugin.settings.googleApiKey) {
     throw new Error("No API key configured. Please set up a Google API key in settings.");

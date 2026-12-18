@@ -6,6 +6,7 @@ import {
   isModelAllowedForPlan,
   isImageGenerationModel,
   modelAcceptsPdf,
+  migrateModelName,
   PAID_MODELS,
 } from "./index";
 
@@ -21,18 +22,37 @@ describe("Gemini Helium", () => {
   });
 });
 
-describe("Gemini 4 Hydrogen", () => {
-  it.each(["free", "paid"] as const)("is selectable on the %s API plan", (plan) => {
-    expect(isModelAllowedForPlan(plan, "gemini-4-hydrogen")).toBe(true);
+describe("saved model IDs", () => {
+  it.each([
+    ["gemini-4-hydrogen", "gemini-helium"],
+    ["gemini-4-argon", "gemini-4-carbon"],
+    ["gemini-3.1-pro-preview", "gemini-4-neon"],
+    ["gemini-3.1-pro-preview-customtools", "gemini-4-neon"],
+    ["gemini-3-pro-preview", "gemini-4-neon"],
+    ["gemini-2.5-pro", "gemini-4-neon"],
+    ["gemini-3-pro-image", "gemini-nano-banana-3"],
+    ["gemini-3.1-flash-image", "gemini-nano-banana-3"],
+    ["gemini-3.1-flash-image-preview", "gemini-nano-banana-3"],
+    ["gemini-3-pro-image-preview", "gemini-nano-banana-3"],
+    ["gemini-2.5-flash-image", "gemini-nano-banana-3"],
+    ["gemini-2.5-flash", "gemini-3.8-flash"],
+    ["gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite"],
+  ])("replaces %s without exposing it in the picker", (old, replacement) => {
+    const models = AVAILABLE_MODELS.map(model => model.name);
+    expect(models).not.toContain(old);
+    expect(migrateModelName(old)).toBe(replacement);
+    expect(models).toContain(replacement);
   });
 
-  it("accepts native PDFs and is a text model", () => {
-    expect(modelAcceptsPdf("gemini-4-hydrogen")).toBe(true);
-    expect(isImageGenerationModel("gemini-4-hydrogen")).toBe(false);
+  it.each(["free", "paid"] as const)("retains both Gemma models on %s", plan => {
+    for (const model of ["gemma-4-31b-it", "gemma-4-26b-a4b-it"] as const) {
+      expect(isModelAllowedForPlan(plan, model)).toBe(true);
+      expect(migrateModelName(model)).toBe(model);
+    }
   });
 });
 
-describe.each(["gemini-4-argon", "gemini-4-carbon", "gemini-4-neon"] as const)("%s", (model) => {
+describe.each(["gemini-4-carbon", "gemini-4-neon"] as const)("%s", (model) => {
   it("is selectable only on the paid API plan", () => {
     expect(isModelAllowedForPlan("paid", model)).toBe(true);
     expect(isModelAllowedForPlan("free", model)).toBe(false);
@@ -70,8 +90,6 @@ describe("Gemini image models", () => {
   const stableImageModels = [
     "gemini-nano-banana-3",
     "gemini-nano-banana-2.1",
-    "gemini-3-pro-image",
-    "gemini-3.1-flash-image",
     "gemini-3.1-flash-lite-image",
   ] as const;
 
@@ -91,12 +109,11 @@ describe("Gemini image models", () => {
 describe("model PDF capability", () => {
   it("sends PDFs natively only to models documented to accept them", () => {
     expect(modelAcceptsPdf("gemini-3.8-flash")).toBe(true);
-    expect(modelAcceptsPdf("gemini-3.1-pro-preview")).toBe(true);
     expect(modelAcceptsPdf("gemini-3.5-flash-lite")).toBe(true);
     // Gemma 4 documents image/video/audio input but not PDF.
     expect(modelAcceptsPdf("gemma-4-31b-it")).toBe(false);
     expect(modelAcceptsPdf("gemma-4-26b-a4b-it")).toBe(false);
     // Image-generation models never receive tool results at all.
-    expect(modelAcceptsPdf("gemini-3.1-flash-image")).toBe(false);
+    expect(modelAcceptsPdf("gemini-nano-banana-3")).toBe(false);
   });
 });

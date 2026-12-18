@@ -12,6 +12,7 @@ import {
   DEFAULT_RAG_STATE,
   DEFAULT_WORKSPACE_FOLDER,
   isModelAllowedForPlan,
+  migrateModelName,
   getDefaultModelForPlan,
 } from "../types";
 import { getFileSearchManager, normalizeFileSearchStoreName } from "./fileSearch";
@@ -112,39 +113,16 @@ export class WorkspaceStateManager {
       this.workspaceState.webSearchEnabled = false;
     }
 
-    // Migrate deprecated model names
-    if ((this.workspaceState.selectedModel as string) === "gemini-3-pro-preview") {
-      this.workspaceState.selectedModel = "gemini-3.1-pro-preview";
-    }
-    if ((this.workspaceState.selectedModel as string) === "gemini-3.1-flash-lite-preview") {
-      this.workspaceState.selectedModel = "gemini-3.5-flash-lite";
-    }
-    if (
-      (this.workspaceState.selectedModel as string) === "gemini-3.1-flash-lite"
-      || (this.workspaceState.selectedModel as string) === "gemini-2.5-flash-lite"
-    ) {
-      this.workspaceState.selectedModel = "gemini-3.5-flash-lite";
-    }
-    if (
-      (this.workspaceState.selectedModel as string) === "gemini-3-flash-preview"
-      || (this.workspaceState.selectedModel as string) === "gemini-3.5-flash"
-      || (this.workspaceState.selectedModel as string) === "gemini-3.6-flash"
-      || (this.workspaceState.selectedModel as string) === "gemini-3.7-flash"
-      || (this.workspaceState.selectedModel as string) === "gemini-2.5-flash"
-    ) {
-      this.workspaceState.selectedModel = "gemini-3.8-flash";
-    }
-    if ((this.workspaceState.selectedModel as string) === "gemini-2.5-pro") {
-      this.workspaceState.selectedModel = "gemini-3.1-pro-preview";
-    }
-    if (
-      (this.workspaceState.selectedModel as string) === "gemini-2.5-flash-image"
-      || (this.workspaceState.selectedModel as string) === "gemini-3.1-flash-image-preview"
-    ) {
-      this.workspaceState.selectedModel = "gemini-3.1-flash-image";
-    }
-    if ((this.workspaceState.selectedModel as string) === "gemini-3-pro-image-preview") {
-      this.workspaceState.selectedModel = "gemini-3-pro-image";
+    this.workspaceState.selectedModel = migrateModelName(this.workspaceState.selectedModel);
+    const efforts = this.workspaceState.reasoningEffortByModel;
+    if (efforts) {
+      // An explicit choice for the replacement takes precedence over a legacy preference.
+      for (const [model, effort] of Object.entries(efforts)) {
+        const replacement = migrateModelName(model);
+        if (replacement === model) continue;
+        efforts[replacement] ??= effort;
+        delete efforts[model];
+      }
     }
 
     // Ensure each RAG setting has all required fields (migration for new fields)

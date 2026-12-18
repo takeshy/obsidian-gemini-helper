@@ -25,31 +25,31 @@ describe("Gemini Helium", () => {
 });
 
 describe("Gemini reasoning effort", () => {
-  it.each(["low", "medium", "high", "xhigh"] as const)("supports Hydrogen %s thinking in both APIs", (level) => {
-    expect(buildGeminiThinkingConfig("gemini-4-hydrogen", false, level)).toEqual({
+  it.each(["low", "medium", "high", "xhigh"] as const)("supports Neon %s thinking in both APIs", (level) => {
+    expect(buildGeminiThinkingConfig("gemini-4-neon", false, level)).toEqual({
       includeThoughts: true,
       thinkingLevel: level.toUpperCase(),
     });
-    expect(resolveGeminiThinkingLevel("gemini-4-hydrogen", false, level)).toBe(level);
+    expect(resolveGeminiThinkingLevel("gemini-4-neon", false, level)).toBe(level);
   });
 
-  it("keeps Hydrogen thinking enabled at low for legacy OFF callers", () => {
-    expect(isThinkingRequired("gemini-4-hydrogen")).toBe(true);
-    expect(buildGeminiThinkingConfig("gemini-4-hydrogen", false)).toEqual({ thinkingLevel: "LOW" });
-    expect(resolveGeminiThinkingLevel("gemini-4-hydrogen", false)).toBe("low");
-    expect(buildGeminiThinkingConfig("gemini-4-hydrogen", true)).toEqual({ includeThoughts: true, thinkingLevel: "HIGH" });
+  it("keeps Neon thinking enabled at low for legacy OFF callers", () => {
+    expect(isThinkingRequired("gemini-4-neon")).toBe(true);
+    expect(buildGeminiThinkingConfig("gemini-4-neon", false)).toEqual({ thinkingLevel: "LOW" });
+    expect(resolveGeminiThinkingLevel("gemini-4-neon", false)).toBe("low");
+    expect(buildGeminiThinkingConfig("gemini-4-neon", true)).toEqual({ includeThoughts: true, thinkingLevel: "HIGH" });
   });
 
-  it("leaves Hydrogen default thinking to the API", () => {
-    expect(buildGeminiThinkingConfig("gemini-4-hydrogen", undefined)).toBeUndefined();
-    expect(resolveGeminiThinkingLevel("gemini-4-hydrogen", undefined)).toBeUndefined();
-    expect(buildGeminiThinkingConfig("gemini-4-hydrogen", false, "default")).toBeUndefined();
-    expect(resolveGeminiThinkingLevel("gemini-4-hydrogen", false, "default")).toBeUndefined();
+  it("leaves Neon default thinking to the API", () => {
+    expect(buildGeminiThinkingConfig("gemini-4-neon", undefined)).toBeUndefined();
+    expect(resolveGeminiThinkingLevel("gemini-4-neon", undefined)).toBeUndefined();
+    expect(buildGeminiThinkingConfig("gemini-4-neon", false, "default")).toBeUndefined();
+    expect(resolveGeminiThinkingLevel("gemini-4-neon", false, "default")).toBeUndefined();
   });
 
-  it.each(["minimal", "none", "max"] as const)("does not send unsupported Hydrogen effort %s", (level) => {
-    expect(buildGeminiThinkingConfig("gemini-4-hydrogen", false, level)).toBeUndefined();
-    expect(resolveGeminiThinkingLevel("gemini-4-hydrogen", false, level)).toBeUndefined();
+  it.each(["minimal", "none", "max"] as const)("does not send unsupported Neon effort %s", (level) => {
+    expect(buildGeminiThinkingConfig("gemini-4-neon", false, level)).toBeUndefined();
+    expect(resolveGeminiThinkingLevel("gemini-4-neon", false, level)).toBeUndefined();
   });
 
   it("passes an explicit thinking level with thought summaries", () => {
@@ -70,7 +70,6 @@ describe("Gemini reasoning effort", () => {
 
   it("leaves thinking to the API for default", () => {
     expect(buildGeminiThinkingConfig("gemini-3.8-flash", undefined, "default")).toBeUndefined();
-    expect(buildGeminiThinkingConfig("gemini-3.1-pro-preview", undefined)).toBeUndefined();
     expect(resolveGeminiThinkingLevel("gemini-3.8-flash", undefined, "default")).toBeUndefined();
   });
 
@@ -78,9 +77,7 @@ describe("Gemini reasoning effort", () => {
     expect(buildGeminiThinkingConfig("gemini-3.8-flash", true)).toEqual({ includeThoughts: true, thinkingLevel: "HIGH" });
     expect(buildGeminiThinkingConfig("gemini-3.8-flash", false)).toEqual({ thinkingLevel: "LOW" });
     expect(buildGeminiThinkingConfig("gemini-3.5-flash-lite", false)).toBeUndefined();
-    expect(buildGeminiThinkingConfig("gemini-3.1-pro-preview", false)).toEqual({ includeThoughts: true });
     expect(resolveGeminiThinkingLevel("gemini-3.8-flash", false)).toBe("low");
-    expect(resolveGeminiThinkingLevel("gemini-3.1-pro-preview", false)).toBe("high");
     expect(resolveGeminiThinkingLevel("gemini-3.5-flash-lite", false)).toBe("minimal");
   });
 
@@ -90,13 +87,11 @@ describe("Gemini reasoning effort", () => {
   });
 
   it("offers per-model effort options", () => {
-    expect(getReasoningEffortOptions("gemini-4-hydrogen")).toEqual(["default", "low", "medium", "high", "xhigh"]);
     expect(getReasoningEffortOptions("gemini-4-neon")).toEqual(["default", "low", "medium", "high", "xhigh"]);
     expect(getReasoningEffortOptions("gemini-3.8-flash")).toEqual(["default", "minimal", "low", "medium", "high"]);
     expect(getReasoningEffortOptions("gemini-3.5-flash-lite")).toEqual(["default", "minimal", "low", "medium", "high"]);
-    expect(getReasoningEffortOptions("gemini-3.1-pro-preview")).toEqual(["default", "low", "medium", "high"]);
     expect(getReasoningEffortOptions("gemma-4-31b-it")).toEqual([]);
-    expect(getReasoningEffortOptions("gemini-3.1-flash-image")).toEqual([]);
+    expect(getReasoningEffortOptions("gemini-nano-banana-3")).toEqual([]);
   });
 
   it("serializes Neon xhigh on GenerateContent", () => {
@@ -107,7 +102,8 @@ describe("Gemini reasoning effort", () => {
   });
 });
 
-describe.each(["gemini-4-argon", "gemini-4-carbon"] as const)("%s thinking", (model) => {
+describe("Gemini 4 Carbon thinking", () => {
+  const model = "gemini-4-carbon";
   it.each(["low", "medium", "high"] as const)("supports %s in both APIs", (level) => {
     expect(buildGeminiThinkingConfig(model, false, level)).toEqual({ includeThoughts: true, thinkingLevel: level.toUpperCase() });
     expect(resolveGeminiThinkingLevel(model, false, level)).toBe(level);

@@ -2,25 +2,27 @@
 import type { LiveOptions } from "./live-session";
 import { liveToolDefinitions } from "./live-tool-definitions";
 
-export const EXTENDED_THINKING_MODEL = "gemini-3.8-live-extended-thinking";
 export const GEMINI_4_LIVE = "gemini-4-live";
-export const GEMINI_LIVE_MODELS = [GEMINI_4_LIVE, "gemini-3.8-live", EXTENDED_THINKING_MODEL, "gemini-3.1-flash-live-preview"] as const;
+export const GEMINI_LIVE_MODELS = [GEMINI_4_LIVE, "gemini-3.8-live"] as const;
 export const GEMINI_LIVE_VOICES = ["Kore", "Puck", "Aoede", "Charon", "Fenrir", "Leda", "Orus", "Zephyr"] as const;
 
 /** Wire-format setup, also locked into the single-use ephemeral token. */
 export function geminiLiveSetup(options: LiveOptions) {
+  const legacyThinking = options.model === "gemini-3.8-live-extended-thinking";
+  const model = legacyThinking ? GEMINI_4_LIVE
+    : options.model === "gemini-3.1-flash-live-preview" ? "gemini-3.8-live" : options.model;
   const audioConfig = {
     responseModalities: ["AUDIO"],
     speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: options.voice } } },
   };
   const setup = {
-    model: `models/${options.model}`,
+    model: `models/${model}`,
     inputAudioTranscription: {},
     outputAudioTranscription: {},
   };
   const declarations = liveToolDefinitions(options);
-  const thinkingLevel = options.model === EXTENDED_THINKING_MODEL ? options.thinkingLevel ?? "LOW"
-    : options.model === GEMINI_4_LIVE ? options.thinkingLevel : undefined;
+  const thinkingLevel = legacyThinking ? options.thinkingLevel ?? "LOW"
+    : model === GEMINI_4_LIVE ? options.thinkingLevel : undefined;
   const functionDeclarations = thinkingLevel
     ? declarations.map(declaration => ({ ...declaration, behavior: "NON_BLOCKING" as const }))
     : declarations;

@@ -13,12 +13,12 @@ function isHelium(model: string): boolean {
 }
 
 function isGemini4(model: string): boolean {
-  return isHelium(model) || /^gemini-4-(?:hydrogen|argon|carbon|neon)$/i.test(model);
+  return isHelium(model) || /^gemini-4-(?:carbon|neon)$/i.test(model);
 }
 
 // https://aistudio.google.com/docs/whats-new-gemini-4-neon#understanding-thinking-levels
 function supportsGemini4Xhigh(model: string): boolean {
-  return isHelium(model) || /^gemini-4-(?:hydrogen|neon)$/i.test(model);
+  return isHelium(model) || model.toLowerCase() === "gemini-4-neon";
 }
 
 export function isGeminiThinkingRequired(model: string): boolean {

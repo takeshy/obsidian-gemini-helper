@@ -35,7 +35,7 @@ Dieses Plugin benötigt einen Google Gemini API-Schlüssel. Sie können wählen 
 | RAG | ✅ (eingeschränkt) | ✅ |
 | Workflow | ✅ | ✅ |
 | Bilderzeugung | ❌ | ✅ |
-| Modelle | Flash, Gemma | Flash, Pro, Image |
+| Modelle | Helium, Flash, Gemma | Helium, Neon, Carbon, Flash, Gemma, Image |
 | Kosten | **Kostenlos** | Nutzungsbasiert |
 
 ### Tipps für den kostenlosen API-Schlüssel
@@ -625,24 +625,24 @@ Der Secret Manager speichert jeden Wert als separate `.encrypted`-Vault-Datei. R
 ### Kostenpflichtiger Plan
 | Modell | Beschreibung |
 |--------|--------------|
-| Gemini 3.1 Pro Preview | Neuestes Flaggschiff-Modell, 1M Kontext (empfohlen) |
-| Gemini 3.1 Pro Preview (Custom Tools) | Optimiert für agentische Workflows mit benutzerdefinierten Tools und Bash |
-| Gemini 3 Flash Preview | Schnelles Modell, 1M Kontext, bestes Preis-Leistungs-Verhältnis |
-| Gemini 3.1 Flash Lite Preview | Kostengünstigstes Modell mit hoher Leistung |
-| Gemini 2.5 Flash | Schnelles Modell, 1M Kontext |
-| Gemini 2.5 Pro | Pro-Modell, 1M Kontext |
-| Gemini 3 Pro (Image) | Pro-Bildgenerierung, 4K |
-| Gemini 3.1 Flash (Image) | Schnelle, kostengünstige Bildgenerierung |
+| Gemini Helium | Standardmodell |
+| Gemini 4 Carbon | Tiefes Schlussfolgern |
+| Gemini 4 Neon | Schnelles Schlussfolgern |
+| Gemini 3.8 Flash | Schnelle Antworten |
+| Gemini 3.5 Flash Lite | Geringe Kosten |
+| Gemma 4 | 31B, 26B A4B (MoE) |
+| Gemini Nano Banana 3 | Bildgenerierung und -bearbeitung |
+| Gemini Nano Banana 2.1 | Bildgenerierung und -bearbeitung |
+| Gemini 3.1 Flash Lite (Image) | Bildgenerierung bis 1K |
 
-> **Thinking-Modus:** Für unterstützte Gemini-Modelle wählen Sie die Denkstufe im Auswahlfeld neben der Modellauswahl (`default` / `minimal` / `low` / `medium` / `high`). `default` überlässt die Wahl der Gemini-API. **Gemini 3.1 Pro** kann Thinking nicht deaktivieren, die niedrigste Stufe ist daher `low`; Gemma 4 und Bildmodelle haben keine Denkstufen-Auswahl. Die Einstellung wird pro Modell gespeichert, und Schlüsselwörter in der Nachricht ändern die Denkstufe nicht mehr automatisch.
+> **Thinking-Modus:** Für unterstützte Gemini-Modelle wählen Sie die Denkstufe im Auswahlfeld neben der Modellauswahl (`default` / `minimal` / `low` / `medium` / `high` / `xhigh`). `default` überlässt die Wahl der Gemini-API. Gemma 4 und Bildmodelle haben keine Denkstufen-Auswahl. Die Einstellung wird pro Modell gespeichert, und Schlüsselwörter in der Nachricht ändern die Denkstufe nicht mehr automatisch.
 
 ### Kostenloser Plan
 | Modell | Vault-Operationen |
 |--------|-------------------|
-| Gemini 2.5 Flash | ✅ |
-| Gemini 2.5 Flash Lite | ✅ |
-| Gemini 3 Flash Preview | ✅ |
-| Gemini 3.1 Flash Lite Preview | ✅ |
+| Gemini Helium | ✅ |
+| Gemini 3.8 Flash | ✅ |
+| Gemini 3.5 Flash Lite | ✅ |
 | Gemma 4 (31B, 26B A4B MoE) | ✅ |
 
 ## Installation

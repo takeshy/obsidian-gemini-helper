@@ -36,7 +36,7 @@ This plugin requires a Google Gemini API key. You can choose between:
 | RAG | ✅ (limited) | ✅ |
 | Workflow | ✅ | ✅ |
 | Image Generation | ❌ | ✅ |
-| Models | Flash, Gemma | Flash, Pro, Image |
+| Models | Helium, Flash, Gemma | Helium, Neon, Carbon, Flash, Gemma, Image |
 | Cost | **Free** | Pay per use |
 
 ### Free API Key Tips
@@ -68,7 +68,7 @@ The AI Chat feature provides an interactive conversation interface with Google G
 
 ## Voice Input and Read-Aloud
 
-**Gemini Live** — Click the microphone in the chat header to start a real-time voice conversation using your saved Google API key. Choose a Live model and voice separately from the text chat model. You can interrupt, mute, stop and restart, and optionally use recent chat context, Vault reading, optional Markdown note writing, and a selected Gemini File Search setting. Finishing adds the transcript to the same chat and follows your history/encryption settings. Audio goes directly to Google; raw audio is not saved. API charges apply. No speech-popup installation is needed. See [Live voice conversation](docs/okf/gemini-helper-help/features/live-conversation.md).
+**Gemini Live** — Click the microphone in the chat header to start a real-time voice conversation using your saved Google API key. Choose Gemini 4 Live or Gemini 3.8 Live and a voice independently of the text chat model. You can interrupt, mute, stop and restart, and optionally use recent chat context, Vault reading, optional Markdown note writing, and a selected Gemini File Search setting. Finishing adds the transcript to the same chat and follows your history/encryption settings. Audio goes directly to Google; raw audio is not saved. API charges apply. No speech-popup installation is needed. See [Live voice conversation](docs/okf/gemini-helper-help/features/live-conversation.md).
 
 ![Gemini Live conversation with voice controls and transcript](docs/images/live-conversation.png)
 
@@ -98,9 +98,9 @@ Save your Google API key. The **microphone in the chat header** opens **Call set
 2. Turn on **Use current chat settings**. Check the chat model, Vault permissions, auto-approval target, and active skills. The summary also shows enabled MCP servers and search settings.
 3. Click **Start conversation** and ask for the workflow. For the setup below, say “Run the kobun skill’s workflow.”
 
-<img src="docs/images/gemini_live.png" width="600" alt="Gemini Live with Use current chat settings enabled, gemini-4-hydrogen as the chat model, auto-approval for work/, and the kobun skill active">
+<img src="docs/images/gemini_live.png" width="600" alt="Gemini Live with Use current chat settings enabled, auto-approval for work/, and the kobun skill active">
 
-In this example, `gemini-4-live` handles the conversation and `gemini-4-hydrogen` runs the `kobun` workflow using chat’s tools and approval settings. The auto-approval target is `work/`. The models share recent history, and chat sends the text result back to Live. Both models may incur charges.
+In this example, `gemini-4-live` handles the conversation and the selected chat model runs the `kobun` workflow using chat’s tools and approval settings. The auto-approval target is `work/`. The models share recent history, and chat sends the text result back to Live. Both models may incur charges.
 
 **Show workflow progress** is off by default for each Live call. Turn it on to see the progress window when a skill runs a workflow. Required prompts and approvals still appear, and workflow history is saved either way.
 
@@ -210,7 +210,7 @@ Turn off **Open file after applying** in the Vault tools menu to keep your curre
 
 In **Settings → Web search**, select **Gemini Google Search**, **Tavily**, **Brave Search**, or **Disabled**. **Gemini Google Search** is the default. Existing external-provider selections and explicitly disabled settings are preserved. Only the selected provider's settings are displayed. Existing Tavily/Brave Search keys, their selected external provider, and quota displays are retained when switching modes.
 
-With **Settings → Chat → Select tools and skills per message** enabled, Gemini Decision 2 checks each text message before the main model runs. Web search, Vault tools and RAG search follow your chat selections on every turn. Gemini Decision 2 keeps every skill, MCP server and OKF bundle you select, including a skill invoked with a slash command. For each message it can add other available skills, configured MCP servers and OKF bundles, and offer JavaScript execution or workflow specification lookup. It sends the indexes of optional OKF bundles to the decision service. Additions apply only to that reply. With a configured decision service, you can also toggle **Automatic tool selection** in the Vault tool menu. Helium, Hydrogen, Neon, Argon and Carbon support built-in Google Search. When per-message selection is on, the first message sent with Google Search enabled asks for confirmation before switching the conversation to manual saving. The option is off by default. If the decision service is unavailable, Chat uses the enabled selections.
+With **Settings → Chat → Select tools and skills per message** enabled, Gemini Decision 2 checks each text message before the main model runs. Web search, Vault tools and RAG search follow your chat selections on every turn. Gemini Decision 2 keeps every skill, MCP server and OKF bundle you select, including a skill invoked with a slash command. For each message it can add other available skills, configured MCP servers and OKF bundles, and offer JavaScript execution or workflow specification lookup. It sends the indexes of optional OKF bundles to the decision service. Additions apply only to that reply. With a configured decision service, you can also toggle **Automatic tool selection** in the Vault tool menu. Helium, Neon and Carbon support built-in Google Search. When per-message selection is on, the first message sent with Google Search enabled asks for confirmation before switching the conversation to manual saving. The option is off by default. If the decision service is unavailable, Chat uses the enabled selections.
 
 With per-message selection off, enabling Google Search in Chat asks for confirmation. Approval disables automatic saving for the entire conversation, even if no search is executed. Turning search off or switching providers does not restore automatic saving. A persistent notice remains above the messages; use the header's **Save conversation** button to save a complete snapshot explicitly. Restricted manual saves keep the restriction when reopened and exclude Search Suggestions and opaque search metadata. Manual saves follow **Settings → Chat → Manual chat save folder**, or the vault root when blank. Existing automatic history files remain untouched, including when saving manually. A new conversation starts without the restriction.
 
@@ -682,29 +682,23 @@ Configure your Google Gemini API key and API plan in Gemini Helper, then select 
 | Model | Description |
 |-------|-------------|
 | Gemini Helium | Default for new users on both plans, 1M unified context |
-| Gemini 4 Argon | Efficient frontier reasoning, 1M unified context |
 | Gemini 4 Carbon | Deep reasoning for complex tasks, 1M unified context |
 | Gemini 4 Neon | Fast frontier reasoning, 1M unified context, thinking up to `xhigh` |
-| Gemini 4 Hydrogen | Fast agentic model, 1M unified context, thinking up to `xhigh` |
 | Gemini 3.8 Flash | Fast model, 1M context |
-| Gemini 3.1 Pro Preview | Latest flagship model, 1M context (recommended) |
-| Gemini 3.1 Pro Preview (Custom Tools) | Optimized for agentic workflows with custom tools and bash |
 | Gemini 3.5 Flash Lite | Low-latency, cost-effective model, 1M context |
+| Gemma 4 | 31B, 26B A4B (MoE) |
 | Gemini Nano Banana 3 | Image generation and editing. Used when chat switches to image generation automatically |
 | Gemini Nano Banana 2.1 | Efficient image generation and editing with improved text rendering |
-| Gemini 3 Pro (Image) | Pro image generation, 4K |
-| Gemini 3.1 Flash (Image) | Fast, low-cost image generation |
 | Gemini 3.1 Flash Lite (Image) | Fastest, lowest-cost image generation, 1K |
 
-> **Thinking mode:** Choose a model's supported thinking level in the selector beside the model picker. **Gemini 4 Neon and Hydrogen** offer `default` / `low` / `medium` / `high` / `xhigh`, with `high` as the API default. **Gemini Helium** adds `minimal` to those options and uses it when legacy workflows turn thinking off. Other supported Gemini models offer levels up to `high`, with `minimal` where available. **Gemini 3.1 Pro** cannot disable thinking, so its lowest level is `low`. Gemma 4 and image models have no thinking selector. The setting is remembered per model, and prompts no longer change the thinking level automatically.
+> **Thinking mode:** Choose a model's supported thinking level in the selector beside the model picker. **Gemini 4 Neon** offers `default` / `low` / `medium` / `high` / `xhigh`, with `high` as the API default. **Gemini Helium** adds `minimal` to those options and uses it when legacy workflows turn thinking off. Other supported Gemini models offer levels up to `high`, with `minimal` where available. Gemma 4 and image models have no thinking selector. The setting is remembered per model, and prompts no longer change the thinking level automatically.
 
-Gemini 4 Argon and Carbon require a paid API key. Both offer `default` / `low` / `medium` / `high`, with `default` using the API default of `medium`. Gemini 4 models cannot disable thinking; the legacy workflow thinking OFF option uses `low`.
+Gemini 4 Carbon requires a paid API key. It offers `default` / `low` / `medium` / `high`, with `default` using the API default of `medium`. Gemini 4 models keep thinking enabled. The legacy workflow thinking OFF option uses `low`.
 
 ### Free Plan
 | Model | Vault Operations |
 |-------|------------------|
 | Gemini Helium | ✅ |
-| Gemini 4 Hydrogen | ✅ |
 | Gemini 3.8 Flash | ✅ |
 | Gemini 3.5 Flash Lite | ✅ |
 | Gemma 4 (31B, 26B A4B MoE) | ✅ |

@@ -35,7 +35,7 @@ Google Gemini 기반의 **Chat**, **Workflow 자동화**, **RAG** 기능을 제�
 | RAG | ✅ (제한적) | ✅ |
 | Workflow | ✅ | ✅ |
 | Image Generation | ❌ | ✅ |
-| 모델 | Flash, Gemma | Flash, Pro, Image |
+| 모델 | Helium, Flash, Gemma | Helium, Neon, Carbon, Flash, Gemma, Image |
 | 비용 | **무료** | 사용량에 따라 과금 |
 
 ### 무료 API 키 팁
@@ -625,24 +625,24 @@ Secret Manager는 각 값을 별도의 `.encrypted` vault 파일로 저장합니
 ### 유료 플랜
 | 모델 | 설명 |
 |-------|-------------|
-| Gemini 3.1 Pro Preview | 최신 플래그십 모델, 1M 컨텍스트 (권장) |
-| Gemini 3.1 Pro Preview (Custom Tools) | 커스텀 도구와 bash를 사용한 에이전트 워크플로우에 최적화 |
-| Gemini 3 Flash Preview | 빠른 모델, 1M 컨텍스트, 최고의 비용 대비 성능 |
-| Gemini 3.1 Flash Lite Preview | 높은 성능의 가장 비용 효율적인 모델 |
-| Gemini 2.5 Flash | 빠른 모델, 1M 컨텍스트 |
-| Gemini 2.5 Pro | Pro 모델, 1M 컨텍스트 |
-| Gemini 3 Pro (Image) | Pro 이미지 생성, 4K |
-| Gemini 3.1 Flash (Image) | 빠르고 저렴한 이미지 생성 |
+| Gemini Helium | 기본 모델 |
+| Gemini 4 Carbon | 심층 추론 |
+| Gemini 4 Neon | 빠른 추론 |
+| Gemini 3.8 Flash | 빠른 응답 |
+| Gemini 3.5 Flash Lite | 저비용 모델 |
+| Gemma 4 | 31B, 26B A4B (MoE) |
+| Gemini Nano Banana 3 | 이미지 생성 및 편집 |
+| Gemini Nano Banana 2.1 | 이미지 생성 및 편집 |
+| Gemini 3.1 Flash Lite (Image) | 최대 1K 이미지 생성 |
 
-> **Thinking 모드:** 지원되는 Gemini 모델에서는 모델 선택기 옆의 선택기에서 사고 수준(`default` / `minimal` / `low` / `medium` / `high`)을 선택할 수 있습니다. `default`는 Gemini API의 기본값에 맡깁니다. **Gemini 3.1 Pro**는 Thinking을 비활성화할 수 없으므로 최저 수준은 `low`입니다. Gemma 4와 이미지 모델에는 사고 선택기가 없습니다. 설정은 모델별로 기억되며, 메시지의 키워드로 사고 수준이 자동으로 바뀌지 않습니다.
+> **Thinking 모드:** 지원되는 Gemini 모델에서는 모델 선택기 옆의 선택기에서 사고 수준(`default` / `minimal` / `low` / `medium` / `high` / `xhigh`)을 선택할 수 있습니다. `default`는 Gemini API의 기본값에 맡깁니다. Gemma 4와 이미지 모델에는 사고 선택기가 없습니다. 설정은 모델별로 기억되며, 메시지의 키워드로 사고 수준이 자동으로 바뀌지 않습니다.
 
 ### 무료 플랜
 | 모델 | Vault 작업 |
 |-------|------------------|
-| Gemini 2.5 Flash | ✅ |
-| Gemini 2.5 Flash Lite | ✅ |
-| Gemini 3 Flash Preview | ✅ |
-| Gemini 3.1 Flash Lite Preview | ✅ |
+| Gemini Helium | ✅ |
+| Gemini 3.8 Flash | ✅ |
+| Gemini 3.5 Flash Lite | ✅ |
 | Gemma 4 (31B, 26B A4B MoE) | ✅ |
 
 ## 설치

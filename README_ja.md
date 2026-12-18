@@ -36,7 +36,7 @@
 | RAG          | ✅（制限あり） | ✅                |
 | ワークフロー | ✅             | ✅                |
 | 画像生成     | ❌             | ✅                |
-| モデル       | Flash, Gemma   | Flash, Pro, Image |
+| モデル       | Helium, Flash, Gemma   | Helium, Neon, Carbon, Flash, Gemma, Image |
 | 料金         | **無料**       | 従量課金          |
 
 ### 無料 API キーのヒント
@@ -68,7 +68,7 @@ AI チャット機能は、Obsidian Vault と統合された Google Gemini と�
 
 ## 音声入力と読み上げ
 
-**Gemini Live** — チャット上部のマイクから、保存済みのGoogle APIキーでリアルタイム音声会話を開始できます。通常のチャットとは別にLive用モデルと声を選択し、割り込み・ミュート・停止・再開ができます。直近のチャット履歴、Vaultの読み取り・書き込み、選択したGemini File Search設定を個別に使用できます。終了時は文字起こしを同じチャットへ追加し、履歴保存・暗号化設定に従って保存します。音声はGoogleへ直接送信され、音声データ自体は保存しません。API利用料がかかります。speech-popupの導入は不要です。[Live会話の詳細](docs/okf/gemini-helper-help/features/live-conversation.md)。
+**Gemini Live** — チャット上部のマイクから、保存済みのGoogle APIキーでリアルタイム音声会話を開始できます。通常のチャットとは別に Gemini 4 Live または Gemini 3.8 Live と声を選択し、割り込み・ミュート・停止・再開ができます。直近のチャット履歴、Vaultの読み取り・書き込み、選択したGemini File Search設定を個別に使用できます。終了時は文字起こしを同じチャットへ追加し、履歴保存・暗号化設定に従って保存します。音声はGoogleへ直接送信され、音声データ自体は保存しません。API利用料がかかります。speech-popupの導入は不要です。[Live会話の詳細](docs/okf/gemini-helper-help/features/live-conversation.md)。
 
 ![Gemini Liveの音声操作と文字起こし](docs/images/live-conversation.png)
 
@@ -98,9 +98,9 @@ Google API キーを保存します。**チャット上部のマイクボタン*
 2. **「チャットの設定を引き継ぐ」** をオンにします。チャットモデル、Vault 権限、自動承認の対象、スキルを確認します。MCP サーバーや検索も有効にしていれば、一覧に表示されます。
 3. **「会話を開始」** を押して、実行したいワークフローを伝えます。下の例では「kobun スキルのワークフローを実行して」と話しかけます。
 
-<img src="docs/images/gemini_live.png" width="600" alt="Gemini Live でチャット設定を引き継ぎ、チャットモデルに gemini-4-hydrogen、自動承認の対象に work/、スキルに kobun を指定した例">
+<img src="docs/images/gemini_live.png" width="600" alt="Gemini Live でチャット設定を引き継ぎ、自動承認の対象に work/、スキルに kobun を指定した例">
 
-この例では、`gemini-4-live` が音声での会話を担当し、`gemini-4-hydrogen` がチャットのツールと承認設定を使って `kobun` のワークフローを実行します。自動承認の対象は `work/` です。両モデルは直近の履歴を共有し、チャットは結果をテキストで Live に返します。両モデルで料金が発生する場合があります。
+この例では、`gemini-4-live` が音声での会話を担当し、選択中のチャットモデルがチャットのツールと承認設定を使って `kobun` のワークフローを実行します。自動承認の対象は `work/` です。両モデルは直近の履歴を共有し、チャットは結果をテキストで Live に返します。両モデルで料金が発生する場合があります。
 
 **「ワークフローの進捗を表示」** は、Live の通話を新しく開くたびにオフになります。オンにすると、スキルが実行するワークフローの進捗画面が開きます。オフでも必要な入力や承認は求められ、実行履歴は保存されます。
 
@@ -210,7 +210,7 @@ AI の編集中も今のノートを表示したままにするには、Vault �
 
 **設定 → Web検索** で **Gemini Google Search／Tavily／Brave Search／無効** を選択します。初期値は **Gemini Google Search** です。既存の外部検索の選択や明示的な無効設定は維持します。選択したサービスの設定だけを表示します。Tavily／Brave SearchのAPIキー、外部検索サービスの選択、残量表示は切り替えても保持します。
 
-**設定 → Chat → メッセージごとにツールとスキルを選ぶ** を有効にすると、テキストの回答前に Gemini Decision 2 が、手動で選んだスキル・MCPサーバー・OKFを毎ターン含め、メッセージに応じて未選択のスキル・登録済みMCPサーバー・OKFや、JavaScript実行・ワークフロー仕様取得をそのターンだけ追加します。未選択のOKFは索引だけを判定サービスに送ります。判定サービス設定済みなら、Vaultツールメニューの **自動ツール選択** でも切り替えられます。Web検索・Vaultツール・RAG検索には、毎ターン、チャットで指定した設定が適用されます。Helium・Hydrogen・Neon・Argon・Carbonは内蔵Google検索に対応しています。メッセージごとの判定がONの場合、Google検索を有効にして最初に送信するときに、その会話を手動保存に切り替えるか確認します。メッセージごとの判定は初期状態でOFFです。判定サービスが利用できない場合はチャットで有効にした選択を使います。
+**設定 → Chat → メッセージごとにツールとスキルを選ぶ** を有効にすると、テキストの回答前に Gemini Decision 2 が、手動で選んだスキル・MCPサーバー・OKFを毎ターン含め、メッセージに応じて未選択のスキル・登録済みMCPサーバー・OKFや、JavaScript実行・ワークフロー仕様取得をそのターンだけ追加します。未選択のOKFは索引だけを判定サービスに送ります。判定サービス設定済みなら、Vaultツールメニューの **自動ツール選択** でも切り替えられます。Web検索・Vaultツール・RAG検索には、毎ターン、チャットで指定した設定が適用されます。Helium・Neon・Carbonは内蔵Google検索に対応しています。メッセージごとの判定がONの場合、Google検索を有効にして最初に送信するときに、その会話を手動保存に切り替えるか確認します。メッセージごとの判定は初期状態でOFFです。判定サービスが利用できない場合はチャットで有効にした選択を使います。
 
 メッセージごとの判定がOFFの場合、ChatでGoogle検索を有効にする際に確認を表示します。承認すると、実際に検索が実行されたかに関係なく、その会話全体の自動保存を停止します。検索をオフにしたりプロバイダーを変更したりしても再開しません。上部の注意書きを表示し続け、ヘッダーの **会話を保存** ボタンを押したときだけ会話全体を保存します。手動保存した会話を開き直しても制限を維持し、Search Suggestionsや生の検索メタデータは保存しません。手動保存先は **設定 → Chat → チャットの手動保存先** に従い、空欄なら Vault 直下に保存します。既存の自動保存履歴はそのまま残し、手動保存で上書きしません。新規会話では保存制限を初期状態に戻します。
 
@@ -678,30 +678,24 @@ Gemini HelperでGoogle Gemini APIキーとAPIプランを設定し、Discussion 
 | モデル                   | 説明                                      |
 | ------------------------ | ----------------------------------------- |
 | Gemini Helium | 初回の既定モデル（無料・有料共通）、入出力共通の1Mコンテキスト |
-| Gemini 4 Argon | 効率的な推論モデル、入出力共通の1Mコンテキスト |
 | Gemini 4 Carbon | 複雑な問題向けの深い推論モデル、入出力共通の1Mコンテキスト |
 | Gemini 4 Neon | 高速な高性能推論モデル、入出力共通の1Mコンテキスト、`xhigh` 思考に対応 |
-| Gemini 4 Hydrogen | 高速なエージェント向けモデル、入出力共通の1Mコンテキスト、`xhigh` 思考に対応 |
 | Gemini 3.8 Flash | 高速モデル、1Mコンテキスト |
-| Gemini 3.1 Pro Preview | 最新のフラッグシップモデル、1Mコンテキスト（推奨） |
-| Gemini 3.1 Pro Preview (Custom Tools) | カスタムツールとbash向けに最適化されたエージェントワークフロー |
 | Gemini 3.5 Flash Lite | 低レイテンシ・低コストモデル、1Mコンテキスト |
+| Gemma 4 | 31B, 26B A4B (MoE) |
 | Gemini Nano Banana 3 | 画像の生成・編集。チャットが画像生成に自動で切り替える際のモデル |
 | Gemini Nano Banana 2.1 | 画像内の文字や細部を重視した画像生成・編集 |
-| Gemini 3 Pro (Image)     | Pro品質の画像生成、4K                          |
-| Gemini 3.1 Flash (Image) | 高速・低コストの画像生成 |
 | Gemini 3.1 Flash Lite (Image) | 最速・最安の画像生成、1K |
 
-> **Thinking モード:** モデル選択の隣にあるセレクタで、モデルが対応する思考レベルを選べます。**Gemini 4 Neon と Hydrogen** は `default` / `low` / `medium` / `high` / `xhigh` に対応し、`default` は API の既定の `high` を使います。**Gemini Helium** は同じ選択肢に加えて `minimal` にも対応し、従来のワークフローで Thinking を OFF にすると `minimal` を使います。他の対応 Gemini モデルでは `high` まで、対応モデルでは `minimal` も選べます。**Gemini 3.1 Pro** は Thinking を無効化できないため、最低レベルは `low` です。Gemma 4 と画像モデルには思考セレクタはありません。設定はモデルごとに記憶され、メッセージのキーワードで思考レベルが自動的に変わることはなくなりました。
+> **Thinking モード:** モデル選択の隣にあるセレクタで、モデルが対応する思考レベルを選べます。**Gemini 4 Neon** は `default` / `low` / `medium` / `high` / `xhigh` に対応し、`default` は API の既定の `high` を使います。**Gemini Helium** は同じ選択肢に加えて `minimal` にも対応し、従来のワークフローで Thinking を OFF にすると `minimal` を使います。他の対応 Gemini モデルでは `high` まで、対応モデルでは `minimal` も選べます。Gemma 4 と画像モデルには思考セレクタはありません。設定はモデルごとに記憶され、メッセージのキーワードで思考レベルが自動的に変わることはなくなりました。
 
-Gemini 4 Argon と Carbon は有料APIキーが必要です。どちらも `default` / `low` / `medium` / `high` に対応し、`default` は API の既定の `medium` を使います。Gemini 4 モデルは Thinking を無効化できないため、ワークフローの既存の思考OFF指定は `low` として扱います。
+Gemini 4 Carbon は有料APIキーが必要です。 `default` / `low` / `medium` / `high` に対応し、`default` は API の既定の `medium` を使います。Gemini 4 モデルは Thinking を無効化できないため、ワークフローの既存の思考OFF指定は `low` として扱います。
 
 ### 無料プラン
 
 | モデル                  | Vault 操作 |
 | ----------------------- | ---------- |
 | Gemini Helium          | ✅         |
-| Gemini 4 Hydrogen      | ✅         |
 | Gemini 3.8 Flash       | ✅         |
 | Gemini 3.5 Flash Lite  | ✅         |
 | Gemma 4 (31B, 26B A4B MoE) | ✅      |

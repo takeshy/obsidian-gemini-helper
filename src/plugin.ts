@@ -38,6 +38,7 @@ import {
   DEFAULT_RAG_STATE,
   getDefaultModelForPlan,
   getAvailableModels,
+  migrateModelName,
 } from "src/types";
 import { initGeminiClient, resetGeminiClient, getGeminiClient } from "src/core/gemini";
 import { initLangfuse, resetLangfuse } from "src/tracing/langfuse";
@@ -95,16 +96,6 @@ interface DashboardWorkspaceEvents {
 }
 
 const GOOGLE_API_KEY_SECRET_ID = "gemini-helper-google-api-key";
-
-function normalizeDeprecatedModelName(model: unknown): ModelType | null | undefined {
-  if (model === null || model === undefined) return model;
-  if (model === "gemini-3.1-flash-lite-preview") return "gemini-3.5-flash-lite";
-  if (model === "gemini-3.1-flash-lite" || model === "gemini-2.5-flash-lite") return "gemini-3.5-flash-lite";
-  if (model === "gemini-3-flash-preview" || model === "gemini-3.5-flash" || model === "gemini-3.6-flash" || model === "gemini-3.7-flash") return "gemini-3.8-flash";
-  if (model === "gemini-2.5-flash") return "gemini-3.8-flash";
-  if (model === "gemini-2.5-pro") return "gemini-3.1-pro-preview";
-  return model as ModelType;
-}
 
 export class GeminiHelperPlugin extends Plugin {
   settings: GeminiHelperSettings = { ...DEFAULT_SETTINGS };
@@ -660,7 +651,7 @@ export class GeminiHelperPlugin extends Plugin {
       slashCommands: loaded.slashCommands
         ? loaded.slashCommands.map((command: SlashCommand) => ({
           ...command,
-          model: normalizeDeprecatedModelName(command.model),
+          model: migrateModelName(command.model),
         }))
         : [...DEFAULT_SETTINGS.slashCommands],
       // Deep copy MCP servers
@@ -693,12 +684,8 @@ export class GeminiHelperPlugin extends Plugin {
         ...(loaded.langfuse ?? {}),
       },
     };
-    this.settings.lastAIWorkflowModel = normalizeDeprecatedModelName(
-      loaded.lastAIWorkflowModel
-    ) ?? undefined;
-    this.settings.lastTimelineAiModel = normalizeDeprecatedModelName(
-      loaded.lastTimelineAiModel
-    ) ?? undefined;
+    this.settings.lastAIWorkflowModel = migrateModelName(loaded.lastAIWorkflowModel);
+    this.settings.lastTimelineAiModel = migrateModelName(loaded.lastTimelineAiModel);
   }
 
   async saveSettings() {

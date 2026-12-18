@@ -320,21 +320,42 @@ export type ApiPlan = "paid" | "free";
 // Model types (includes both chat and image generation models)
 export type ModelType =
   | "gemini-helium"
-  | "gemini-4-hydrogen"
-  | "gemini-4-argon"
   | "gemini-4-carbon"
   | "gemini-4-neon"
   | "gemini-3.8-flash"
-  | "gemini-3.1-pro-preview"
-  | "gemini-3.1-pro-preview-customtools"
   | "gemini-3.5-flash-lite"
   | "gemini-nano-banana-3"
   | "gemini-nano-banana-2.1"
-  | "gemini-3-pro-image"
-  | "gemini-3.1-flash-image"
   | "gemini-3.1-flash-lite-image"
   | "gemma-4-31b-it"
   | "gemma-4-26b-a4b-it";
+
+// Map directly to current IDs, including IDs from vaults that skipped earlier upgrades.
+const MODEL_REPLACEMENTS = new Map<string, ModelType>([
+  ["gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite"],
+  ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"],
+  ["gemini-2.5-flash-lite", "gemini-3.5-flash-lite"],
+  ["gemini-3.7-flash", "gemini-3.8-flash"],
+  ["gemini-3.6-flash", "gemini-3.8-flash"],
+  ["gemini-3.5-flash", "gemini-3.8-flash"],
+  ["gemini-3-flash-preview", "gemini-3.8-flash"],
+  ["gemini-2.5-flash", "gemini-3.8-flash"],
+  ["gemini-4-argon", "gemini-4-carbon"],
+  ["gemini-3.1-pro-preview", "gemini-4-neon"],
+  ["gemini-3.1-pro-preview-customtools", "gemini-4-neon"],
+  ["gemini-3-pro-preview", "gemini-4-neon"],
+  ["gemini-2.5-pro", "gemini-4-neon"],
+  ["gemini-4-hydrogen", "gemini-helium"],
+  ["gemini-3-pro-image", "gemini-nano-banana-3"],
+  ["gemini-3.1-flash-image", "gemini-nano-banana-3"],
+  ["gemini-3-pro-image-preview", "gemini-nano-banana-3"],
+  ["gemini-3.1-flash-image-preview", "gemini-nano-banana-3"],
+  ["gemini-2.5-flash-image", "gemini-nano-banana-3"],
+]);
+
+export function migrateModelName<T extends string | null | undefined>(model: T): T | ModelType {
+  return typeof model === "string" ? MODEL_REPLACEMENTS.get(model) ?? model : model;
+}
 
 export interface ModelInfo {
   name: ModelType;
@@ -358,12 +379,6 @@ const HELIUM_MODEL: ModelInfo = {
 export const PAID_MODELS: ModelInfo[] = [
   HELIUM_MODEL,
   {
-    name: "gemini-4-argon",
-    displayName: "Gemini 4 Argon",
-    description: "Efficient frontier reasoning model with 1M unified context",
-    acceptsPdf: true,
-  },
-  {
     name: "gemini-4-carbon",
     displayName: "Gemini 4 Carbon",
     description: "Deep reasoning model for complex tasks with 1M unified context",
@@ -376,27 +391,9 @@ export const PAID_MODELS: ModelInfo[] = [
     acceptsPdf: true,
   },
   {
-    name: "gemini-4-hydrogen",
-    displayName: "Gemini 4 Hydrogen",
-    description: "Fast agentic model with 1M unified context and xhigh thinking",
-    acceptsPdf: true,
-  },
-  {
     name: "gemini-3.8-flash",
     displayName: "Gemini 3.8 Flash",
     description: "Latest fast model with 1M context (recommended)",
-    acceptsPdf: true,
-  },
-  {
-    name: "gemini-3.1-pro-preview",
-    displayName: "Gemini 3.1 Pro Preview",
-    description: "Latest flagship model with 1M context, best performance (recommended)",
-    acceptsPdf: true,
-  },
-  {
-    name: "gemini-3.1-pro-preview-customtools",
-    displayName: "Gemini 3.1 Pro Preview (Custom Tools)",
-    description: "Optimized for agentic workflows with custom tools and bash",
     acceptsPdf: true,
   },
   {
@@ -429,18 +426,6 @@ export const PAID_MODELS: ModelInfo[] = [
     acceptsPdf: true,
   },
   {
-    name: "gemini-3-pro-image",
-    displayName: "Gemini 3 Pro (Image)",
-    description: "Pro quality image generation, up to 4K",
-    isImageModel: true,
-  },
-  {
-    name: "gemini-3.1-flash-image",
-    displayName: "Gemini 3.1 Flash (Image)",
-    description: "Fast, low-cost image generation",
-    isImageModel: true,
-  },
-  {
     name: "gemini-3.1-flash-lite-image",
     displayName: "Gemini 3.1 Flash Lite (Image)",
     description: "Fastest, lowest-cost image generation, up to 1K",
@@ -450,12 +435,6 @@ export const PAID_MODELS: ModelInfo[] = [
 
 export const FREE_MODELS: ModelInfo[] = [
   HELIUM_MODEL,
-  {
-    name: "gemini-4-hydrogen",
-    displayName: "Gemini 4 Hydrogen",
-    description: "Free tier fast agentic model with 1M unified context",
-    acceptsPdf: true,
-  },
   {
     name: "gemini-3.8-flash",
     displayName: "Gemini 3.8 Flash",

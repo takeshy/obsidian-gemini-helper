@@ -33,7 +33,7 @@
 | RAG | ✅（有限制） | ✅ |
 | 工作流 | ✅ | ✅ |
 | 圖片生成 | ❌ | ✅ |
-| 模型 | Flash, Gemma | Flash, Pro, Image |
+| 模型 | Helium, Flash, Gemma | Helium, Neon, Carbon, Flash, Gemma, Image |
 | 費用 | **免費** | 依用量付費 |
 
 ### 免費 API 金鑰使用技巧
@@ -595,24 +595,24 @@ Secret Manager 將每個值儲存為 Vault 中獨立的 `.encrypted` 檔案。�
 ### 付費方案
 | 模型 | 說明 |
 |-------|-------------|
-| Gemini 3.1 Pro Preview | 最新旗艦模型，1M 上下文（推薦） |
-| Gemini 3.1 Pro Preview (Custom Tools) | 針對自訂工具和 bash 的代理工作流最佳化 |
-| Gemini 3 Flash Preview | 快速模型，1M 上下文，最佳性價比 |
-| Gemini 3.1 Flash Lite Preview | 最具成本效益的高效能模型 |
-| Gemini 2.5 Flash | 快速模型，1M 上下文 |
-| Gemini 2.5 Pro | Pro 模型，1M 上下文 |
-| Gemini 3 Pro (Image) | Pro 圖片生成，4K |
-| Gemini 3.1 Flash (Image) | 快速、低成本圖片生成 |
+| Gemini Helium | 預設模型 |
+| Gemini 4 Carbon | 深度推理 |
+| Gemini 4 Neon | 快速推理 |
+| Gemini 3.8 Flash | 快速回應 |
+| Gemini 3.5 Flash Lite | 低成本模型 |
+| Gemma 4 | 31B, 26B A4B (MoE) |
+| Gemini Nano Banana 3 | 圖片生成與編輯 |
+| Gemini Nano Banana 2.1 | 圖片生成與編輯 |
+| Gemini 3.1 Flash Lite (Image) | 最高 1K 圖片生成 |
 
-> **Thinking 模式：** 對於支援的 Gemini 模型，可在模型選擇器旁邊的下拉選單中選擇思考等級（`default` / `minimal` / `low` / `medium` / `high`）。`default` 表示交由 Gemini API 決定。**Gemini 3.1 Pro** 無法停用 Thinking，因此其最低等級為 `low`；Gemma 4 與圖片模型沒有思考選擇器。此設定依模型記憶，訊息中的關鍵字不再自動變更思考等級。
+> **Thinking 模式：** 對於支援的 Gemini 模型，可在模型選擇器旁邊的下拉選單中選擇思考等級（`default` / `minimal` / `low` / `medium` / `high`）。`default` 表示交由 Gemini API 決定。Gemma 4 與圖片模型沒有思考選擇器。此設定依模型記憶，訊息中的關鍵字不再自動變更思考等級。
 
 ### 免費方案
 | 模型 | Vault 操作 |
 |-------|------------------|
-| Gemini 2.5 Flash | ✅ |
-| Gemini 2.5 Flash Lite | ✅ |
-| Gemini 3 Flash Preview | ✅ |
-| Gemini 3.1 Flash Lite Preview | ✅ |
+| Gemini Helium | ✅ |
+| Gemini 3.8 Flash | ✅ |
+| Gemini 3.5 Flash Lite | ✅ |
 | Gemma 4 (31B, 26B A4B MoE) | ✅ |
 
 ## 安裝

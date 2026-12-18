@@ -7,7 +7,7 @@ import type { GeminiHelperPlugin } from "src/plugin";
 import type { Message } from "src/types";
 import { t, getLocale } from "src/i18n";
 import { GeminiLiveSession } from "src/core/live/gemini-live";
-import { EXTENDED_THINKING_MODEL, GEMINI_4_LIVE, GEMINI_LIVE_MODELS, GEMINI_LIVE_VOICES } from "src/core/live/gemini-live-config";
+import { GEMINI_4_LIVE, GEMINI_LIVE_MODELS, GEMINI_LIVE_VOICES } from "src/core/live/gemini-live-config";
 import type { GeminiLiveThinkingLevel, LiveSession, LiveState, LiveTranscript } from "src/core/live/live-session";
 import { isWebSearchConfigured, isLiveNoteWrite, type ChatWriteApproval } from "obsidian-llm-hub-common/core";
 import { chooseWriteApprovalTarget } from "obsidian-llm-hub-common/vault";
@@ -40,7 +40,7 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
   const [model, setModel] = useState<string>(models[0]);
   const [voice, setVoice] = useState<string>(voices[0]);
   const [thinkingLevel, setThinkingLevel] = useState<GeminiLiveThinkingLevel | undefined>();
-  const supportsThinking = model === GEMINI_4_LIVE || model === EXTENDED_THINKING_MODEL;
+  const supportsThinking = model === GEMINI_4_LIVE;
   const [state, setState] = useState<LiveState>("idle");
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState("");
@@ -315,11 +315,11 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
         <div className="gemini-helper-live-options">
           <label>{t("live.model")}<select title={model} aria-label={t("live.model")} value={model} disabled={state !== "idle"} onChange={event => setModel(event.target.value)}>{models.map(value => <option key={value}>{value}</option>)}</select></label>
           <label>{t("live.voice")}<select aria-label={t("live.voice")} value={voice} disabled={state !== "idle"} onChange={event => setVoice(event.target.value)}>{voices.map(value => <option key={value}>{value}</option>)}</select></label>
-          {supportsThinking && <label>{t("live.thinkingLevel")}<select value={thinkingLevel ?? (model === GEMINI_4_LIVE ? "" : "LOW")} disabled={state !== "idle"} onChange={event => {
+          {supportsThinking && <label>{t("live.thinkingLevel")}<select value={thinkingLevel ?? ""} disabled={state !== "idle"} onChange={event => {
             const level = event.target.value;
             setThinkingLevel(level === "LOW" || level === "MEDIUM" || level === "HIGH" ? level : undefined);
           }}>
-            {model === GEMINI_4_LIVE && <option value="">{t("live.thinkingFast")}</option>}
+            <option value="">{t("live.thinkingFast")}</option>
             <option value="LOW">{t("live.thinkingLow")}</option>
             <option value="MEDIUM">{t("live.thinkingMedium")}</option>
             <option value="HIGH">{t("live.thinkingHigh")}</option>

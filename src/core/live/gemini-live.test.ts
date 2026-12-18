@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test, vi, afterEach } from "vitest";
 afterEach(() => vi.restoreAllMocks());
+import { GEMINI_LIVE_MODELS } from "./gemini-live-config";
 import { GeminiLiveSession } from "./gemini-live";
 import type { LiveState, LiveTranscript, LiveCallbacks, LiveOptions } from "./live-session";
 import { liveToolDefinitions } from "./live-tool-definitions";
@@ -118,6 +119,10 @@ test("Gemini Live waits for setup, streams PCM with an ephemeral token, mutes an
   f.session.stop(); assert.equal(f.microphoneStops, 1); assert.equal(f.outputStops, 1); assert.equal(f.contextCloses, 1); assert.equal(socket.closed, true);
 });
 
+test("Live only offers the current models", () => {
+  assert.deepEqual(GEMINI_LIVE_MODELS, ["gemini-4-live", "gemini-3.8-live"]);
+});
+
 test.for([
   { model: "gemini-4-live", fileAccess: true, ragEnabled: true },
   { model: "gemini-4-live", fileAccess: true, ragEnabled: true, thinkingLevel: "HIGH" },
@@ -139,6 +144,9 @@ test.for([
   const tokenSetup = JSON.parse(requestToken.mock.calls[0][1]!.body as string).bidiGenerateContentSetup;
   const socketSetup = JSON.parse(f.sockets[0].sent[0]).setup;
   assert.deepEqual(socketSetup, tokenSetup);
+  const expectedModel = access.model === extendedModel ? "gemini-4-live"
+    : access.model === "gemini-3.1-flash-live-preview" ? "gemini-3.8-live" : access.model;
+  assert.equal(socketSetup.model, `models/${expectedModel}`);
   const expectedLevel = access.model === extendedModel ? access.thinkingLevel ?? "LOW"
     : access.model === "gemini-4-live" ? access.thinkingLevel : undefined;
   assert.deepEqual(socketSetup.generationConfig.thinkingConfig, expectedLevel ? { thinkingLevel: expectedLevel } : undefined);
@@ -287,10 +295,10 @@ test("Gemini worklet load failure releases the microphone and creates no socket"
   await f.session.start(options); assert.equal(f.errors.at(-1), "Could not load recorder"); assert.equal(f.microphoneStops, 1); assert.equal(f.sockets.length, 0);
 });
 
-test("Extended Thinking receives audio during parallel Vault and RAG calls and returns each result with its call ID", async t => {
+test("Gemini 4 Live with thinking receives audio during parallel Vault and RAG calls and returns each result with its call ID", async t => {
   const file = deferred<unknown>(), rag = deferred<unknown>();
   const execute = vi.fn<NonNullable<LiveCallbacks["onToolCall"]>>(async call => call.name === "rag_search" ? rag.promise : file.promise);
-  const f = fixture(t, undefined, execute, { model: extendedModel, fileAccess: true, ragEnabled: true });
+  const f = fixture(t, undefined, execute, { model: "gemini-4-live", thinkingLevel: "LOW", fileAccess: true, ragEnabled: true });
   await f.connect(); const sentBefore = f.sockets[0].sent.length;
   const calls = [
     { id: "file-1", name: "read_current_file", args: {} },
@@ -312,9 +320,9 @@ test("Extended Thinking receives audio during parallel Vault and RAG calls and r
   }]);
 });
 
-test.for(["tool cancellation", "session stop"] as const)("Extended Thinking drops delayed results after %s", async (action, t) => {
+test.for(["tool cancellation", "session stop"] as const)("Gemini 4 Live with thinking drops delayed results after %s", async (action, t) => {
   const result = deferred<unknown>(); let signal: AbortSignal | undefined;
-  const f = fixture(t, undefined, async (_call, currentSignal) => { signal = currentSignal; return result.promise; }, { model: extendedModel, fileAccess: true });
+  const f = fixture(t, undefined, async (_call, currentSignal) => { signal = currentSignal; return result.promise; }, { model: "gemini-4-live", thinkingLevel: "LOW", fileAccess: true });
   await f.connect(); const before = f.sockets[0].sent.length;
   await f.event({ toolCall: { functionCalls: [{ id: "read-1", name: "read_current_file", args: {} }] } });
   if (action === "session stop") f.session.stop();

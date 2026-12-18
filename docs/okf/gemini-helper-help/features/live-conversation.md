@@ -3,7 +3,7 @@ type: Feature
 title: Live Voice Conversation
 description: Gemini Live voice sessions with optional chat context, Vault reading, chat-approved writes, Google/Tavily/Brave search, File Search, and transcript history.
 tags: [live, voice, audio, gemini, rag]
-timestamp: 2026-12-13T00:00:00Z
+timestamp: 2026-12-19T00:00:00Z
 ---
 
 # Live voice conversation
@@ -14,7 +14,7 @@ Select a microphone and audio output, or keep System default. Use Allow micropho
 
 Save your Google API key in Gemini Helper settings, then click the microphone in the chat header. Choose a Live model and voice independently of the normal chat model, then select Start conversation and allow microphone access. Setup closes and speech appears directly in the existing chat sidebar, with mute, Stop, and End conversation controls below the messages. Gemini Live does not require speech-popup. API charges apply and the voice is AI generated.
 
-Gemini 4 Live starts in fast mode. Choose Low, Medium, or High for deeper reasoning.
+Choose Gemini 4 Live or Gemini 3.8 Live. Gemini 4 Live starts in fast mode. Choose Low, Medium, or High for deeper reasoning.
 
 Speak naturally, interrupt, or mute. Stop releases the microphone and playback resources while retaining the transcript. Use Call settings while stopped to change the model, voice, devices, and file/RAG access before restarting. End conversation or Return to chat restores the text composer with your draft intact so you can continue by text. Partial speech updates existing chat messages, with history checkpoints during the call and a final save when it ends. Finish the call before starting or loading a different chat. Automatic history and encryption settings apply. Conversations whose automatic saving was disabled by Google Web search keep that restriction. Raw audio is not saved. Disconnects stop the session and require an explicit restart.
 

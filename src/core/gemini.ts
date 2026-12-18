@@ -23,6 +23,7 @@ import {
   type ModelType,
   type ReasoningEffort,
   isImageGenerationModel,
+  migrateModelName,
 } from "src/types";
 import { tracing } from "src/core/tracingHooks";
 import {
@@ -112,7 +113,7 @@ export class GeminiClient extends GeminiGenerationClient<ModelType> {
     private readonly webSearchSettings: WebSearchSettings = DEFAULT_WEB_SEARCH_SETTINGS,
     private readonly webSearchMode: "google" | "external" | "none" = "external") {
     const ai = new GoogleGenAI({ apiKey });
-    super(model, {
+    super(migrateModelName(model), {
       generate: request => ai.models.generateContent(request),
       stream: request => ai.models.generateContentStream(request),
       chat: request => ai.chats.create(request),
@@ -136,13 +137,6 @@ export class GeminiClient extends GeminiGenerationClient<ModelType> {
     } catch {
       // Fallback: global fetch
     }
-  }
-
-  private getInteractionsModel(hasFunctionTools: boolean): ModelType {
-    if (this.model === "gemini-3.1-pro-preview" && hasFunctionTools) {
-      return "gemini-3.1-pro-preview-customtools";
-    }
-    return this.model;
   }
 
   // Build Interactions API input from a Message (supports text + attachments)
@@ -217,7 +211,7 @@ export class GeminiClient extends GeminiGenerationClient<ModelType> {
     const ragEnabled = ragStoreIds && ragStoreIds.length > 0;
 
     const effectiveRagEnabled = ragEnabled && !this.model.toLowerCase().includes("gemma-4");
-    const interactionModel = this.getInteractionsModel(tools.length > 0);
+    const interactionModel = this.model;
     const builtTools = buildGeminiInteractionTools(tools, {
       ragStoreIds: effectiveRagEnabled ? ragStoreIds : undefined,
       ragTopK: effectiveRagEnabled ? clampedTopK : undefined,
@@ -313,8 +307,9 @@ export class GeminiClient extends GeminiGenerationClient<ModelType> {
 
   // Image models cannot call functions. Resolve references with a text model,
   // then pass that context to image generation without any native search tools.
-  async *generateImageStream(messages: Message[], imageModel: ModelType, systemPrompt?: string,
+  async *generateImageStream(messages: Message[], requestedModel: ModelType, systemPrompt?: string,
     webSearchEnabled?: boolean, ragStoreIds?: string[], traceId?: string | null, options?: Pick<ChatWithToolsOptions, "googleSearchAllowed">): AsyncGenerator<StreamChunk> {
+    const imageModel = migrateModelName(requestedModel);
     if (!webSearchEnabled) {
       yield* super.generateImageStream(messages, imageModel, systemPrompt, false, ragStoreIds, traceId);
       return;

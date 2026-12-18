@@ -35,7 +35,7 @@ Este plugin requiere una clave API de Google Gemini. Puedes elegir entre:
 | RAG | ✅ (limitado) | ✅ |
 | Flujos de trabajo | ✅ | ✅ |
 | Generacion de imagenes | ❌ | ✅ |
-| Modelos | Flash, Gemma | Flash, Pro, Image |
+| Modelos | Helium, Flash, Gemma | Helium, Neon, Carbon, Flash, Gemma, Image |
 | Costo | **Gratis** | Pago por uso |
 
 ### Consejos para la Clave API Gratuita
@@ -625,25 +625,24 @@ Secret Manager guarda cada valor como un archivo `.encrypted` independiente en e
 ### Plan de Pago
 | Modelo | Descripcion |
 |--------|-------------|
-| Gemini 3.1 Pro Preview | Ultimo modelo insignia, contexto 1M (recomendado) |
-| Gemini 3.1 Pro Preview (Custom Tools) | Optimizado para flujos de trabajo agenticos con herramientas personalizadas y bash |
-| Gemini 3 Flash Preview | Modelo rapido, contexto 1M, mejor relacion costo-rendimiento |
-| Gemini 3.1 Flash Lite Preview | Modelo mas rentable con alto rendimiento |
-| Gemini 2.5 Flash | Modelo rapido, contexto 1M |
-| Gemini 2.5 Pro | Modelo Pro, contexto 1M |
-| Gemini 3 Pro (Image) | Generacion de imagenes Pro, 4K |
-| Gemini 3.1 Flash (Image) | Generacion de imagenes rapida y economica |
-| Gemini 3.1 Flash Lite (Image) | Generacion de imagenes mas rapida y economica, 1K |
+| Gemini Helium | Modelo predeterminado |
+| Gemini 4 Carbon | Razonamiento profundo |
+| Gemini 4 Neon | Razonamiento rápido |
+| Gemini 3.8 Flash | Respuestas rápidas |
+| Gemini 3.5 Flash Lite | Bajo coste |
+| Gemma 4 | 31B, 26B A4B (MoE) |
+| Gemini Nano Banana 3 | Generación y edición de imágenes |
+| Gemini Nano Banana 2.1 | Generación y edición de imágenes |
+| Gemini 3.1 Flash Lite (Image) | Generación de imágenes hasta 1K |
 
-> **Modo Thinking:** Para los modelos Gemini compatibles, elige el nivel de razonamiento en el selector junto al selector de modelo (`default` / `minimal` / `low` / `medium` / `high`). `default` deja la eleccion a la API de Gemini. **Gemini 3.1 Pro** no puede desactivar el thinking, por lo que su nivel mas bajo es `low`; Gemma 4 y los modelos de imagen no tienen selector. El ajuste se recuerda por modelo, y las palabras clave del mensaje ya no cambian automaticamente el nivel de razonamiento.
+> **Modo Thinking:** Para los modelos Gemini compatibles, elige el nivel de razonamiento en el selector junto al selector de modelo (`default` / `minimal` / `low` / `medium` / `high` / `xhigh`). `default` deja la eleccion a la API de Gemini. Gemma 4 y los modelos de imagen no tienen selector. El ajuste se recuerda por modelo, y las palabras clave del mensaje ya no cambian automaticamente el nivel de razonamiento.
 
 ### Plan Gratuito
 | Modelo | Operaciones en Vault |
 |--------|----------------------|
-| Gemini 2.5 Flash | ✅ |
-| Gemini 2.5 Flash Lite | ✅ |
-| Gemini 3 Flash Preview | ✅ |
-| Gemini 3.1 Flash Lite Preview | ✅ |
+| Gemini Helium | ✅ |
+| Gemini 3.8 Flash | ✅ |
+| Gemini 3.5 Flash Lite | ✅ |
 | Gemma 4 (31B, 26B A4B MoE) | ✅ |
 
 ## Instalacion

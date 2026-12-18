@@ -36,7 +36,7 @@ beforeEach(() => {
   vi.mocked(requestUrl).mockReset();
   createChat.mockReturnValue({ sendMessageStream });
 });
-describe.each(["gemini-helium", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-argon", "gemini-4-carbon"] as const)(
+describe.each(["gemini-helium", "gemini-4-neon", "gemini-4-carbon"] as const)(
   "Google Search in %s text chat", model => {
     it.each([true, false])("sends the search tool only on a selected turn (%s)", async selected => {
       const html = "<div>Google search suggestions</div>";
@@ -57,6 +57,15 @@ describe.each(["gemini-helium", "gemini-4-hydrogen", "gemini-4-neon", "gemini-4-
 );
 
 describe("Interactions stream integration", () => {
+  it.each(["gemini-3.1-pro-preview", "gemini-3.1-pro-preview-customtools"])("routes old integration ID %s to Neon with function tools", async legacy => {
+    create.mockResolvedValue(events([{ event_type: "interaction.completed", interaction: { status: "completed" } }]));
+    const client = new GeminiClient("key", legacy as ModelType);
+    const stream = client.chatWithToolsStream([{ role: "user", content: "read", timestamp: 0 }],
+      [{ name: "read", description: "read", parameters: { type: "object", properties: {} } }]);
+    for await (const _chunk of stream) { /* consume */ }
+    expect(create.mock.calls[0][0].model).toBe("gemini-4-neon");
+  });
+
   it("yields thinking/text and retains usage, interaction ID and deduplicated web sources", async () => {
     create.mockResolvedValue(events([
       { event_type: "interaction.created", interaction: { id: "interaction-1" } },
@@ -140,7 +149,7 @@ describe("Gemini shared runner wiring", () => {
     expect(await all(client.generateWorkflowStream([]))).toEqual([{ type: "error", error: "No user message to send" }]);
     expect(createChat).toHaveBeenCalledTimes(1);
   });
-  it.each(["gemini-3.1-flash-image", "gemini-nano-banana-3", "gemini-nano-banana-2.1"] as const)("generates images with %s without native search tools", async model => {
+  it.each(["gemini-3.1-flash-lite-image", "gemini-nano-banana-3", "gemini-nano-banana-2.1"] as const)("generates images with %s without native search tools", async model => {
     generateContent.mockResolvedValue({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: "abc" } }] } }] });
     const chunks = await all(new GeminiClient("key").generateImageStream(messages, model, "instructions", false));
     expect(chunks.map(chunk => chunk.type)).toEqual(["image_generated", "done"]);
@@ -159,8 +168,8 @@ describe("Gemini shared runner wiring", () => {
       { event_type: "interaction.completed", interaction: { status: "completed" } },
     ]));
     generateContent.mockResolvedValue({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: "abc" } }] } }] });
-    const chunks = await all(new GeminiClient("key", "gemini-3.1-flash-image", searchSettings)
-      .generateImageStream(messages, "gemini-3.1-flash-image", "instructions", true));
+    const chunks = await all(new GeminiClient("key", "gemini-nano-banana-3", searchSettings)
+      .generateImageStream(messages, "gemini-nano-banana-3", "instructions", true));
     expect(vi.mocked(requestUrl)).toHaveBeenCalledOnce();
     expect(chunks.filter(chunk => chunk.type === "done")).toHaveLength(1);
     expect(chunks.at(-1)?.webSearchSources).toEqual([{ title: "Reference", url: "https://example.com" }]);
@@ -174,27 +183,17 @@ describe("shared thinking and final-round SDK requests", () => {
   const messages = [{ role: "user" as const, content: "question", timestamp: 0 }];
   async function all(stream: AsyncIterable<StreamChunk>) { for await (const _chunk of stream) { /* consume */ } }
   it.each([
-    ["gemini-4-argon", undefined, undefined, undefined],
-    ["gemini-4-argon", false, undefined, "low"],
-    ["gemini-4-argon", false, "medium", "medium"],
     ["gemini-4-carbon", undefined, undefined, undefined],
     ["gemini-4-carbon", false, undefined, "low"],
     ["gemini-4-carbon", false, "high", "high"],
     ["gemini-helium", false, "minimal", "minimal"],
-    ["gemini-4-hydrogen", undefined, undefined, undefined],
-    ["gemini-4-hydrogen", false, undefined, "low"],
-    ["gemini-4-hydrogen", true, undefined, "high"],
-    ["gemini-4-hydrogen", false, "default", undefined],
-    ["gemini-4-hydrogen", false, "xhigh", "xhigh"],
+    ["gemini-4-neon", true, undefined, "high"],
+    ["gemini-4-neon", false, "xhigh", "xhigh"],
     ["gemini-4-neon", false, undefined, "low"],
     ["gemini-4-neon", false, "default", undefined],
     ["gemini-3.8-flash", undefined, undefined, undefined],
     ["gemini-3.8-flash", false, undefined, "low"],
     ["gemini-3.5-flash-lite", false, undefined, "minimal"],
-    ["gemini-3-pro-preview", false, undefined, "high"],
-    ["gemini-3.1-pro-preview", false, undefined, "high"],
-    ["gemini-3.1-pro-preview", undefined, undefined, undefined],
-    ["gemini-3.1-pro-preview", false, "default", undefined],
     ["gemini-3.8-flash", true, "default", undefined],
     ["gemini-3.8-flash", false, "high", "high"],
     ["gemma-4-31b-it", true, undefined, undefined],
@@ -225,19 +224,18 @@ describe("shared thinking and final-round SDK requests", () => {
 
 describe("Gemini 4 tool calling", () => {
   it.each([
-    ["gemini-4-hydrogen", "xhigh"],
-    ["gemini-4-argon", "medium"],
+    ["gemini-helium", "xhigh"],
     ["gemini-4-carbon", "high"],
     ["gemini-4-neon", "xhigh"],
   ] as const)("keeps %s thinking and server conversation state across a tool round", async (model, effort) => {
     const execute = vi.fn().mockResolvedValue("note contents");
     create.mockResolvedValueOnce(events([
-      { event_type: "interaction.created", interaction: { id: "hydrogen-tool" } },
+      { event_type: "interaction.created", interaction: { id: "test-tool" } },
       { event_type: "step.start", index: 0, step: { type: "function_call", id: "read-1", name: "read_note", arguments: { path: "note.md" } } },
       { event_type: "step.stop", index: 0 },
       { event_type: "interaction.completed", interaction: { status: "completed" } },
     ])).mockResolvedValueOnce(events([
-      { event_type: "interaction.created", interaction: { id: "hydrogen-answer" } },
+      { event_type: "interaction.created", interaction: { id: "test-answer" } },
       { event_type: "step.delta", delta: { type: "text", text: "answer" } },
       { event_type: "interaction.completed", interaction: { status: "completed" } },
     ]));
@@ -258,9 +256,9 @@ describe("Gemini 4 tool calling", () => {
       });
     }
     expect(create.mock.calls[0][0].previous_interaction_id).toBe("previous-turn");
-    expect(create.mock.calls[1][0].previous_interaction_id).toBe("hydrogen-tool");
+    expect(create.mock.calls[1][0].previous_interaction_id).toBe("test-tool");
     expect(chunks).toContainEqual({ type: "text", content: "answer" });
-    expect(chunks.at(-1)).toMatchObject({ type: "done", interactionId: "hydrogen-answer" });
+    expect(chunks.at(-1)).toMatchObject({ type: "done", interactionId: "test-answer" });
   });
 });
 
@@ -278,7 +276,7 @@ describe("external Web search integration", () => {
     expect(create).not.toHaveBeenCalled();
     expect(requestUrl).not.toHaveBeenCalled();
   });
-  it.each(["gemini-3.8-flash", "gemini-3.1-pro-preview", "gemma-4-31b-it"] as const)("uses search only on a function call for %s", async model => {
+  it.each(["gemini-3.8-flash", "gemini-4-neon", "gemma-4-31b-it"] as const)("uses search only on a function call for %s", async model => {
     vi.mocked(requestUrl).mockResolvedValue({ status: 200, json: { results: [{ title: "Source", url: "https://example.com", content: "Facts" }] } } as never);
     create.mockResolvedValueOnce(events([
       { event_type: "step.start", index: 0, step: { type: "function_call", id: "search", name: "web_search", arguments: { query: "news" } } },
@@ -372,8 +370,8 @@ describe("native Google Search display contract", () => {
   it("uses the same required display data for native image generation", async () => {
     generateContent.mockResolvedValue({ candidates: [{ content: { parts: [{ inlineData: { mimeType: "image/png", data: "abc" } }] },
       groundingMetadata: { webSearchQueries: ["news"], searchEntryPoint: { renderedContent: html } } }] });
-    const chunks = await all(new GeminiClient("key", "gemini-3.1-flash-image", undefined, "google")
-      .generateImageStream(messages, "gemini-3.1-flash-image", undefined, true, undefined, null, { googleSearchAllowed: true }));
+    const chunks = await all(new GeminiClient("key", "gemini-nano-banana-3", undefined, "google")
+      .generateImageStream(messages, "gemini-nano-banana-3", undefined, true, undefined, null, { googleSearchAllowed: true }));
     expect(chunks.find(chunk => chunk.type === "search_suggestions")?.searchSuggestions).toEqual([html]);
     expect(chunks.findIndex(chunk => chunk.type === "search_suggestions")).toBeLessThan(chunks.findIndex(chunk => chunk.type === "image_generated"));
   });

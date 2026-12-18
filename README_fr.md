@@ -35,7 +35,7 @@ Ce plugin necessite une cle API Google Gemini. Vous pouvez choisir entre :
 | RAG | ✅ (limite) | ✅ |
 | Workflow | ✅ | ✅ |
 | Generation d'images | ❌ | ✅ |
-| Modeles | Flash, Gemma | Flash, Pro, Image |
+| Modeles | Helium, Flash, Gemma | Helium, Neon, Carbon, Flash, Gemma, Image |
 | Cout | **Gratuit** | Paiement a l'usage |
 
 ### Conseils pour la Cle API Gratuite
@@ -625,24 +625,24 @@ Secret Manager stocke chaque valeur dans un fichier `.encrypted` distinct du vau
 ### Plan Payant
 | Modele | Description |
 |--------|-------------|
-| Gemini 3.1 Pro Preview | Dernier modele phare, contexte 1M (recommande) |
-| Gemini 3.1 Pro Preview (Custom Tools) | Optimise pour les flux de travail agentiques avec outils personnalises et bash |
-| Gemini 3 Flash Preview | Modele rapide, contexte 1M, meilleur rapport cout-performance |
-| Gemini 3.1 Flash Lite Preview | Modele le plus rentable avec hautes performances |
-| Gemini 2.5 Flash | Modele rapide, contexte 1M |
-| Gemini 2.5 Pro | Modele Pro, contexte 1M |
-| Gemini 3 Pro (Image) | Generation d'images Pro, 4K |
-| Gemini 3.1 Flash (Image) | Generation d'images rapide et economique |
+| Gemini Helium | Modèle par défaut |
+| Gemini 4 Carbon | Raisonnement approfondi |
+| Gemini 4 Neon | Raisonnement rapide |
+| Gemini 3.8 Flash | Réponses rapides |
+| Gemini 3.5 Flash Lite | Faible coût |
+| Gemma 4 | 31B, 26B A4B (MoE) |
+| Gemini Nano Banana 3 | Génération et modification d’images |
+| Gemini Nano Banana 2.1 | Génération et modification d’images |
+| Gemini 3.1 Flash Lite (Image) | Génération d’images jusqu’à 1K |
 
-> **Mode Thinking :** Pour les modeles Gemini pris en charge, choisissez le niveau de reflexion dans le selecteur a cote du choix du modele (`default` / `minimal` / `low` / `medium` / `high`). `default` laisse le choix a l'API Gemini. **Gemini 3.1 Pro** ne peut pas desactiver le thinking, son niveau le plus bas est donc `low` ; Gemma 4 et les modeles d'image n'ont pas de selecteur. Le reglage est memorise par modele, et les mots-cles du message ne modifient plus automatiquement le niveau de reflexion.
+> **Mode Thinking :** Pour les modeles Gemini pris en charge, choisissez le niveau de reflexion dans le selecteur a cote du choix du modele (`default` / `minimal` / `low` / `medium` / `high` / `xhigh`). `default` laisse le choix a l'API Gemini. Gemma 4 et les modeles d'image n'ont pas de selecteur. Le reglage est memorise par modele, et les mots-cles du message ne modifient plus automatiquement le niveau de reflexion.
 
 ### Plan Gratuit
 | Modele | Operations sur le Coffre |
 |--------|--------------------------|
-| Gemini 2.5 Flash | ✅ |
-| Gemini 2.5 Flash Lite | ✅ |
-| Gemini 3 Flash Preview | ✅ |
-| Gemini 3.1 Flash Lite Preview | ✅ |
+| Gemini Helium | ✅ |
+| Gemini 3.8 Flash | ✅ |
+| Gemini 3.5 Flash Lite | ✅ |
 | Gemma 4 (31B, 26B A4B MoE) | ✅ |
 
 ## Installation

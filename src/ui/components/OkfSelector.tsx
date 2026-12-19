@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen } from "lucide-preact";
 import { ChipSelector } from "obsidian-llm-hub-common";
 import type { OkfBundle } from "src/core/okfLoader";
 import { t } from "src/i18n";

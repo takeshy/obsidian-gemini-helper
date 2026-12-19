@@ -36,8 +36,6 @@
     "@eslint/json": "^0.14.0",
     "@types/diff": "^7.0.2",
     "@types/node": "^20.0.0",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
     "esbuild": "^0.28.1",
     "eslint-plugin-obsidianmd": "^0.4.1",
     "langfuse": "^3.38.6",
@@ -52,11 +50,10 @@
     "@google/genai": "^2.32.0",
     "diff": "^8.0.2",
     "fflate": "^0.8.3",
-    "lucide-react": "^0.503.0",
+    "lucide-preact": "^0.503.0",
     "obsidian-llm-hub-common": "file:vendor/obsidian-llm-hub-common-0.2.14-decision.2.tgz",
     "pdf-lib": "^1.17.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "preact": "^10.29.8"
   },
   "overrides": {
     "moment": "2.31.0"

@@ -1,10 +1,11 @@
+import type { TargetedMouseEvent } from "preact";
 import { resolveChatFileMentions, FILE_MENTION_TOOL_PROMPT, forkChatAt } from "obsidian-llm-hub-common/chat";
 import { restrictChatToolCalls, routeChatCapabilities } from "src/core/chatRouting";
 import { requestGoogleSearchConsent } from "src/core/groundingConsent";
 import { GoogleSearchConsentModal } from "./GoogleSearchConsentModal";
 import { GroundingAutoSaveNotice, canRenderGoogleSearchSuggestions } from "obsidian-llm-hub-common";
 import { supportsGoogleSearch, isWebSearchConfigured } from "src/core/webSearch";
-import { Mic, Trash2 } from "lucide-react";
+import { Mic, Trash2 } from "lucide-preact";
 import { ChatHeader } from "obsidian-llm-hub-common";
 import { ChatLayout, HistoryList, HeaderButton, SidebarWidthButton, SaveNoteButton } from "obsidian-llm-hub-common";
 import {
@@ -15,9 +16,9 @@ import {
 	forwardRef,
 	useCallback,
 	useMemo,
-} from "react";
+} from "preact/compat";
 import { TFile, Notice, Platform } from "obsidian";
-import { Plus, History, Lock } from "lucide-react";
+import { Plus, History, Lock } from "lucide-preact";
 import { showChatSelectionPreview } from "obsidian-llm-hub-common/chat";
 import type { GeminiHelperPlugin } from "src/plugin";
 import {
@@ -1008,7 +1009,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	};
 
 	// Delete a chat from history
-	const deleteChat = async (chatId: string, e: React.MouseEvent) => {
+	const deleteChat = async (chatId: string, e: TargetedMouseEvent<HTMLElement>) => {
 		e.stopPropagation();
 		if (liveCallRef.current) return;
 		await deleteChatFromHistory(chatId);
@@ -1811,7 +1812,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 										type="password"
 										placeholder={t("chat.decryptPassword.placeholder")}
 										value={decryptPassword}
-										onChange={(e) => setDecryptPassword(e.target.value)}
+										onChange={(e) => setDecryptPassword((e.target as HTMLInputElement).value)}
 										onKeyDown={(e) => {
 											if (e.key === "Enter" && decryptPassword) {
 												void decryptAndLoadChat(history.id, decryptPassword);

@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useImperativeHandle, useRef, useState } from "preact/compat";
 import type { GeminiHelperPlugin } from "src/plugin";
 import type { TFile } from "obsidian";
 import Chat, { ChatRef } from "./Chat";

@@ -1,6 +1,15 @@
 {
   "compilerOptions": {
     "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    // The shared package still imports react and lucide-react; they resolve to Preact.
+    "paths": {
+      "react": ["./node_modules/preact/compat/"],
+      "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"],
+      "react-dom": ["./node_modules/preact/compat/"],
+      "react-dom/*": ["./node_modules/preact/compat/*"],
+      "lucide-react": ["./node_modules/lucide-preact"]
+    },
     "baseUrl": ".",
     "inlineSourceMap": true,
     "inlineSources": true,

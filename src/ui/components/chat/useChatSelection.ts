@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "preact/compat";
 import type { GeminiHelperPlugin } from "src/plugin";
 import { ChatView } from "../../ChatView";
 

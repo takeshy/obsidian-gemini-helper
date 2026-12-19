@@ -1,3 +1,4 @@
+import type { TargetedClipboardEvent, TargetedEvent, TargetedKeyboardEvent } from "preact";
 import type { ChatWriteApproval } from "obsidian-llm-hub-common/core";
 import { chooseWriteApprovalTarget } from "obsidian-llm-hub-common/vault";
 import { formatComposerMention } from "obsidian-llm-hub-common/chat";
@@ -5,8 +6,8 @@ import { CollapsedInput } from "obsidian-llm-hub-common";
 import ModelSelector from "./ModelSelector";
 import { InputArea as SharedInputArea } from "obsidian-llm-hub-common";
 import { Composer, Autocomplete, Attachments, VaultToolControl, WriteApprovalChip, ChipRow, ReadAloudChip, VoiceConversationChip, InputButtons, SearchSelector, ModelRow, ModelDropdown } from "obsidian-llm-hub-common";
-import { useState, useRef, useEffect, useLayoutEffect, type ClipboardEvent, KeyboardEvent, ChangeEvent, forwardRef, useImperativeHandle } from "react";
-import { Eye } from "lucide-react";
+import { useState, useRef, useEffect, useLayoutEffect, forwardRef, useImperativeHandle } from "preact/compat";
+import { Eye } from "lucide-preact";
 import type { GeminiHelperPlugin } from "src/plugin";
 import { useChatSelection } from "./chat/useChatSelection";
 import { Notice, Platform } from "obsidian";
@@ -381,9 +382,9 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     historyDraftRef.current = "";
   };
 
-  const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    const value = e.target.value;
-    const cursorPos = e.target.selectionStart;
+  const handleInputChange = (e: TargetedEvent<HTMLTextAreaElement>) => {
+    const value = (e.target as HTMLInputElement).value;
+    const cursorPos = (e.target as HTMLTextAreaElement).selectionStart;
     setInput(value);
     historyIndexRef.current = null;
 
@@ -490,7 +491,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     }, 0);
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKeyDown = (e: TargetedKeyboardEvent<HTMLTextAreaElement>) => {
     if (Platform.isMacOS && e.isTrusted && e.metaKey && !e.shiftKey && !e.altKey && !e.ctrlKey
       && e.key.toLowerCase() === "v" && !isLoading && !isCompacting) {
       const image = readMacClipboardImage();
@@ -515,7 +516,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
         setAutocompleteIndex((prev) => Math.max(prev - 1, 0));
         return;
       }
-      if (e.key === "Enter" && !e.nativeEvent.isComposing && filteredCommands.length > 0) {
+      if (e.key === "Enter" && !e.isComposing && filteredCommands.length > 0) {
         e.preventDefault();
         selectCommand(filteredCommands[autocompleteIndex]);
         return;
@@ -551,7 +552,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
         }
         return;
       }
-      if (e.key === "Enter" && !e.nativeEvent.isComposing && filteredMentions.length > 0) {
+      if (e.key === "Enter" && !e.isComposing && filteredMentions.length > 0) {
         e.preventDefault();
         selectMention(filteredMentions[mentionIndex]);
         return;
@@ -591,7 +592,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
 
     // IME変換中はEnterで送信しない
     // モバイルではEnterで送信しない（Shift+Enterが難しいため）
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !Platform.isMobile) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !Platform.isMobile) {
       e.preventDefault();
       handleSubmit();
     }
@@ -606,8 +607,9 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     if (attachments.length) setPendingAttachments(prev => [...prev, ...attachments]);
   };
 
-  const handleImagePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+  const handleImagePaste = (event: TargetedClipboardEvent<HTMLTextAreaElement>) => {
     if (isLoading || isCompacting) return;
+    if (!event.clipboardData) return;
     const { files, items } = event.clipboardData;
     const clipboardFiles = files.length ? Array.from(files) : Array.from(items)
       .filter(item => item.kind === "file")
@@ -624,8 +626,8 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     void addFiles(images);
   };
 
-  const handleFileSelect = async (e: ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
+  const handleFileSelect = async (e: TargetedEvent<HTMLInputElement>) => {
+    const files = (e.target as HTMLInputElement).files;
     if (!files) return;
     await addFiles(Array.from(files));
 

@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef } from "preact/compat";
 import { MessageList as SharedMessageList, Welcome, type WelcomeProps } from "obsidian-llm-hub-common";
 import type { App } from "obsidian";
 import type { Message } from "src/types";

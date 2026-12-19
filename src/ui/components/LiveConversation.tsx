@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "preact/compat";
 import type { LiveWorkflowOptions } from "obsidian-llm-hub-common/workflow";
-import { createPortal } from "react-dom";
-import { Mic, MicOff, PhoneOff, RefreshCw, Settings2, X } from "lucide-react";
+import { createPortal } from "preact/compat";
+import { Mic, MicOff, PhoneOff, RefreshCw, Settings2, X } from "lucide-preact";
 import { canRenderGoogleSearchSuggestions, GoogleSearchSuggestions } from "obsidian-llm-hub-common";
 import type { GeminiHelperPlugin } from "src/plugin";
 import type { Message } from "src/types";
@@ -273,7 +273,7 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
   </>;
 
   return <>
-    <audio ref={audioRef} autoPlay playsInline hidden />
+    <audio ref={audioRef} autoPlay hidden {...{ playsinline: "" }} />
     {inSidebar && <section className={`gemini-helper-live-controls${hasWebResults ? " gemini-helper-live-controls-with-search" : ""}`} aria-label={t("live.title")} onPointerDown={() => {
       if (state === "connected") void audioRef.current?.play().catch(() => {});
     }}>
@@ -313,10 +313,10 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
       <div className="gemini-helper-live-body">
         <p className="gemini-helper-live-description">{t("live.description")}</p>
         <div className="gemini-helper-live-options">
-          <label>{t("live.model")}<select title={model} aria-label={t("live.model")} value={model} disabled={state !== "idle"} onChange={event => setModel(event.target.value)}>{models.map(value => <option key={value}>{value}</option>)}</select></label>
-          <label>{t("live.voice")}<select aria-label={t("live.voice")} value={voice} disabled={state !== "idle"} onChange={event => setVoice(event.target.value)}>{voices.map(value => <option key={value}>{value}</option>)}</select></label>
+          <label>{t("live.model")}<select title={model} aria-label={t("live.model")} value={model} disabled={state !== "idle"} onChange={event => setModel((event.target as HTMLInputElement).value)}>{models.map(value => <option key={value}>{value}</option>)}</select></label>
+          <label>{t("live.voice")}<select aria-label={t("live.voice")} value={voice} disabled={state !== "idle"} onChange={event => setVoice((event.target as HTMLInputElement).value)}>{voices.map(value => <option key={value}>{value}</option>)}</select></label>
           {supportsThinking && <label>{t("live.thinkingLevel")}<select value={thinkingLevel ?? ""} disabled={state !== "idle"} onChange={event => {
-            const level = event.target.value;
+            const level = (event.target as HTMLInputElement).value;
             setThinkingLevel(level === "LOW" || level === "MEDIUM" || level === "HIGH" ? level : undefined);
           }}>
             <option value="">{t("live.thinkingFast")}</option>
@@ -326,12 +326,12 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
           </select></label>}
         </div>
         <div className="gemini-helper-live-options gemini-helper-live-devices">
-          <label>{t("live.microphone")}<select aria-label={t("live.microphone")} value={inputDeviceId} disabled={state !== "idle" || refreshingDevices} onChange={event => chooseDevice("input", event.target.value)}>
+          <label>{t("live.microphone")}<select aria-label={t("live.microphone")} value={inputDeviceId} disabled={state !== "idle" || refreshingDevices} onChange={event => chooseDevice("input", (event.target as HTMLInputElement).value)}>
             <option value="">{t("live.systemDefault")}</option>
             {inputDeviceId && !inputs.some(device => device.deviceId === inputDeviceId) && <option value={inputDeviceId}>{t("live.deviceUnavailable")}</option>}
             {inputs.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || `${t("live.microphone")} ${index + 1}`}</option>)}
           </select></label>
-          <label>{t("live.audioOutput")}<select aria-label={t("live.audioOutput")} value={outputSupported ? outputDeviceId : ""} disabled={state !== "idle" || refreshingDevices || !outputSupported} onChange={event => chooseDevice("output", event.target.value)}>
+          <label>{t("live.audioOutput")}<select aria-label={t("live.audioOutput")} value={outputSupported ? outputDeviceId : ""} disabled={state !== "idle" || refreshingDevices || !outputSupported} onChange={event => chooseDevice("output", (event.target as HTMLInputElement).value)}>
             <option value="">{t("live.systemDefault")}</option>
             {outputSupported && outputDeviceId && !outputs.some(device => device.deviceId === outputDeviceId) && <option value={outputDeviceId}>{t("live.deviceUnavailable")}</option>}
             {outputs.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || `${t("live.audioOutput")} ${index + 1}`}</option>)}
@@ -342,7 +342,7 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
         {deviceError && <p className="gemini-helper-live-error" role="alert">{deviceError}</p>}
         {chatAgent && <div className="gemini-helper-live-inherit">
           <label className="gemini-helper-live-inherit-toggle">
-            <input type="checkbox" checked={linkChat} disabled={state !== "idle"} onChange={event => setLinkChat(event.target.checked)} />
+            <input type="checkbox" checked={linkChat} disabled={state !== "idle"} onChange={event => setLinkChat((event.target as HTMLInputElement).checked)} />
             {t("live.linkChat")}
           </label>
           {linkChat && <>
@@ -361,20 +361,20 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
               {chatAgent.webSearch && <><dt>{t("settings.webSearch")}</dt><dd>{t("live.on")}</dd></>}
             </dl>
             <label className="gemini-helper-live-inherit-toggle">
-              <input type="checkbox" checked={showWorkflowProgress} disabled={state !== "idle"} onChange={event => setShowWorkflowProgress(event.target.checked)} />
+              <input type="checkbox" checked={showWorkflowProgress} disabled={state !== "idle"} onChange={event => setShowWorkflowProgress((event.target as HTMLInputElement).checked)} />
               {t("live.showWorkflowProgress")}
             </label>
           </>}
         </div>}
         {!(linkChat && chatAgent) && <>
           <div className="gemini-helper-live-checks">
-            <label className="gemini-helper-live-check"><input type="checkbox" checked={includeContext} disabled={state !== "idle"} onChange={event => setIncludeContext(event.target.checked)} />{t("live.includeContext")}</label>
-            <label className="gemini-helper-live-check"><input type="checkbox" checked={fileAccess} disabled={state !== "idle"} onChange={event => setFileAccess(event.target.checked)} />{t("live.fileAccess")}</label>
-            <label className="gemini-helper-live-check"><input type="checkbox" checked={writeAccess} disabled={state !== "idle"} onChange={event => setWriteAccess(event.target.checked)} />{t("live.writeAccess")}</label>
+            <label className="gemini-helper-live-check"><input type="checkbox" checked={includeContext} disabled={state !== "idle"} onChange={event => setIncludeContext((event.target as HTMLInputElement).checked)} />{t("live.includeContext")}</label>
+            <label className="gemini-helper-live-check"><input type="checkbox" checked={fileAccess} disabled={state !== "idle"} onChange={event => setFileAccess((event.target as HTMLInputElement).checked)} />{t("live.fileAccess")}</label>
+            <label className="gemini-helper-live-check"><input type="checkbox" checked={writeAccess} disabled={state !== "idle"} onChange={event => setWriteAccess((event.target as HTMLInputElement).checked)} />{t("live.writeAccess")}</label>
           </div>
           {writeAccess && <div className="gemini-helper-live-approval">
             <label className="gemini-helper-live-check"><input type="checkbox" checked={chatWriteApproval.enabled} disabled={state !== "idle"}
-              onChange={event => onWriteApprovalChange({ ...chatWriteApproval, enabled: event.target.checked })} />{t("live.autoApprove")}</label>
+              onChange={event => onWriteApprovalChange({ ...chatWriteApproval, enabled: (event.target as HTMLInputElement).checked })} />{t("live.autoApprove")}</label>
             <button type="button" className="gemini-helper-live-target" disabled={state !== "idle"}
               title={chatWriteApproval.target || t("live.allAllowed")}
               onClick={() => chooseWriteApprovalTarget(plugin.app, plugin.settings.aiVaultToolAllowedFolders, target => onWriteApprovalChange({ ...chatWriteApproval, target }))}>
@@ -382,13 +382,13 @@ export default function LiveConversation({ plugin, chatAgent, messages, historyE
             </button>
           </div>}
           <div className="gemini-helper-live-options">
-            <label>{t("settings.webSearch")}<select value={webSearch} disabled={state !== "idle"} onChange={event => setWebSearch(event.target.value as LiveSearchProvider | "none")}>
+            <label>{t("settings.webSearch")}<select value={webSearch} disabled={state !== "idle"} onChange={event => setWebSearch((event.target as HTMLInputElement).value as LiveSearchProvider | "none")}>
               <option value="none">{t("live.noRag")}</option>
               {searchSupported && <option value="google">Google Search</option>}
               <option value="tavily">Tavily</option>
               <option value="brave">Brave Search</option>
             </select></label>
-            {ragNames.length > 0 && <label>RAG<select aria-label="RAG" value={ragName} disabled={state !== "idle"} onChange={event => { setRagName(event.target.value); setRagReport(null); }}><option value="">{t("live.noRag")}</option>{ragNames.map(name => <option key={name}>{name}</option>)}</select></label>}
+            {ragNames.length > 0 && <label>RAG<select aria-label="RAG" value={ragName} disabled={state !== "idle"} onChange={event => { setRagName((event.target as HTMLInputElement).value); setRagReport(null); }}><option value="">{t("live.noRag")}</option>{ragNames.map(name => <option key={name}>{name}</option>)}</select></label>}
           </div>
           {missingSearchKey && <p className="gemini-helper-live-description">{t("live.searchKeyRequired", { provider: externalProvider === "tavily" ? "Tavily" : "Brave Search" })}</p>}
           {ragName && <p className="gemini-helper-live-description">{t("live.ragScope")}</p>}

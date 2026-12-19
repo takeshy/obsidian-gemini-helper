@@ -1,4 +1,4 @@
-import { Plug, Sparkles } from "lucide-react";
+import { Plug, Sparkles } from "lucide-preact";
 import { type App } from "obsidian";
 import { ChipSelector } from "obsidian-llm-hub-common";
 import type { SkillMetadata } from "src/core/skillsLoader";

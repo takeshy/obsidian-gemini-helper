@@ -1,4 +1,4 @@
-import { createRoot, Root } from "react-dom/client";
+import { createRoot } from "preact/compat/client";
 import { ItemView, WorkspaceLeaf, IconName, TFile } from "obsidian";
 import type { GeminiHelperPlugin } from "src/plugin";
 import TabContainer, { TabContainerRef, TabType } from "./components/TabContainer";
@@ -7,7 +7,7 @@ export const VIEW_TYPE_GEMINI_CHAT = "gemini-chat-view";
 
 export class ChatView extends ItemView {
   plugin: GeminiHelperPlugin;
-  reactRoot!: Root;
+  reactRoot!: ReturnType<typeof createRoot>;
   private tabContainerRef: TabContainerRef | null = null;
   private widenedSidebar: HTMLElement | null = null;
 
@@ -38,7 +38,7 @@ export class ChatView extends ItemView {
     const root = createRoot(container);
     root.render(
       <TabContainer
-        ref={(ref) => {
+        ref={(ref: TabContainerRef | null) => {
           this.tabContainerRef = ref;
         }}
         plugin={this.plugin}

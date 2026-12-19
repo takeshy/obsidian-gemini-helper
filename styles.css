@@ -2777,7 +2777,9 @@
 
 .workspace-split.mod-left-split.gemini-helper-wide-sidebar,
 .workspace-split.mod-right-split.gemini-helper-wide-sidebar {
-  width: min(50vw, 800px) !important;
+  /* Constrain the split without overwriting Obsidian's inline width. */
+  min-width: min(50vw, 800px);
+  max-width: min(50vw, 800px);
 }
 
 .is-mobile .gemini-helper-sidebar-width-btn {
@@ -3882,6 +3884,7 @@ button.gemini-helper-fork-btn {
 }
 
 .gemini-helper-input {
+  height: var(--gemini-helper-input-height, auto);
   flex: 1;
   resize: none;
   border: 1px solid var(--background-modifier-border);
@@ -3975,8 +3978,20 @@ button.gemini-helper-fork-btn {
 .gemini-helper-expand-input-btn,
 .gemini-helper-shrink-input-btn { color: var(--text-muted); }
 
-.gemini-helper-composer,
-.gemini-helper-composer-panel { display: contents; }
+.gemini-helper-composer {
+  flex: 1;
+  min-width: 0;
+}
+
+.gemini-helper-composer-panel {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.gemini-helper-composer-panel > .gemini-helper-input {
+  min-width: 0;
+}
 
 .gemini-helper-input-modal {
   position: fixed;
@@ -4001,12 +4016,12 @@ button.gemini-helper-fork-btn {
   box-shadow: var(--shadow-l);
 }
 
-.gemini-helper-input.gemini-helper-input-expanded {
+.gemini-helper-input-modal-panel > .gemini-helper-input.gemini-helper-input-expanded {
   display: block;
   width: 100%;
-  height: 100% !important;
-  min-height: 100% !important;
-  max-height: none !important;
+  height: 100%;
+  min-height: 100%;
+  max-height: none;
   box-sizing: border-box;
   padding-bottom: 56px;
   caret-color: var(--text-normal);
@@ -6476,8 +6491,10 @@ button.gemini-helper-fork-btn {
    =============================================== */
 
 .gemini-helper-edit-confirm-modal {
-  width: min(1100px, calc(100vw - 32px));
-  height: min(700px, calc(100vh - 32px));
+  top: var(--edit-confirm-top, auto);
+  left: var(--edit-confirm-left, auto);
+  width: var(--edit-confirm-width, min(1100px, calc(100vw - 32px)));
+  height: var(--edit-confirm-height, min(700px, calc(100vh - 32px)));
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 32px);
 }
@@ -6551,18 +6568,18 @@ button.gemini-helper-fork-btn {
   height: 16px;
 }
 
-.gemini-helper-edit-confirm-modal.is-fullscreen {
-  position: fixed !important;
-  top: 8px !important;
-  left: 8px !important;
-  width: calc(100vw - 16px) !important;
-  height: calc(100vh - 16px) !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  transform: none !important;
+.modal.gemini-helper-edit-confirm-modal.is-fullscreen {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  width: calc(100vw - 16px);
+  height: calc(100vh - 16px);
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  transform: none;
 }
 
 .gemini-helper-edit-confirm-modal.is-fullscreen .gemini-helper-resize-handle {

@@ -115,10 +115,6 @@ const context = await esbuild.context({
   platform: "node",
   inject: ["./process-shim.js"],
   alias: {
-    // The shared package still imports react and lucide-react; they resolve to Preact.
-    "react": "preact/compat",
-    "react-dom": "preact/compat",
-    "lucide-react": "lucide-preact",
     "debug": "./debug-stub.js",
     // Use browser version of @google/genai for mobile compatibility
     "@google/genai": "@google/genai/web",

@@ -271,17 +271,14 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
 
   // Auto-resize textarea based on content
   useEffect(() => {
+    // Only measure the inline editor. The dialog fills the visible chat panel.
+    // The shared stylesheet reads the height from a variable, so the expanded
+    // input's own height rule is not overridden by an inline style.
     const textarea = textareaRef.current;
-    if (textarea) {
-      if (textarea.closest('[role="dialog"]')) {
-        textarea.style.removeProperty("height");
-        return;
-      }
-      // Use Obsidian's setCssProps for dynamic height adjustment
-      textarea.setCssProps({ height: "auto" });
-      const height = `${Math.min(textarea.scrollHeight, 200)}px`;
-      textarea.setCssProps({ height });
-    }
+    if (!textarea || textarea.closest('[role="dialog"]')) return;
+    textarea.setCssProps({ "--gemini-helper-input-height": "auto" });
+    const height = `${Math.min(textarea.scrollHeight, 200)}px`;
+    textarea.setCssProps({ "--gemini-helper-input-height": height });
   }, [input]);
 
   // Build mention candidates

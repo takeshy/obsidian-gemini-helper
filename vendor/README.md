@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.3.0 is packed from obsidian-llm-hub-common commit `8a9547e` with `npm pack`. It renders with Preact instead of React, folds in the Gemini Decision 2 and Obsidian style patches that earlier local builds carried, and adds OKF ontology tools. The archive integrity is `sha512-1vlFhYyzs7g4uhG8du5MF8BlS1/ojnVd1bTUPIXlLWbgboDllDhvyhSXIBPumuOLQ9FHreXxsGJOHcejF0EhAg==`.
+
 Version `0.2.14-decision.2` is a local patch of `0.2.14` for Gemini Helper.
 It switches the Decisions API client and workflow generation instructions to
 Gemini Decision 2. The node editor upgrades the legacy model name on save.

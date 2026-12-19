@@ -51,7 +51,7 @@
     "diff": "^8.0.2",
     "fflate": "^0.8.3",
     "lucide-preact": "^0.503.0",
-    "obsidian-llm-hub-common": "file:vendor/obsidian-llm-hub-common-0.3.0.tgz",
+    "obsidian-llm-hub-common": "file:vendor/obsidian-llm-hub-common-0.4.0.tgz",
     "pdf-lib": "^1.17.1",
     "preact": "^10.29.8"
   },

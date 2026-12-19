@@ -1,7 +1,5 @@
-// The OKF ontology tools live in the shared library. They are offered with
-// read_okf_document, so the okf-ontology skill can validate what it writes
-// and chats can classify facts against a bundle's ontology.md.
-import type { App } from "obsidian";
+// Standalone files and OKF bundles use the same tool definitions.
+import type { App, TFile } from "obsidian";
 import { getLocale } from "obsidian-llm-hub-common/i18n";
 import {
   ONTOLOGY_TOOLS,
@@ -18,6 +16,7 @@ export function executeOkfOntologyTool(
   activeBundleIds: readonly string[],
   name: string,
   args: Record<string, unknown>,
+  files: readonly TFile[] = [],
 ): Promise<Record<string, unknown>> {
-  return executeOntologyTool(name, args, createOkfOntologyToolContext(app, root, activeBundleIds, getLocale()));
+  return executeOntologyTool(name, args, createOkfOntologyToolContext(app, root, activeBundleIds, getLocale(), files));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { App } from "obsidian";
+import type { App, TFile } from "obsidian";
 import { executeOkfOntologyTool, isOntologyToolName, ONTOLOGY_TOOLS } from "./okfOntologyTools";
 
 const ontology = JSON.stringify({
@@ -24,5 +24,15 @@ describe("OKF ontology tools", () => {
   it("refuses bundles that are not active in the chat", async () => {
     const result = await executeOkfOntologyTool({} as App, "okf", ["tax"], "describe_ontology", { bundleId: "other" });
     expect(result.error).toBeTruthy();
+  });
+
+  it("classifies a selected file with no bundle or OKF root", async () => {
+    const file = { path: "Rules.json" } as TFile;
+    const app = { vault: { getFileByPath: () => file, cachedRead: async () => ontology } } as unknown as App;
+    const args = { ontologyId: file.path, facts: JSON.stringify({ individuals: { item: { values: { price: 90 } } } }), concepts: ["Cheap"] };
+    expect(await executeOkfOntologyTool(app, null, [], "classify_with_ontology", args, [file])).toMatchObject({
+      status: "ok", individuals: [{ concepts: [{ status: "entailed" }] }],
+    });
+    expect(await executeOkfOntologyTool(app, null, [], "describe_ontology", args, [])).toHaveProperty("error");
   });
 });

@@ -9319,6 +9319,64 @@ button.gemini-helper-fork-btn {
   font-size: var(--font-ui-smaller);
 }
 
+/* The same rule inspector is used in a workspace pane and an Obsidian modal. */
+.ontology-panel, .ontology-graph {
+  display: grid;
+  gap: var(--size-4-3);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.ontology-panel textarea, .ontology-panel input[type="text"] {
+  width: 100%;
+  margin-top: var(--size-4-1);
+  font: var(--font-ui-small) var(--font-monospace);
+}
+.ontology-panel textarea { resize: vertical; }
+.ontology-panel summary, .ontology-card summary { cursor: pointer; padding: var(--size-4-1) 0; }
+.ontology-action {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--size-4-1);
+  width: 100%;
+  font-size: var(--font-ui-small);
+  margin-bottom: var(--size-4-1);
+}
+.ontology-card, .ontology-graph details {
+  padding: var(--size-4-2) var(--size-4-3);
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+  margin-block: var(--size-4-2);
+}
+.ontology-edge {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  flex-wrap: wrap;
+  margin-left: var(--size-4-2);
+  border-left: 2px solid var(--interactive-accent);
+  padding: var(--size-4-1) var(--size-4-2);
+}
+.ontology-value { color: var(--text-muted); }
+.ontology-entailed { color: var(--text-success); }
+.ontology-refuted, .ontology-issue { color: var(--text-error); }
+.ontology-unknown { color: var(--text-warning); }
+.ontology-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  font-size: var(--font-ui-small);
+}
+
+.ontology-edge span {
+  background: var(--background-primary);
+  border-radius: var(--radius-s);
+  padding: var(--size-4-1) var(--size-4-2);
+}
+
 
 /* Live voice conversation */
 .gemini-helper-text-composer { display: contents; }

@@ -1,3 +1,5 @@
+import { OntologyContext, useOntologyChat } from "obsidian-llm-hub-common/modals";
+import { standaloneOntologyPrompt } from "obsidian-llm-hub-common/skills";
 import type { TargetedMouseEvent } from "preact";
 import { resolveChatFileMentions, FILE_MENTION_TOOL_PROMPT, forkChatAt } from "obsidian-llm-hub-common/chat";
 import { restrictChatToolCalls, routeChatCapabilities } from "src/core/chatRouting";
@@ -315,6 +317,14 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const handleEnableSkill = useCallback((folderPath: string) => {
 		setActiveSkillPaths(prev => prev.includes(folderPath) ? prev : [...prev, folderPath]);
 	}, []);
+	const ontology = useOntologyChat(plugin, source => {
+		handleEnableSkill(builtinFolderPath("ontology"));
+		const input = inputAreaRef.current;
+		const text = [input?.getInputValue(), t("ontology.prompt"), source].filter(Boolean).join("\n\n");
+		input?.setInputValue(text);
+		input?.focus();
+	});
+	const { files: ontologyFiles, clear: clearOntologies } = ontology;
 	const editorFileSkill = useMemo(() => {
 		if (!editorFile) return null;
 		const skill = availableSkills.find(s => s.folderPath === editorFile.skill.skillPath);
@@ -931,6 +941,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		// Like /compact, carry over the restriction a grounded chat has.
 		const restricted = getChatSession().autoSaveDisabledByGrounding;
 		leaveCurrentChat();
+		clearOntologies();
 		const newChatId = generateChatId();
 		setCurrentChatId(newChatId);
 		if (restricted) await disableAutoSaveByGrounding();
@@ -948,6 +959,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const startNewChat = () => {
 		if (liveCallRef.current) return;
 		leaveCurrentChat();
+		clearOntologies();
 
 		setMessages([]);
 		setCurrentChatId(null);
@@ -964,6 +976,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const decryptAndLoadChat = async (chatId: string, password: string) => {
 		if (liveCallRef.current) return;
 		leaveCurrentChat();
+		clearOntologies();
 		try {
 			const parsed = await decryptChat(chatId, password);
 			if (liveCallRef.current) return;
@@ -987,6 +1000,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	const loadChat = (history: ChatHistory) => {
 		if (liveCallRef.current) return;
 		leaveCurrentChat();
+		clearOntologies();
 		if (history.isEncrypted) {
 			// If password is cached, try to decrypt automatically
 			const cachedPassword = cryptoCache.getPassword();
@@ -1192,7 +1206,10 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					mcpCleanupRef.executor = mcpToolExecutor ?? null;
 
 					const tools = [...selected.tools.filter(tool => tool.name !== "file_search"), ...mcpTools];
-					if (!isImageGeneration && selected.okfBundleIds.length) tools.push(READ_OKF_DOCUMENT_TOOL, ...ONTOLOGY_TOOLS);
+					if (!isImageGeneration && selected.okfBundleIds.length) tools.push(READ_OKF_DOCUMENT_TOOL);
+					const useOntology = !isImageGeneration && (ontologyFiles.length > 0 || selected.okfBundleIds.length > 0
+						|| skillPaths.includes(builtinFolderPath("ontology")) || selected.skills.some(skill => skill.folderPath === builtinFolderPath("ontology")));
+					if (useOntology) tools.push(...ONTOLOGY_TOOLS);
 					const skillTools = vaultToolsEnabled
 						? createGeminiSkillToolset(plugin.app, loadedSkillsList, settings.aiVaultToolAllowedFolders, agent?.live)
 						: undefined;
@@ -1223,7 +1240,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					const collectedMcpApps: McpAppInfo[] = [];
 
 					// Combined tool executor that routes to Obsidian, MCP, or skill tools based on tool name
-					const baseToolExecutor = (obsidianToolExecutor || mcpToolExecutor || selected.okfBundleIds.length > 0)
+					const baseToolExecutor = (obsidianToolExecutor || mcpToolExecutor || useOntology)
 						? async (name: string, args: Record<string, unknown>) => {
 							// MCP tools start with "mcp_"
 							if (name.startsWith("mcp_") && mcpToolExecutor) {
@@ -1246,7 +1263,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 								return handleGetWorkflowSpec(args, plugin);
 							}
 							if (isOntologyToolName(name)) {
-								return await executeOkfOntologyTool(plugin.app, getOkfRoot(), selected.okfBundleIds, name, args);
+								return await executeOkfOntologyTool(plugin.app, getOkfRoot(), selected.okfBundleIds, name, args, ontologyFiles);
 							}
 							if (name === READ_OKF_DOCUMENT_TOOL_NAME) {
 								return executeReadOkfDocumentTool(
@@ -1341,6 +1358,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 						}
 					}
 
+					if (useOntology) systemPrompt += standaloneOntologyPrompt(ontologyFiles);
 					const builtinOkfActive = selected.okfBundleIds.some(id => isBuiltinOkfBundleId(id));
 					if (builtinOkfActive) {
 						systemPrompt += buildBuiltinOkfSystemPrompt();
@@ -1775,7 +1793,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 	};
 
 	return (
-		<ChatLayout classPrefix="gemini-helper" modifiers={[isKeyboardVisible && "keyboard-visible", isDecryptInputFocused && "decrypt-input-focused"]}>
+		<OntologyContext.Provider value={ontology}><ChatLayout classPrefix="gemini-helper" modifiers={[isKeyboardVisible && "keyboard-visible", isDecryptInputFocused && "decrypt-input-focused"]}>
 			<ChatHeader classPrefix="gemini-helper">
 					<SidebarWidthButton
 						classPrefix="gemini-helper"
@@ -1981,7 +1999,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 				selectedRagSetting={liveCall.ragSetting} initialFileAccess={vaultToolMode === "all" || vaultToolMode === "readOnly"}
 				onStart={() => setLiveCall(previous => previous ? { ...previous, started: true } : null)}
 				onTranscript={updateLiveTranscript} onReveal={onRevealChat} onClose={closeLive} />}
-		</ChatLayout>
+		</ChatLayout></OntologyContext.Provider>
 	);
 });
 

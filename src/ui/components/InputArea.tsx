@@ -15,7 +15,7 @@ import { isImageGenerationModel, type ModelInfo, type ModelType, type Attachment
 import type { SkillMetadata } from "src/core/skillsLoader";
 import type { OkfBundle } from "src/core/okfLoader";
 import SkillSelector from "./SkillSelector";
-import OkfSelector from "./OkfSelector";
+import { KnowledgeSelector } from "obsidian-llm-hub-common/modals";
 import { t } from "src/i18n";
 import { readMacClipboardImage } from "./chat/macClipboardImage";
 import { isCaretOnFirstLine, isCaretOnLastLine } from "./chat/chatUtils";
@@ -851,8 +851,8 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
           app={app}
         />
       )}
-      {!isCollapsed && okfBundles.length > 0 && (
-        <OkfSelector
+      {!isCollapsed && (
+        <KnowledgeSelector classPrefix="gemini-helper"
           bundles={okfBundles}
           activeBundleIds={activeOkfBundleIds}
           onToggleBundle={onToggleOkfBundle}

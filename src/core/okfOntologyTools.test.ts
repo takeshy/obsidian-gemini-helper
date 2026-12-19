@@ -27,7 +27,10 @@ describe("OKF ontology tools", () => {
   });
 
   it("saves the compact draft as JSON-LD and classifies the resulting note with no OKF root", async () => {
-    const draft = await executeOkfOntologyTool({} as App, null, [], "validate_ontology", { ontology });
+    const facts = JSON.stringify({ individuals: { item: { values: { price: 90 } } }, expected: { item: { Cheap: "refuted" } } });
+    const draft = await executeOkfOntologyTool({} as App, null, [], "validate_ontology", { ontology, facts });
+    expect(draft.document).toContain('"expected"');
+    expect(draft.test).toMatchObject({ checks: [{ expected: "refuted", actual: "entailed" }] });
     expect(draft.document).toContain("```jsonld");
     expect(draft.document).toContain("xsd:maxExclusive");
     expect(draft.document).not.toContain("onto-schema/1");

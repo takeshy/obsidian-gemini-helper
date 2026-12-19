@@ -9351,15 +9351,82 @@ button.gemini-helper-fork-btn {
   overflow-wrap: anywhere;
   margin-block: var(--size-4-2);
 }
-.ontology-edge {
+.ontology-panel small, .ontology-graph small {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.ontology-graph { gap: 0; }
+.ontology-graph .ontology-comment {
+  white-space: pre-wrap;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  margin-block: var(--size-4-1);
+}
+.ontology-comment-editor {
+  display: grid;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-small);
+}
+.ontology-graph summary strong { color: var(--text-accent); }
+.ontology-graph summary small { margin-inline-start: var(--size-4-2); }
+.ontology-graph ul {
+  list-style: none;
+  margin: 0;
+  padding-inline-start: var(--size-4-3);
+}
+.ontology-graph li {
+  position: relative;
+  padding: var(--size-4-1) 0 0 var(--size-4-5);
+  margin: 0;
+}
+.ontology-graph li::before, .ontology-graph li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid var(--interactive-accent);
+}
+.ontology-graph li::before {
+  top: 0;
+  height: calc(var(--size-4-1) + 1.1em);
+  width: var(--size-4-5);
+  border-block-end: 1px solid var(--interactive-accent);
+  border-end-start-radius: var(--radius-s);
+}
+.ontology-graph li:not(:last-child)::after { inset-block: 0; }
+.ontology-connector {
+  border-inline-start: 1px solid var(--interactive-accent);
+  margin-inline-start: var(--size-4-3);
+  padding-inline-start: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.ontology-graph li > div, .ontology-toolbar, .ontology-fields {
   display: flex;
   align-items: center;
   gap: var(--size-4-2);
   flex-wrap: wrap;
-  margin-left: var(--size-4-2);
-  border-left: 2px solid var(--interactive-accent);
+}
+.ontology-graph li > div {
+  width: fit-content;
+  max-width: 100%;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
   padding: var(--size-4-1) var(--size-4-2);
 }
+.ontology-graph li b { font-variant-numeric: tabular-nums; }
+.ontology-ref { color: var(--text-accent); }
+.ontology-toolbar { margin-block: var(--size-4-1); }
+.ontology-toolbar span { margin-inline-start: auto; font-size: var(--font-ui-small); }
+.ontology-fields { gap: var(--size-4-1); margin-block: var(--size-4-2); font-size: var(--font-ui-small); }
+.ontology-comparison table { width: 100%; border-collapse: collapse; margin-block: var(--size-4-2); }
+.ontology-comparison th, .ontology-comparison td {
+  padding: var(--size-4-1);
+  text-align: start;
+  border-block-end: 1px solid var(--background-modifier-border);
+}
+.ontology-comparison th small { display: block; font-weight: var(--font-normal); }
+.ontology-comparison .ontology-refuted { font-weight: var(--font-semibold); }
 .ontology-value { color: var(--text-muted); }
 .ontology-entailed { color: var(--text-success); }
 .ontology-refuted, .ontology-issue { color: var(--text-error); }
@@ -9369,12 +9436,6 @@ button.gemini-helper-fork-btn {
   align-items: center;
   gap: var(--size-4-1);
   font-size: var(--font-ui-small);
-}
-
-.ontology-edge span {
-  background: var(--background-primary);
-  border-radius: var(--radius-s);
-  padding: var(--size-4-1) var(--size-4-2);
 }
 
 

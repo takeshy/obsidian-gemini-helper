@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.5.0 was packed from obsidian-llm-hub-common `3ffd7ff` and bundles onto-ts 0.2.0 (`5aa3c7d`). It stores ontology definitions as OWL in JSON-LD. The archive integrity is `sha512-XFQUd6pCxdTfRuqQEgszC4oRGxyibRzzBh9uGuoJR2cY2O/7Miua8a8XlVtKsTKRkFi8etWF12+LnyvgCCX3yQ==`.
+
 Version 0.3.0 is packed from obsidian-llm-hub-common commit `8a9547e` with `npm pack`. It renders with Preact instead of React, folds in the Gemini Decision 2 and Obsidian style patches that earlier local builds carried, and adds OKF ontology tools. The archive integrity is `sha512-1vlFhYyzs7g4uhG8du5MF8BlS1/ojnVd1bTUPIXlLWbgboDllDhvyhSXIBPumuOLQ9FHreXxsGJOHcejF0EhAg==`.
 
 Version `0.2.14-decision.2` is a local patch of `0.2.14` for Gemini Helper.

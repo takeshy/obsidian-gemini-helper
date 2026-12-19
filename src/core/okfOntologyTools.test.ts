@@ -26,9 +26,13 @@ describe("OKF ontology tools", () => {
     expect(result.error).toBeTruthy();
   });
 
-  it("classifies a selected file with no bundle or OKF root", async () => {
-    const file = { path: "Rules.json" } as TFile;
-    const app = { vault: { getFileByPath: () => file, cachedRead: async () => ontology } } as unknown as App;
+  it("saves the compact draft as JSON-LD and classifies the resulting note with no OKF root", async () => {
+    const draft = await executeOkfOntologyTool({} as App, null, [], "validate_ontology", { ontology });
+    expect(draft.document).toContain("```jsonld");
+    expect(draft.document).toContain("xsd:maxExclusive");
+    expect(draft.document).not.toContain("onto-schema/1");
+    const file = { path: "Rules.md" } as TFile;
+    const app = { vault: { getFileByPath: () => file, cachedRead: async () => draft.document } } as unknown as App;
     const args = { ontologyId: file.path, facts: JSON.stringify({ individuals: { item: { values: { price: 90 } } } }), concepts: ["Cheap"] };
     expect(await executeOkfOntologyTool(app, null, [], "classify_with_ontology", args, [file])).toMatchObject({
       status: "ok", individuals: [{ concepts: [{ status: "entailed" }] }],

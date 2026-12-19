@@ -314,11 +314,15 @@ Gemini Helper는 자체 기능에 대한 내장 OKF 번들도 제공합니다. �
 
 [회원 할인 예제 노트](docs/examples/member-discount.md)를 `type: Ontology` 속성과 함께 보관함에 저장합니다. OKF 설정 없이 사용할 수 있습니다. 채팅에서 **Knowledge → + → Ontologies**를 열고 **Member discount**를 선택합니다. 입력란 아래의 노트 이름을 클릭하면 JSON-LD 블록(`jsonld`)에서 생성한 관계도가 열립니다. **Edit comments**에서 온톨로지 전체와 개별 개념에 설명(`rdfs:comment`)을 추가할 수 있습니다.
 
-![회원 할인을 받기 위해 구매자와 주문이 충족해야 하는 조건을 보여 주는 관계도](docs/images/ontology-graph.png)
+<img src="docs/images/ontology-graph.png" alt="회원 할인을 받기 위해 구매자와 주문이 충족해야 하는 조건을 보여 주는 관계도" width="544">
 
 대화 상자는 노트의 `json` 블록에서 테스트 데이터(`individuals`)와 예상 결과(`expected`)를 자동으로 불러옵니다. **Run locally**를 클릭하면 AI 없이 5건을 테스트합니다. `orderC`는 구매자의 누적 구매 횟수가 없어 예상 결과가 **Unknown**입니다.
 
-![테스트 5건 모두 실제 결과와 예상 결과가 일치하는 비교표](docs/images/ontology-tests.png)
+<img src="docs/images/ontology-tests.png" alt="테스트 5건 모두 실제 결과와 예상 결과가 일치하는 비교표" width="544">
+
+**Results and explanations**에서 `ren` 아래의 **Preferred member**를 펼칩니다. **Missing facts**에서 누적 구매 횟수가 빠져 있음을 확인할 수 있습니다.
+
+<img src="docs/images/ontology-reason.png" alt="회원 자격은 유효하지만 구매 횟수가 없어 우대 회원 여부를 판단할 수 없는 이유" width="544">
 
 **Knowledge → + → Create an ontology → Draft with AI**를 선택하면 `ontology` 스킬로 독립 노트를 만들 수 있습니다. 규칙을 설명한 뒤 **Review and save → Save and use in chat**을 눌러 검증된 초안을 저장합니다. OKF를 사용하는 경우 번들을 선택하고 `okf-ontology` 스킬을 활성화하여 출처가 포함된 규칙을 생성합니다. `index.md`와 같은 폴더에 `ontology.md`로 저장합니다. 두 스킬 모두 경곗값 테스트와 예상 결과를 요청합니다. 테스트는 선택 사항이므로 저장하기 전에 포함되어 있는지 확인하세요.
 

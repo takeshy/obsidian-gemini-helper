@@ -314,11 +314,15 @@ Gemini Helper tambien incluye un paquete OKF integrado sobre sus propias funcion
 
 Guarda la [nota de ejemplo sobre descuentos para socios](docs/examples/member-discount.md) en tu bóveda y conserva `type: Ontology` en las propiedades. Puedes usarla sin configurar OKF. En el chat, ve a **Knowledge → + → Ontologies** y selecciona **Member discount**. Pulsa el nombre bajo el cuadro de texto para ver el diagrama generado a partir del bloque JSON-LD (`jsonld`). Con **Edit comments** puedes añadir comentarios (`rdfs:comment`) a la ontología y a cada concepto.
 
-![Diagrama de las condiciones que deben cumplir el comprador y el pedido para obtener el descuento](docs/images/ontology-graph.png)
+<img src="docs/images/ontology-graph.png" alt="Diagrama de las condiciones que deben cumplir el comprador y el pedido para obtener el descuento" width="544">
 
 El diálogo carga los casos de prueba (`individuals`) y los resultados esperados (`expected`) del bloque `json` de la nota. Pulsa **Run locally** para ejecutar las cinco pruebas sin IA. En `orderC` se desconoce el número de compras anteriores, por lo que el resultado esperado es **Unknown**.
 
-![Los cinco resultados coinciden con los esperados](docs/images/ontology-tests.png)
+<img src="docs/images/ontology-tests.png" alt="Los cinco resultados coinciden con los esperados" width="544">
+
+Abre **Results and explanations** y despliega **Preferred member** en `ren`. En **Missing facts** verás que falta el número de compras anteriores.
+
+<img src="docs/images/ontology-reason.png" alt="La afiliación está activa, pero se desconoce el número de compras." width="544">
 
 Para crear una nota independiente con la habilidad `ontology`, elige **Knowledge → + → Create an ontology → Draft with AI**. Describe las reglas y guarda el borrador validado con **Review and save → Save and use in chat**. Si usas OKF, selecciona el paquete y activa `okf-ontology` para crear las reglas con sus fuentes. Guarda `ontology.md` junto a `index.md`. Ambas habilidades solicitan pruebas de valores límite y resultados esperados. Como las pruebas son opcionales, comprueba que estén incluidas antes de guardar.
 

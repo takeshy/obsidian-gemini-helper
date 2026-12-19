@@ -420,13 +420,17 @@ An ontology defines concepts and the rules that connect them. In the [member dis
 2. Click **+** next to **Knowledge** in chat, choose **Ontologies**, and select **Member discount**. You can select multiple notes.
 3. Click the selected name below the chat input. The diagram shows the OWL rules in the note’s JSON-LD block (`jsonld`). Use **Edit comments** to add a note (`rdfs:comment`) to the whole ontology or to any concept. Comments do not affect the verdict.
 
-![The discount rule links an eligible order to a preferred member and shows both sets of conditions](docs/images/ontology-graph.png)
+<img src="docs/images/ontology-graph.png" alt="The discount rule links an eligible order to a preferred member and shows both sets of conditions" width="544">
 
 The dialog loads the test cases (`individuals`) and expected results (`expected`) from the note’s separate `json` block. Click **Run locally**. All five checks should match. `orderB` falls below the minimum. The result for `orderC` is **Unknown** because Ren’s purchase count is missing.
 
-![Five matching results, including an ineligible order and an order with missing information](docs/images/ontology-tests.png)
+<img src="docs/images/ontology-tests.png" alt="Five matching results, including an ineligible order and an order with missing information" width="544">
 
-Try changing `orderB`’s `total` from `2999` to `3000` in **Test data (JSON)** and run again. Only `orderB` changes to **Applies**, so it no longer matches the saved expectation. **Reset to defaults** restores the saved inputs. Edits in the test box leave the note unchanged. Some details under **Results and explanations** appear in Japanese even when the interface is in English.
+Open **Results and explanations** and expand **Preferred member** under `ren`. The membership is active, but the purchase count is missing. **Missing facts** shows which condition still needs evidence.
+
+<img src="docs/images/ontology-reason.png" alt="Ren’s purchase count is missing, so membership in the preferred group is unknown." width="544">
+
+Try changing `orderB`’s `total` from `2999` to `3000` in **Test data (JSON)** and run again. Only `orderB` changes to **Applies**, so it no longer matches the saved expectation. **Reset to defaults** restores the saved inputs. Edits in the test box leave the note unchanged.
 
 **Use or create rules in chat**
 

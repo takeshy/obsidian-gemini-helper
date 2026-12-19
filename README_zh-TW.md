@@ -292,11 +292,15 @@ MCP（Model Context Protocol）伺服器提供額外的工具，擴充 AI 在 Va
 
 將[會員折扣範例筆記](docs/examples/member-discount.md)儲存到 Vault，保留 `type: Ontology` 屬性，無須設定 OKF。在聊天中開啟 **Knowledge → + → Ontologies**，選取 **Member discount**。按一下輸入欄下方的筆記名稱，即可查看根據 JSON-LD 程式碼區塊（`jsonld`）產生的關係圖。按一下 **Edit comments** 即可為整個本體和各個概念新增註解（`rdfs:comment`）。
 
-![關係圖顯示購買者與訂單各自需要符合哪些條件才能享有會員折扣](docs/images/ontology-graph.png)
+<img src="docs/images/ontology-graph.png" alt="關係圖顯示購買者與訂單各自需要符合哪些條件才能享有會員折扣" width="544">
 
 對話框會自動從筆記的 `json` 區塊載入測試資料（`individuals`）和預期結果（`expected`）。按一下 **Run locally** 即可在本機執行五項測試，無須使用 AI。由於 `orderC` 缺少購買者的累計購買次數，預期結果為 **Unknown**。
 
-![五項測試的實際結果與預期結果完全相符](docs/images/ontology-tests.png)
+<img src="docs/images/ontology-tests.png" alt="五項測試的實際結果與預期結果完全相符" width="544">
+
+開啟 **Results and explanations**，展開 `ren` 下的 **Preferred member**。在 **Missing facts** 中可看到缺少累計購買次數。
+
+<img src="docs/images/ontology-reason.png" alt="會員資格有效，但缺少購買次數，因此無法判定是否為優惠會員" width="544">
 
 選擇 **Knowledge → + → Create an ontology → Draft with AI**，即可使用 `ontology` 技能建立獨立筆記。描述規則後，透過 **Review and save → Save and use in chat** 儲存通過驗證的草稿。使用 OKF 時，選取知識套件並啟用 `okf-ontology` 技能，產生附有來源的規則。將 `ontology.md` 儲存在 `index.md` 所在的資料夾。兩種技能都會要求 AI 產生邊界值測試和預期結果。測試是選填項目，請在儲存前確認草稿中已包含這些內容。
 

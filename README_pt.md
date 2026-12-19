@@ -315,11 +315,15 @@ O Gemini Helper também vem com um pacote OKF integrado sobre seus próprios rec
 
 Salve a [nota de exemplo sobre o desconto para associados](docs/examples/member-discount.md) no seu cofre e mantenha a propriedade `type: Ontology`. Você pode usar a nota sem configurar o OKF. No chat, abra **Knowledge → + → Ontologies** e selecione **Member discount**. Clique no nome abaixo do campo de texto para ver o diagrama gerado a partir do bloco JSON-LD (`jsonld`). Use **Edit comments** para adicionar comentários (`rdfs:comment`) à ontologia e a cada conceito.
 
-![Condições que o comprador e o pedido devem atender para obter o desconto](docs/images/ontology-graph.png)
+<img src="docs/images/ontology-graph.png" alt="Condições que o comprador e o pedido devem atender para obter o desconto" width="544">
 
 A janela carrega os casos de teste (`individuals`) e os resultados esperados (`expected`) do bloco `json` da nota. Clique em **Run locally** para executar os cinco testes sem IA. Como o número de compras anteriores não foi informado em `orderC`, o resultado esperado é **Unknown**.
 
-![Os cinco resultados correspondem aos valores esperados](docs/images/ontology-tests.png)
+<img src="docs/images/ontology-tests.png" alt="Os cinco resultados correspondem aos valores esperados" width="544">
+
+Abra **Results and explanations** e expanda **Preferred member** em `ren`. A seção **Missing facts** mostra que falta o número de compras anteriores.
+
+<img src="docs/images/ontology-reason.png" alt="A associação está ativa, mas o número de compras é desconhecido." width="544">
 
 Para criar uma nota independente com a habilidade `ontology`, escolha **Knowledge → + → Create an ontology → Draft with AI**. Descreva as regras e salve o rascunho validado com **Review and save → Save and use in chat**. Se usar OKF, selecione o pacote e ative `okf-ontology` para gerar as regras com as respectivas fontes. Salve `ontology.md` na mesma pasta de `index.md`. As duas habilidades solicitam testes de valores limite e resultados esperados. Como os testes são opcionais, confira se estão no rascunho antes de salvar.
 

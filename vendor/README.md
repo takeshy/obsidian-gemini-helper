@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.5.4 was packed from obsidian-llm-hub-common 59cb377 and bundles the published onto-ts 0.2.4 (d63f8d8). The ontology dialog and chat tools use the selected language for explanations, missing facts and validation messages. Archive integrity is sha512-xa+6wCGjzdI0zuGB0tg/NeDQDcvWLXwLjcmjhEMfcBMd0QWIQ0x3t+jivE/yVKAPkan5e+tr5+KUfooFNkSwbA==.
+
 Version 0.5.3 was packed from obsidian-llm-hub-common 2fa2222 and bundles the published onto-ts 0.2.3 (3ced664). The dialog renders rules and editable comments from JSON-LD and checks the note's test data against expected classifications. Archive integrity is sha512-+aFcjIv57oZPjhRX7LkzmK1Lq5nn44x415RMa72MR9/vfD4CUEYGuxTJPzQ0OyqdPwmkpz8XfNkvIZLNqk2cvA==.
 
 Version 0.5.0 was packed from obsidian-llm-hub-common `3ffd7ff` and bundles onto-ts 0.2.0 (`5aa3c7d`). It stores ontology definitions as OWL in JSON-LD. The archive integrity is `sha512-XFQUd6pCxdTfRuqQEgszC4oRGxyibRzzBh9uGuoJR2cY2O/7Miua8a8XlVtKsTKRkFi8etWF12+LnyvgCCX3yQ==`.

@@ -314,11 +314,15 @@ Gemini Helper liefert außerdem ein integriertes OKF-Bundle über seine eigenen 
 
 Speichere die [Beispielnotiz zum Mitgliederrabatt](docs/examples/member-discount.md) mit dem Eintrag `type: Ontology` in deinem Vault. Du brauchst dafür kein OKF-Paket. Wähle im Chat unter **Knowledge → + → Ontologies** die Notiz **Member discount**. Klicke unter dem Eingabefeld auf ihren Namen, um die Regeln aus dem JSON-LD-Block (`jsonld`) als Diagramm zu sehen. Mit **Edit comments** kannst du die Ontologie und einzelne Begriffe kommentieren (`rdfs:comment`).
 
-![Voraussetzungen für den Mitgliederrabatt und die Beziehung zwischen Bestellung und Käufer](docs/images/ontology-graph.png)
+<img src="docs/images/ontology-graph.png" alt="Voraussetzungen für den Mitgliederrabatt und die Beziehung zwischen Bestellung und Käufer" width="544">
 
 Der Dialog lädt die Testdaten (`individuals`) und die erwarteten Ergebnisse (`expected`) aus dem `json`-Block der Notiz. Klicke auf **Run locally**, um die fünf Tests ohne KI auszuführen. Bei `orderC` fehlt die Anzahl der bisherigen Käufe. **Unknown** ist hier das erwartete Ergebnis.
 
-![Alle fünf Ergebnisse stimmen mit den Erwartungen überein](docs/images/ontology-tests.png)
+<img src="docs/images/ontology-tests.png" alt="Alle fünf Ergebnisse stimmen mit den Erwartungen überein" width="544">
+
+Öffne **Results and explanations** und klappe unter `ren` den Eintrag **Preferred member** auf. Unter **Missing facts** siehst du, dass die Anzahl der bisherigen Käufe fehlt.
+
+<img src="docs/images/ontology-reason.png" alt="Die Mitgliedschaft ist aktiv, aber die Anzahl der Käufe fehlt." width="544">
 
 Wähle **Knowledge → + → Create an ontology → Draft with AI**, um mit dem Skill `ontology` eine eigenständige Notiz zu erstellen. Beschreibe die Regeln und speichere den geprüften Entwurf über **Review and save → Save and use in chat**. Für ein OKF-Paket wählst du das Paket aus und aktivierst `okf-ontology`. Speichere die Regeln mit Quellenangaben als `ontology.md` neben `index.md`. Beide Skills fordern Grenzfälle und erwartete Ergebnisse an. Prüfe vor dem Speichern, ob die optionalen Tests enthalten sind.
 

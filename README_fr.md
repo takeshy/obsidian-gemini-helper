@@ -314,11 +314,15 @@ Gemini Helper embarque egalement un bundle OKF integre sur ses propres fonctionn
 
 Enregistrez la [note d’exemple sur la remise adhérent](docs/examples/member-discount.md) dans votre coffre en conservant la propriété `type: Ontology`. Vous pouvez l’utiliser sans configurer OKF. Dans le chat, ouvrez **Knowledge → + → Ontologies** et sélectionnez **Member discount**. Cliquez sur le nom sous le champ de saisie pour voir le diagramme généré à partir du bloc JSON-LD (`jsonld`). **Edit comments** permet de commenter l’ontologie et chaque concept (`rdfs:comment`).
 
-![Conditions à remplir par l’acheteur et sa commande pour bénéficier de la remise](docs/images/ontology-graph.png)
+<img src="docs/images/ontology-graph.png" alt="Conditions à remplir par l’acheteur et sa commande pour bénéficier de la remise" width="544">
 
 La fenêtre charge les cas de test (`individuals`) et les résultats attendus (`expected`) depuis le bloc `json` de la note. Cliquez sur **Run locally** pour lancer les cinq tests sans IA. Pour `orderC`, le nombre d’achats précédents manque. Le résultat attendu est donc **Unknown**.
 
-![Les cinq résultats correspondent aux attentes](docs/images/ontology-tests.png)
+<img src="docs/images/ontology-tests.png" alt="Les cinq résultats correspondent aux attentes" width="544">
+
+Ouvrez **Results and explanations**, puis développez **Preferred member** sous `ren`. La rubrique **Missing facts** indique que le nombre d’achats précédents manque.
+
+<img src="docs/images/ontology-reason.png" alt="L’adhésion est active, mais le nombre d’achats est inconnu." width="544">
 
 Pour créer une note autonome avec la compétence `ontology`, choisissez **Knowledge → + → Create an ontology → Draft with AI**. Décrivez les règles et enregistrez la proposition validée via **Review and save → Save and use in chat**. Pour OKF, sélectionnez le paquet et activez `okf-ontology` afin de créer les règles avec leurs sources. Enregistrez `ontology.md` à côté de `index.md`. Les deux compétences demandent des tests aux valeurs limites et les résultats attendus. Les tests sont facultatifs, vérifiez leur présence avant d’enregistrer.
 

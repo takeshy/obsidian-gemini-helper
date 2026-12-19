@@ -314,11 +314,15 @@ Gemini Helper include anche un bundle OKF integrato sulle proprie funzionalità.
 
 Salva la [nota di esempio sullo sconto per i soci](docs/examples/member-discount.md) nel vault mantenendo la proprietà `type: Ontology`. Puoi usarla senza configurare OKF. Nella chat apri **Knowledge → + → Ontologies** e seleziona **Member discount**. Fai clic sul nome sotto il campo di testo per vedere il diagramma generato dal blocco JSON-LD (`jsonld`). Con **Edit comments** puoi aggiungere commenti (`rdfs:comment`) all’ontologia e ai singoli concetti.
 
-![Condizioni che l’acquirente e l’ordine devono soddisfare per ottenere lo sconto](docs/images/ontology-graph.png)
+<img src="docs/images/ontology-graph.png" alt="Condizioni che l’acquirente e l’ordine devono soddisfare per ottenere lo sconto" width="544">
 
 La finestra carica i casi di test (`individuals`) e i risultati attesi (`expected`) dal blocco `json` della nota. Seleziona **Run locally** per eseguire i cinque test senza IA. Per `orderC` manca il numero di acquisti precedenti, quindi il risultato atteso è **Unknown**.
 
-![Tutti e cinque i risultati corrispondono a quelli attesi](docs/images/ontology-tests.png)
+<img src="docs/images/ontology-tests.png" alt="Tutti e cinque i risultati corrispondono a quelli attesi" width="544">
+
+Apri **Results and explanations** ed espandi **Preferred member** sotto `ren`. In **Missing facts** puoi vedere che manca il numero di acquisti precedenti.
+
+<img src="docs/images/ontology-reason.png" alt="L’iscrizione è attiva, ma il numero di acquisti è sconosciuto." width="544">
 
 Per creare una nota autonoma con la skill `ontology`, scegli **Knowledge → + → Create an ontology → Draft with AI**. Descrivi le regole e salva la bozza convalidata con **Review and save → Save and use in chat**. Se usi OKF, seleziona il pacchetto e attiva `okf-ontology` per creare le regole con le relative fonti. Salva `ontology.md` accanto a `index.md`. Entrambe le skill richiedono test sui valori limite e risultati attesi. I test sono facoltativi, quindi verificane la presenza prima di salvare.
 

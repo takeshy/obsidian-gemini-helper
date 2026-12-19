@@ -16,6 +16,7 @@
 - **MCP 支持** - 在工作流中使用 MCP 工具，并在 Obsidian 内渲染 MCP UI 资源
 - **RAG** - 检索增强生成，在您的仓库中进行智能搜索
 - **OKF 知识来源** - 将 Open Knowledge Format 捆绑包添加为简洁的聊天知识
+- **[本体](#本体)** - 在聊天中应用规则，在本地运行已保存的测试
 - **AI 文件夹访问** - 当您不希望 AI 访问整个仓库时，限制 AI 可自动读取的文件夹
 - **加密与 Secret Manager** - 加密聊天历史和工作流日志，并从仪表板管理加密密钥
 - **编辑历史** - 使用差异视图追踪和恢复 AI 所做的更改
@@ -308,6 +309,18 @@ Gemini Helper 还内置了一个介绍自身功能的 OKF 捆绑包。聊天可�
 ![OKF 示例](docs/images/okf_sample.png)
 
 > **有关 OKF 结构和限制，请咨询 Gemini Helper 聊天，或浏览英文 OKF 捆绑包 [`docs/okf/gemini-helper-help/`](docs/okf/gemini-helper-help/index.md)。**
+
+## 本体
+
+将[会员折扣示例笔记](docs/examples/member-discount.md)保存到仓库，保留 `type: Ontology` 属性。无需配置 OKF。打开聊天中的 **Knowledge → + → Ontologies**，选择 **Member discount**。点击输入框下方的笔记名称，即可查看根据 JSON-LD 代码块（`jsonld`）生成的关系图。点击 **Edit comments** 可以为整个本体和各个概念添加注释（`rdfs:comment`）。
+
+![关系图展示购买者和订单分别需要满足哪些条件才能享受会员折扣](docs/images/ontology-graph.png)
+
+对话框会自动从笔记的 `json` 代码块加载测试数据（`individuals`）和预期结果（`expected`）。点击 **Run locally**，即可在本地运行五项测试，无需调用 AI。由于 `orderC` 缺少购买者的累计购买次数，预期结果为 **Unknown**。
+
+![五项测试的实际结果与预期结果全部一致](docs/images/ontology-tests.png)
+
+选择 **Knowledge → + → Create an ontology → Draft with AI**，即可使用 `ontology` 技能创建独立笔记。描述规则后，通过 **Review and save → Save and use in chat** 保存验证通过的草稿。使用 OKF 时，选择知识包并启用 `okf-ontology` 技能，生成附有来源的规则。将 `ontology.md` 保存在 `index.md` 所在的文件夹中。两种技能都会要求 AI 生成边界值测试和预期结果。测试是可选的，请在保存前确认草稿中已包含这些内容。
 
 ---
 

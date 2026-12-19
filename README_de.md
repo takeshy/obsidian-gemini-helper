@@ -16,6 +16,7 @@
 - **MCP-Unterstützung** - Nutzen Sie MCP-Tools in Workflows und rendern Sie MCP-UI-Ressourcen direkt in Obsidian
 - **RAG** - Retrieval-Augmented Generation für intelligente Suche in Ihrem Vault
 - **OKF-Wissensquellen** - Open-Knowledge-Format-Bundles als kompaktes Chat-Wissen hinzufügen
+- **[Ontologien](#ontologien)** - Regeln im Chat anwenden und gespeicherte Tests lokal ausführen
 - **KI-Ordnerzugriff** - Begrenzen Sie, welche Ordner die KI automatisch lesen darf, wenn kein Zugriff auf den gesamten Vault gewünscht ist
 - **Verschlüsselung & Secret Manager** - Chat-Verlauf und Workflow-Protokolle verschlüsseln und verschlüsselte Geheimnisse im Dashboard verwalten
 - **Bearbeitungsverlauf** - Verfolgen und Wiederherstellen von KI-Änderungen mit Diff-Ansicht
@@ -308,6 +309,18 @@ Gemini Helper liefert außerdem ein integriertes OKF-Bundle über seine eigenen 
 ![OKF-Beispiel](docs/images/okf_sample.png)
 
 > **Zur OKF-Struktur und den Grenzen fragen Sie den Gemini Helper Chat oder durchsuchen Sie das englische OKF-Bundle unter [`docs/okf/gemini-helper-help/`](docs/okf/gemini-helper-help/index.md).**
+
+## Ontologien
+
+Speichere die [Beispielnotiz zum Mitgliederrabatt](docs/examples/member-discount.md) mit dem Eintrag `type: Ontology` in deinem Vault. Du brauchst dafür kein OKF-Paket. Wähle im Chat unter **Knowledge → + → Ontologies** die Notiz **Member discount**. Klicke unter dem Eingabefeld auf ihren Namen, um die Regeln aus dem JSON-LD-Block (`jsonld`) als Diagramm zu sehen. Mit **Edit comments** kannst du die Ontologie und einzelne Begriffe kommentieren (`rdfs:comment`).
+
+![Voraussetzungen für den Mitgliederrabatt und die Beziehung zwischen Bestellung und Käufer](docs/images/ontology-graph.png)
+
+Der Dialog lädt die Testdaten (`individuals`) und die erwarteten Ergebnisse (`expected`) aus dem `json`-Block der Notiz. Klicke auf **Run locally**, um die fünf Tests ohne KI auszuführen. Bei `orderC` fehlt die Anzahl der bisherigen Käufe. **Unknown** ist hier das erwartete Ergebnis.
+
+![Alle fünf Ergebnisse stimmen mit den Erwartungen überein](docs/images/ontology-tests.png)
+
+Wähle **Knowledge → + → Create an ontology → Draft with AI**, um mit dem Skill `ontology` eine eigenständige Notiz zu erstellen. Beschreibe die Regeln und speichere den geprüften Entwurf über **Review and save → Save and use in chat**. Für ein OKF-Paket wählst du das Paket aus und aktivierst `okf-ontology`. Speichere die Regeln mit Quellenangaben als `ontology.md` neben `index.md`. Beide Skills fordern Grenzfälle und erwartete Ergebnisse an. Prüfe vor dem Speichern, ob die optionalen Tests enthalten sind.
 
 ---
 

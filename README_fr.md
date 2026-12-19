@@ -16,6 +16,7 @@ Assistant IA **gratuit et open-source** pour Obsidian avec **Chat**, **Automatis
 - **Support MCP** - Utilisez des outils MCP dans les workflows et affichez les ressources MCP UI dans Obsidian
 - **RAG** - Generation Augmentee par Recuperation pour une recherche intelligente dans votre coffre
 - **Sources de connaissances OKF** - Ajoutez des bundles Open Knowledge Format comme connaissance de chat compacte
+- **[Ontologies](#ontologies)** - Appliquez des règles dans le chat et exécutez les tests enregistrés en local
 - **Acces aux dossiers par l'IA** - Limitez les dossiers que l'IA peut lire automatiquement quand vous ne voulez pas d'acces a tout le coffre
 - **Chiffrement et Secret Manager** - Chiffrez l'historique de chat et les journaux de workflows, et gérez des secrets chiffrés depuis un dashboard
 - **Historique d'Edition** - Suivez et restaurez les modifications faites par l'IA avec vue des differences
@@ -308,6 +309,18 @@ Gemini Helper embarque egalement un bundle OKF integre sur ses propres fonctionn
 ![Exemple OKF](docs/images/okf_sample.png)
 
 > **Pour la structure et les limites d'OKF, demandez au chat Gemini Helper ou parcourez le bundle OKF en anglais dans [`docs/okf/gemini-helper-help/`](docs/okf/gemini-helper-help/index.md).**
+
+## Ontologies
+
+Enregistrez la [note d’exemple sur la remise adhérent](docs/examples/member-discount.md) dans votre coffre en conservant la propriété `type: Ontology`. Vous pouvez l’utiliser sans configurer OKF. Dans le chat, ouvrez **Knowledge → + → Ontologies** et sélectionnez **Member discount**. Cliquez sur le nom sous le champ de saisie pour voir le diagramme généré à partir du bloc JSON-LD (`jsonld`). **Edit comments** permet de commenter l’ontologie et chaque concept (`rdfs:comment`).
+
+![Conditions à remplir par l’acheteur et sa commande pour bénéficier de la remise](docs/images/ontology-graph.png)
+
+La fenêtre charge les cas de test (`individuals`) et les résultats attendus (`expected`) depuis le bloc `json` de la note. Cliquez sur **Run locally** pour lancer les cinq tests sans IA. Pour `orderC`, le nombre d’achats précédents manque. Le résultat attendu est donc **Unknown**.
+
+![Les cinq résultats correspondent aux attentes](docs/images/ontology-tests.png)
+
+Pour créer une note autonome avec la compétence `ontology`, choisissez **Knowledge → + → Create an ontology → Draft with AI**. Décrivez les règles et enregistrez la proposition validée via **Review and save → Save and use in chat**. Pour OKF, sélectionnez le paquet et activez `okf-ontology` afin de créer les règles avec leurs sources. Enregistrez `ontology.md` à côté de `index.md`. Les deux compétences demandent des tests aux valeurs limites et les résultats attendus. Les tests sont facultatifs, vérifiez leur présence avant d’enregistrer.
 
 ---
 

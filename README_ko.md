@@ -16,6 +16,7 @@ Google Gemini 기반의 **Chat**, **Workflow 자동화**, **RAG** 기능을 제�
 - **MCP 지원** - 워크플로우에서 MCP 도구를 사용하고 MCP UI 리소스를 Obsidian 안에서 렌더링
 - **RAG** - vault 전체에서 지능적 검색을 위한 검색 증강 생성
 - **OKF 지식 소스** - Open Knowledge Format 번들을 간결한 채팅 지식으로 추가
+- **[온톨로지](#온톨로지)** - 채팅에서 규칙을 적용하고 저장한 테스트를 기기에서 실행
 - **AI 폴더 접근** - AI가 vault 전체를 자동으로 읽지 않도록, 자동 접근 가능한 폴더를 제한
 - **암호화 및 Secret Manager** - 채팅 기록과 워크플로우 로그를 암호화하고 대시보드에서 암호화된 비밀을 관리
 - **Edit History** - AI가 만든 변경 사항을 diff 뷰로 추적하고 복원
@@ -308,6 +309,18 @@ Gemini Helper는 자체 기능에 대한 내장 OKF 번들도 제공합니다. �
 ![OKF 샘플](docs/images/okf_sample.png)
 
 > **OKF 구조와 제한 사항은 Gemini Helper 채팅에 물어보거나 [`docs/okf/gemini-helper-help/`](docs/okf/gemini-helper-help/index.md)의 영어 OKF 번들을 참고하세요.**
+
+## 온톨로지
+
+[회원 할인 예제 노트](docs/examples/member-discount.md)를 `type: Ontology` 속성과 함께 보관함에 저장합니다. OKF 설정 없이 사용할 수 있습니다. 채팅에서 **Knowledge → + → Ontologies**를 열고 **Member discount**를 선택합니다. 입력란 아래의 노트 이름을 클릭하면 JSON-LD 블록(`jsonld`)에서 생성한 관계도가 열립니다. **Edit comments**에서 온톨로지 전체와 개별 개념에 설명(`rdfs:comment`)을 추가할 수 있습니다.
+
+![회원 할인을 받기 위해 구매자와 주문이 충족해야 하는 조건을 보여 주는 관계도](docs/images/ontology-graph.png)
+
+대화 상자는 노트의 `json` 블록에서 테스트 데이터(`individuals`)와 예상 결과(`expected`)를 자동으로 불러옵니다. **Run locally**를 클릭하면 AI 없이 5건을 테스트합니다. `orderC`는 구매자의 누적 구매 횟수가 없어 예상 결과가 **Unknown**입니다.
+
+![테스트 5건 모두 실제 결과와 예상 결과가 일치하는 비교표](docs/images/ontology-tests.png)
+
+**Knowledge → + → Create an ontology → Draft with AI**를 선택하면 `ontology` 스킬로 독립 노트를 만들 수 있습니다. 규칙을 설명한 뒤 **Review and save → Save and use in chat**을 눌러 검증된 초안을 저장합니다. OKF를 사용하는 경우 번들을 선택하고 `okf-ontology` 스킬을 활성화하여 출처가 포함된 규칙을 생성합니다. `index.md`와 같은 폴더에 `ontology.md`로 저장합니다. 두 스킬 모두 경곗값 테스트와 예상 결과를 요청합니다. 테스트는 선택 사항이므로 저장하기 전에 포함되어 있는지 확인하세요.
 
 ---
 

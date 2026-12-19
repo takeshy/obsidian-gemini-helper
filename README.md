@@ -443,6 +443,8 @@ Both skills ask the model to include boundary tests and expected results. Tests 
 
 > Orders of ¥5,000 or more qualify for free shipping. Create the ontology and include tests for ¥4,999, ¥5,000 and a missing total. The expected results are “Does not apply”, “Applies” and “Unknown”, in that order.
 
+For the full illustrated walkthrough (rule diagrams, comments, local testing, and chat integration), see the [Ontology Guide](https://takeshy.github.io/obsidian-llm-hub-common/#/guides/ontology).
+
 ---
 
 # Workflow Builder

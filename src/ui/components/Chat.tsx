@@ -88,6 +88,7 @@ import { discoverSkills, loadSkill, buildSkillSystemPrompt, buildChatSystemPromp
 import { resolveAgentPluginMcpServers } from "src/core/agentPlugins";
 import { loadOkfRoutingIndexes, buildBuiltinOkfSystemPrompt, buildOkfSystemPrompt, discoverOkfBundles, getBuiltinOkfBundle, isBuiltinOkfBundleId, type OkfBundle } from "src/core/okfLoader";
 import { executeReadOkfDocumentTool, READ_OKF_DOCUMENT_TOOL, READ_OKF_DOCUMENT_TOOL_NAME } from "src/core/okfDocumentTool";
+import { executeOkfOntologyTool, isOntologyToolName, ONTOLOGY_TOOLS } from "src/core/okfOntologyTools";
 import { GET_WORKFLOW_SPEC_TOOL, GET_WORKFLOW_SPEC_TOOL_NAME, handleGetWorkflowSpec } from "src/workflow/workflowSpec";
 import { DEFAULT_BUILTIN_SKILL_IDS, builtinFolderPath, restoredSkillPaths, prunedSkillPaths, getBuiltinSkillMetadata, fileSkillFor, type FileSkill } from "src/core/builtinSkills";
 import { promptForValue } from "./workflow/ValuePromptModal";
@@ -1191,7 +1192,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					mcpCleanupRef.executor = mcpToolExecutor ?? null;
 
 					const tools = [...selected.tools.filter(tool => tool.name !== "file_search"), ...mcpTools];
-					if (!isImageGeneration && selected.okfBundleIds.length) tools.push(READ_OKF_DOCUMENT_TOOL);
+					if (!isImageGeneration && selected.okfBundleIds.length) tools.push(READ_OKF_DOCUMENT_TOOL, ...ONTOLOGY_TOOLS);
 					const skillTools = vaultToolsEnabled
 						? createGeminiSkillToolset(plugin.app, loadedSkillsList, settings.aiVaultToolAllowedFolders, agent?.live)
 						: undefined;
@@ -1243,6 +1244,9 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 							// Workflow spec lookup tool
 							if (name === GET_WORKFLOW_SPEC_TOOL_NAME) {
 								return handleGetWorkflowSpec(args, plugin);
+							}
+							if (isOntologyToolName(name)) {
+								return await executeOkfOntologyTool(plugin.app, getOkfRoot(), selected.okfBundleIds, name, args);
 							}
 							if (name === READ_OKF_DOCUMENT_TOOL_NAME) {
 								return executeReadOkfDocumentTool(
@@ -1345,7 +1349,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 					const okfRoot = getOkfRoot();
 					const externalOkfBundleIds = selected.okfBundleIds.filter(id => !isBuiltinOkfBundleId(id));
 					if (okfRoot && externalOkfBundleIds.length > 0) {
-						systemPrompt += await buildOkfSystemPrompt(plugin.app, okfRoot, externalOkfBundleIds);
+						systemPrompt += await buildOkfSystemPrompt(plugin.app, okfRoot, externalOkfBundleIds, { ontologyTools: true });
 					}
 
 					if (plugin.settings.voiceChat.autoReadAloud) systemPrompt += buildReadAloudSystemPrompt();

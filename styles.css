@@ -376,6 +376,12 @@
   color: var(--text-muted);
 }
 
+/* The shared label contains an SVG and a text node. Keep its Knowledge tooltip. */
+.gemini-helper-okf-selector .ontology-label {
+  font-size: 0;
+  gap: 0;
+}
+
 .gemini-helper-send-btn:hover {
   opacity: 0.9;
 }
@@ -627,6 +633,7 @@
 .is-mobile .gemini-helper-stop-btn,
 .is-mobile .gemini-helper-expand-input-btn,
 .is-mobile .gemini-helper-shrink-input-btn,
+.is-mobile .gemini-helper-collapse-btn,
 .is-mobile .gemini-helper-attachment-btn {
   width: 44px;
   height: 44px;
@@ -637,6 +644,13 @@
    squeezed between two 44px button columns. */
 .is-mobile .gemini-helper-input-area {
   flex-wrap: wrap;
+}
+
+/* Flatten the shared wrappers only for the inline editor so the textarea
+   and both button groups wrap together. */
+.is-mobile .gemini-helper-composer:not(.gemini-helper-input-modal),
+.is-mobile .gemini-helper-composer-panel:not(.gemini-helper-input-modal-panel) {
+  display: contents;
 }
 
 .is-mobile .gemini-helper-input {

@@ -1,3 +1,4 @@
+import { getKnowledgeSource } from "../settings/knowledgeSettings";
 import { OntologyContext, useOntologyChat } from "obsidian-llm-hub-common/modals";
 import { standaloneOntologyPrompt } from "obsidian-llm-hub-common/skills";
 import type { TargetedMouseEvent } from "preact";
@@ -323,7 +324,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		const text = [input?.getInputValue(), t("ontology.prompt"), source].filter(Boolean).join("\n\n");
 		input?.setInputValue(text);
 		input?.focus();
-	});
+	}, () => getKnowledgeSource(plugin.settings.knowledgeSources).path);
 	const { files: ontologyFiles, clear: clearOntologies } = ontology;
 	const editorFileSkill = useMemo(() => {
 		if (!editorFile) return null;
@@ -448,8 +449,8 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 
 	// Resolve the enabled OKF knowledge source from settings, if any.
 	const getOkfSource = useCallback((): KnowledgeSource | null => {
-		const source = (plugin.settings.knowledgeSources || []).find(s => s.enabled && s.path.trim());
-		return source ?? null;
+		const source = getKnowledgeSource(plugin.settings.knowledgeSources);
+		return source.enabled ? source : null;
 	}, [plugin]);
 
 	// Resolve the configured OKF root directory, if OKF is enabled in settings.

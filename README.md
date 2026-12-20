@@ -398,7 +398,7 @@ Agent Plugin skills are installed as commit-pinned packages under `.gemini-helpe
 
 ## OKF Knowledge Sources
 
-Gemini Helper can read Open Knowledge Format (OKF) bundles as chat knowledge. Enable **OKF** in **Settings → Knowledge sources**, then point it at a vault-relative directory such as `Knowledge` or `.Knowledge`.
+Gemini Helper can read Open Knowledge Format (OKF) bundles as chat knowledge. Enable **OKF** in **Settings → Knowledge sources**, then place bundles in the same **Knowledge folder** you use for ontologies.
 
 ![OKF Settings](docs/images/okf.png)
 
@@ -416,7 +416,7 @@ An ontology defines concepts and the rules that connect them. In the [member dis
 
 **Try the sample without AI**
 
-1. Download the raw Markdown file from the link above and save it in your vault. Keep its `type: Ontology` frontmatter. The note itself contains the rules, so you can use it without setting up OKF.
+1. Download the raw Markdown file from the link above and save it in the **Knowledge folder** (default `Knowledge/`) or a subfolder. Keep its `type: Ontology` frontmatter. The same folder is used for OKF bundles. You can select ontologies even with OKF disabled.
 2. Click **+** next to **Knowledge** in chat, choose **Ontologies**, and select **Member discount**. You can select multiple notes.
 3. Click the selected name below the chat input. The diagram shows the OWL rules in the note’s JSON-LD block (`jsonld`). Use **Edit comments** to add a note (`rdfs:comment`) to the whole ontology or to any concept. Comments do not affect the verdict.
 

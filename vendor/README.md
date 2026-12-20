@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.6.1 includes the shared knowledge folder for OKF and ontologies. It was packed from obsidian-llm-hub-common 961b512 with onto-ts 0.6.0. Archive integrity is sha512-xUdl+s492Wmk7oZNm5nvV6am+59KutQM7gBvbZl2KdmSs3Qf8PErH3YrMLB9oOPsOoYrGVqlz5JNQWorwjTU7A==.
+
 Version 0.6.0 was packed from obsidian-llm-hub-common e2d63b0 and bundles onto-ts 0.6.0 (9bf1e4a). The ontology dialog supports editable conditions, independent test cases, coverage, generated boundary tests and local trials for missing facts. It also supports reviewing changes before overwriting an ontology and detects conflicting edits. Archive integrity is sha512-tCU6dtmiTpmGmDHJ1h1voa1zR12CHVPZzdGl2bz4CDf53Ikx0gTuUDj4r55KpZMUe28bT2Q34pAuhpIhmAl5GQ==.
 
 Version 0.5.4 was packed from obsidian-llm-hub-common 59cb377 and bundles the published onto-ts 0.2.4 (d63f8d8). The ontology dialog and chat tools use the selected language for explanations, missing facts and validation messages. Archive integrity is sha512-xa+6wCGjzdI0zuGB0tg/NeDQDcvWLXwLjcmjhEMfcBMd0QWIQ0x3t+jivE/yVKAPkan5e+tr5+KUfooFNkSwbA==.

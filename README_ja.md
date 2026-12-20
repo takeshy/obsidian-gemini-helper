@@ -390,7 +390,7 @@ MCP（Model Context Protocol）サーバーは、Vault操作以外のAI機能を
 
 ## OKF 知識ソース
 
-Gemini Helper は Open Knowledge Format (OKF) バンドルをチャット知識として読み込めます。**設定 → 知識ソース** で **OKF** を有効にし、`Knowledge` や `.Knowledge` などの Vault 相対ディレクトリを指定します。
+Gemini Helper は Open Knowledge Format (OKF) バンドルをチャット知識として読み込めます。**設定 → ナレッジソース** で **OKF** を有効にします。**知識フォルダ** には、オントロジーと OKF の両方を置く Vault 内のフォルダを指定します。
 
 ![OKF 設定](docs/images/okf.png)
 
@@ -408,7 +408,7 @@ Gemini Helper には、自身の機能に関する組み込みの OKF バンド�
 
 **AI を使わずに試す**
 
-1. リンク先から Markdown の原文をダウンロードします。冒頭の `type: Ontology` を残したまま Vault に保存してください。ノート自体が定義ファイルなので、OKF の設定は不要です。
+1. リンク先から Markdown の原文をダウンロードします。冒頭の `type: Ontology` を残して、設定の **知識フォルダ**（既定は `Knowledge/`）に保存します。OKF と共通で、サブフォルダも対象になります。OKF をオフにしていても判定ノートは選べます。
 2. チャットの「知識」の横にある **＋** から「オントロジー」を開き、「サンプル 04 会員割引」を選びます。複数のノートを同時に選べます。
 3. 入力欄の下に表示されたノート名を押すと、関係図が開きます。図はノートの JSON-LD（`jsonld` ブロック）に記述した OWL のルールから生成されます。「コメントを編集」で全体と各概念に補足（`rdfs:comment`）を付けられます。補足は判定に影響しません。
 

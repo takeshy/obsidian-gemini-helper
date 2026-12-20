@@ -4,14 +4,15 @@ import type { KnowledgeSource } from "src/types";
 import type { SettingsContext } from "./settingsContext";
 
 const DEFAULT_OKF_SOURCE_ID = "okf";
-const DEFAULT_OKF_PATH = "Knowledge";
+const DEFAULT_KNOWLEDGE_PATH = "Knowledge";
 
-function getOkfSource(ctx: SettingsContext): KnowledgeSource {
-  const existing = (ctx.plugin.settings.knowledgeSources || [])[0];
+export function getKnowledgeSource(sources: KnowledgeSource[]): KnowledgeSource {
+  const existing = sources?.find(source => source.type === "okf");
   return {
+    ...existing,
     id: existing?.id || DEFAULT_OKF_SOURCE_ID,
     name: "OKF",
-    path: existing?.path || DEFAULT_OKF_PATH,
+    path: existing?.path.trim() || DEFAULT_KNOWLEDGE_PATH,
     type: "okf",
     enabled: existing?.enabled ?? false,
   };
@@ -19,12 +20,12 @@ function getOkfSource(ctx: SettingsContext): KnowledgeSource {
 
 export function displayKnowledgeSettings(containerEl: HTMLElement, ctx: SettingsContext): void {
   const { plugin } = ctx;
-  const okfSource = getOkfSource(ctx);
+  const okfSource = getKnowledgeSource(plugin.settings.knowledgeSources);
 
   // Re-read the current source on each save so the toggle and path field do not
   // clobber each other by merging into a snapshot captured at render time.
   const saveOkfSource = async (patch: Partial<KnowledgeSource>): Promise<void> => {
-    plugin.settings.knowledgeSources = [{ ...getOkfSource(ctx), ...patch }];
+    plugin.settings.knowledgeSources = [{ ...getKnowledgeSource(plugin.settings.knowledgeSources), ...patch }];
     await plugin.saveSettings();
   };
 
@@ -45,9 +46,9 @@ export function displayKnowledgeSettings(containerEl: HTMLElement, ctx: Settings
     .addText((text) =>
       text
         .setValue(okfSource.path)
-        .setPlaceholder(DEFAULT_OKF_PATH)
+        .setPlaceholder(DEFAULT_KNOWLEDGE_PATH)
         .onChange((value) => {
-          void saveOkfSource({ path: value.trim() || DEFAULT_OKF_PATH });
+          void saveOkfSource({ path: value.trim() || DEFAULT_KNOWLEDGE_PATH });
         })
     );
 

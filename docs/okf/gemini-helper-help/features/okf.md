@@ -52,7 +52,7 @@ Conventional headings include `# Schema`, `# Examples`, and `# Citations` when a
 Settings -> Knowledge sources contains:
 
 - OKF enabled - turn the external OKF source on or off.
-- Directory - vault-relative path such as `Knowledge` or `.Knowledge`, or an absolute desktop path.
+- Knowledge folder - defaults to `Knowledge`. The chat lists both OKF bundles and ontology notes from this vault folder and its subfolders. Switching off OKF leaves the ontology picker available. An absolute desktop path supports external OKF bundles only.
 
 Absolute filesystem paths require desktop Obsidian because mobile Obsidian does not expose filesystem access outside the vault.
 

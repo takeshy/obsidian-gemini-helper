@@ -56,6 +56,14 @@ Settings -> Knowledge sources contains:
 
 Absolute filesystem paths require desktop Obsidian because mobile Obsidian does not expose filesystem access outside the vault.
 
+# Testing ontology notes
+
+Choose a note under **Knowledge**, then click its name to run tests locally. Use **Try form** to enter facts, add rows and see decisions as you type. **Save answers locally** stores the current answers for that note and subject on this device. **Restore answers** also works in Accounting in the same vault. **Add as test** adds a proposed case to the editor. Review its expectations before saving. New decision table tests check both row matches and the final outcome. Keep each decision-expected block immediately after its JSON test. Correct invalid inputs before saving, copying or adding tests. For jp-tax-okf mixed expenses, enter a percentage from 0 to 100 with up to two decimal places. For a standalone JSON-LD file use **Copy test JSON**.
+
+Select a condition and use **Add combination tests** to try up to 24 combinations. Check the proposed results against your policy. Condition coverage tracks true and false examples. MC/DC checks whether changing one condition alone can change the result.
+
+For a Markdown note with a `decision-table` block, use the final outcome and selected rows. Higher-priority rules can override a match. Before overwriting a note, review the results of the original saved tests on both versions, including changes to decisions and their supporting evidence.
+
 # Bundle Discovery
 
 Gemini Helper discovers selectable bundles by finding top-level directories that directly contain `index.md`. Nested `index.md` files are treated as progressive-disclosure documents inside their parent bundle. The bundle ID is the directory path relative to the configured root. A root-level `index.md` produces the root bundle. The display name comes from `index.md` frontmatter `title` when present, otherwise the folder name.

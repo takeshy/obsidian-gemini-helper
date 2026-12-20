@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.7.0 bundles onto-ts 1.0.0 and adds the shared decision form, decision table outcomes, combination tests and comparisons against saved tests. It was packed from obsidian-llm-hub-common 9101df4. Archive integrity is sha512-jZL4ECxfWrSEJ5r8dpswg42BXmDJDYkSm6cdbYl2NXkrs530mxjhISLYVwApUqzb9JOj/LaAtcWFuMVM6c+Dtg==.
+
 Version 0.6.1 includes the shared knowledge folder for OKF and ontologies. It was packed from obsidian-llm-hub-common 961b512 with onto-ts 0.6.0. Archive integrity is sha512-xUdl+s492Wmk7oZNm5nvV6am+59KutQM7gBvbZl2KdmSs3Qf8PErH3YrMLB9oOPsOoYrGVqlz5JNQWorwjTU7A==.
 
 Version 0.6.0 was packed from obsidian-llm-hub-common e2d63b0 and bundles onto-ts 0.6.0 (9bf1e4a). The ontology dialog supports editable conditions, independent test cases, coverage, generated boundary tests and local trials for missing facts. It also supports reviewing changes before overwriting an ontology and detects conflicting edits. Archive integrity is sha512-tCU6dtmiTpmGmDHJ1h1voa1zR12CHVPZzdGl2bz4CDf53Ikx0gTuUDj4r55KpZMUe28bT2Q34pAuhpIhmAl5GQ==.

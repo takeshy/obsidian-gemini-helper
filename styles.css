@@ -2721,6 +2721,32 @@
   user-select: text;
 }
 
+/* Shared decision form. Works inside a modal and the ontology editor. */
+.onto-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; min-width: 0; }
+.onto-form-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.onto-form .onto-form-tools button, .onto-form .onto-form-link { white-space: normal; height: auto; min-height: var(--input-height); font-size: var(--font-ui-small); }
+.onto-form .onto-form-link { grid-column: 1 / -1; color: var(--text-accent); justify-self: start; }
+.onto-form-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin-block: 4px; }
+.onto-form-field label { font-size: var(--font-ui-small); font-weight: 500; color: var(--text-muted); }
+.onto-form .onto-form-field :is(input, select) { width: 100%; min-width: 0; margin-block: 0; font-family: var(--font-interface); }
+.onto-form details summary { cursor: pointer; }
+.onto-form-error { color: var(--text-error); white-space: pre-wrap; }
+.onto-form-fields { border: 1px solid var(--background-modifier-border); border-radius: 8px; min-width: 0; padding: 8px 12px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px 16px; }
+.onto-form-fields legend { padding: 0 4px; font-weight: 600; max-width: 100%; }
+.onto-form-fields .onto-form-fields { grid-column: 1 / -1; margin: 0; }
+.onto-form-missing { outline: 2px solid var(--color-orange); outline-offset: 1px; }
+.onto-form-needed { color: var(--color-orange); font-size: var(--font-ui-smaller); }
+.onto-form-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.onto-form-result { border: 1px solid var(--background-modifier-border); border-left-width: 4px; border-radius: 6px; padding: 8px 12px; }
+.onto-form-entailed { border-left-color: var(--color-green); }
+.onto-form-refuted { border-left-color: var(--text-faint); }
+.onto-form-unknown { border-left-color: var(--color-orange); }
+.onto-form-head { display: flex; gap: 10px; align-items: baseline; }
+.onto-form-status { font-size: var(--font-ui-smaller); font-weight: 600; flex-shrink: 0; max-width: 50%; }
+.onto-form-label { font-weight: 600; }
+.onto-form-note, .onto-form-sources { margin-top: 4px; font-size: var(--font-ui-small); color: var(--text-muted); }
+.onto-form-explanation { white-space: pre-wrap; font-size: var(--font-ui-smaller); max-height: 240px; overflow: auto; }
+
 /* Canonical chat UI: obsidian-local-llm-hub. */
 
 /* RAG retrieval mode and the source of each ranked result. */
@@ -9357,7 +9383,9 @@ button.gemini-helper-fork-btn {
 }
 .ontology-studio [hidden] { display: none; }
 .ontology-tabs, .ontology-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--size-4-2); }
+.ontology-studio.is-trial { grid-template-columns: minmax(0, 1fr); }
 .ontology-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: var(--size-4-2);
   padding: 4px;
   background: var(--background-secondary);

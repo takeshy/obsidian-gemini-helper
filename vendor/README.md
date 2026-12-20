@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.7.1 identifies the configured OKF vault folder in chat, keeps external paths private and returns bundle-relative document paths. It was packed from obsidian-llm-hub-common b0ad7b4. Archive integrity is sha512-tDEtbyIs4kSiTiACla+2jAh/jQTe+j7ji+CRAgBqg9G7kgw17uqDB+K6lPzZqeRYvatKJTem9FqkrObUwM9U9Q==.
+
 Version 0.7.0 bundles onto-ts 1.0.0 and adds the shared decision form, decision table outcomes, combination tests and comparisons against saved tests. It was packed from obsidian-llm-hub-common 9101df4. Archive integrity is sha512-jZL4ECxfWrSEJ5r8dpswg42BXmDJDYkSm6cdbYl2NXkrs530mxjhISLYVwApUqzb9JOj/LaAtcWFuMVM6c+Dtg==.
 
 Version 0.6.1 includes the shared knowledge folder for OKF and ontologies. It was packed from obsidian-llm-hub-common 961b512 with onto-ts 0.6.0. Archive integrity is sha512-xUdl+s492Wmk7oZNm5nvV6am+59KutQM7gBvbZl2KdmSs3Qf8PErH3YrMLB9oOPsOoYrGVqlz5JNQWorwjTU7A==.

@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.6.0 was packed from obsidian-llm-hub-common e2d63b0 and bundles onto-ts 0.6.0 (9bf1e4a). The ontology dialog supports editable conditions, independent test cases, coverage, generated boundary tests and local trials for missing facts. It also supports reviewing changes before overwriting an ontology and detects conflicting edits. Archive integrity is sha512-tCU6dtmiTpmGmDHJ1h1voa1zR12CHVPZzdGl2bz4CDf53Ikx0gTuUDj4r55KpZMUe28bT2Q34pAuhpIhmAl5GQ==.
+
 Version 0.5.4 was packed from obsidian-llm-hub-common 59cb377 and bundles the published onto-ts 0.2.4 (d63f8d8). The ontology dialog and chat tools use the selected language for explanations, missing facts and validation messages. Archive integrity is sha512-xa+6wCGjzdI0zuGB0tg/NeDQDcvWLXwLjcmjhEMfcBMd0QWIQ0x3t+jivE/yVKAPkan5e+tr5+KUfooFNkSwbA==.
 
 Version 0.5.3 was packed from obsidian-llm-hub-common 2fa2222 and bundles the published onto-ts 0.2.3 (3ced664). The dialog renders rules and editable comments from JSON-LD and checks the note's test data against expected classifications. Archive integrity is sha512-+aFcjIv57oZPjhRX7LkzmK1Lq5nn44x415RMa72MR9/vfD4CUEYGuxTJPzQ0OyqdPwmkpz8XfNkvIZLNqk2cvA==.

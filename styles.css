@@ -9333,6 +9333,106 @@ button.gemini-helper-fork-btn {
   font: var(--font-ui-small) var(--font-monospace);
 }
 .ontology-panel textarea { resize: vertical; }
+.modal.ontology-workbench {
+  width: min(1100px, 94vw);
+  max-width: 96vw;
+  max-height: 92vh;
+}
+.ontology-workbench .modal-content { container-type: inline-size; }
+.ontology-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--size-4-3);
+  align-items: start;
+  font-size: var(--font-ui-small);
+}
+@container (max-width: 760px) {
+  .ontology-studio { grid-template-columns: minmax(0, 1fr); }
+}
+.ontology-workspace, .ontology-results {
+  min-width: 0;
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.ontology-studio [hidden] { display: none; }
+.ontology-tabs, .ontology-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--size-4-2); }
+.ontology-tabs {
+  margin-bottom: var(--size-4-2);
+  padding: 4px;
+  background: var(--background-secondary);
+  border-radius: var(--radius-m);
+}
+.ontology-tabs button, .ontology-scroll button, .ontology-case button.ontology-verdict {
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  font-size: inherit;
+  white-space: normal;
+  height: auto;
+  min-height: var(--input-height);
+  padding: 4px;
+}
+.ontology-tabs button[aria-pressed=true] { background: var(--background-primary); color: var(--text-accent); box-shadow: var(--input-shadow); }
+.ontology-studio .ontology-toolbar { gap: var(--size-4-2); flex-wrap: wrap; margin-top: 0; }
+.ontology-studio .ontology-toolbar > button:first-of-type { margin-left: auto; }
+.ontology-studio .ontology-toolbar > select { flex: 1 1 135px; min-width: 0; }
+.ontology-studio button.ontology-condition {
+  color: var(--text-accent);
+  background: var(--background-modifier-hover);
+  box-shadow: none;
+  height: auto;
+  font-weight: var(--font-semibold);
+  padding: 3px 6px;
+}
+.ontology-condition::after { content: "✎"; margin-inline-start: 6px; }
+.ontology-condition-form, .ontology-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--size-4-1);
+}
+.ontology-panel .ontology-condition-form > :is(input, select) { min-width: 64px; width: auto; flex: 1 1 64px; }
+.ontology-form, .ontology-cases { display: grid; gap: var(--size-4-2); }
+.ontology-case, .ontology-question { background: var(--background-secondary); border-radius: var(--radius-s); padding: var(--size-4-2); }
+.ontology-field { display: grid; grid-template-columns: 1fr minmax(0, 1fr); align-items: center; gap: var(--size-4-2); }
+.ontology-field strong { text-align: end; font-variant-numeric: tabular-nums; }
+.ontology-form label { display: grid; gap: 4px; }
+.ontology-form details label { display: flex; align-items: center; }
+.ontology-question { margin-block: var(--size-4-2); }
+.ontology-question label { flex: 1; }
+.ontology-panel :is(.ontology-field,.ontology-question) :is(input, select) { width: 100%; min-width: 0; }
+.ontology-case button.ontology-verdict { display: flex; gap: 6px; width: 100%; align-items: center; padding-block: 6px; }
+.ontology-verdict span { flex: 1; text-align: start; }
+.ontology-scroll { max-height: 32vh; overflow: auto; }
+.ontology-scroll tr[aria-selected=true], .ontology-scroll tbody tr:hover, .ontology-verdict:hover {
+  background: var(--background-modifier-hover);
+  cursor: pointer;
+}
+.ontology-scroll button { display: block; text-align: start; color: var(--text-normal); }
+.ontology-scroll small { font-weight: var(--font-normal); }
+.ontology-metrics { margin: var(--size-4-3) 0; }
+.ontology-metrics strong { display: block; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.ontology-metrics progress { width: 100%; height: 5px; }
+.ontology-proof { padding-block: var(--size-4-2); }
+.ontology-proof p, .ontology-studio .ontology-issue { margin-block: var(--size-4-2); white-space: pre-wrap; }
+.ontology-workspace > small, .ontology-results > small { display: block; margin-top: var(--size-4-2); }
+.ontology-panel select { width: 100%; max-width: 100%; margin-top: var(--size-4-1); }
+.ontology-diff h3 { margin: 0 0 var(--size-4-2); }
+.ontology-diff .ontology-toolbar { margin-block: var(--size-4-2); }
+.ontology-diff-lines {
+  max-height: 45vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--font-ui-smaller)/1.55 var(--font-monospace);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+.ontology-diff-lines > div > div { padding-inline: var(--size-4-2); }
+.ontology-hunk { background: var(--background-secondary); color: var(--text-muted); }
+.ontology-insert { background: rgba(var(--color-green-rgb), 0.14); color: var(--text-success); }
+.ontology-delete { background: rgba(var(--color-red-rgb), 0.14); color: var(--text-error); }
 .ontology-panel summary, .ontology-card summary { cursor: pointer; padding: var(--size-4-1) 0; }
 .ontology-action {
   display: flex;

@@ -193,6 +193,8 @@ Click the database icon beside the chat input to choose which Vault tools the AI
 | **Vault: Read only** | Prevent changes to notes and folders | Search and read |
 | **Vault: Off** | No vault access | None |
 
+Chat remembers the last mode you chose in the Vault menu across new chats, model changes, reopening the view, and Obsidian restarts. The initial mode is **All**. Model restrictions and slash commands only override your choice temporarily.
+
 Turn on **Auto-approve note creation and edits** in that menu to skip write confirmations in chat. The initial target, **Any**, covers all locations allowed by the Vault tools. Select a file to limit approval to that file, or a folder to include its subfolders. The input shows the active target, and the selection carries over to the next chat. Deleting, moving, and renaming notes still require confirmation.
 
 Turn off **Open file after applying** in the Vault tools menu to keep your current note in view during AI edits. The edit confirmation dialog shares this setting. It defaults to on.

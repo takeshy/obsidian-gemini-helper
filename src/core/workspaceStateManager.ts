@@ -212,19 +212,23 @@ export class WorkspaceStateManager {
     }
   }
 
-  // Save workspace state to file
+  // Model, Vault and search changes can arrive before the previous write finishes.
+  private pendingSave: Promise<void> = Promise.resolve();
+
   async saveWorkspaceState(): Promise<void> {
     const filePath = this.getWorkspaceStateFilePath();
     const content = JSON.stringify(this.workspaceState, null, 2);
 
-    // Ensure folder exists
     const wsFolder = this.workspaceFolder;
-    const folderExists = await this.app.vault.adapter.exists(wsFolder);
-    if (!folderExists) {
-      await this.app.vault.adapter.mkdir(wsFolder);
-    }
-
-    await this.app.vault.adapter.write(filePath, content);
+    const write = this.pendingSave.then(async () => {
+      if (!await this.app.vault.adapter.exists(wsFolder)) {
+        await this.app.vault.adapter.mkdir(wsFolder);
+      }
+      await this.app.vault.adapter.write(filePath, content);
+    });
+    // A failed write still rejects for its caller, but must not block later saves.
+    this.pendingSave = write.catch(() => undefined);
+    await write;
   }
 
   // Get currently selected RAG setting

@@ -81,9 +81,12 @@ export interface KnowledgeSource {
 import type { VaultToolMode } from "obsidian-llm-hub-common/core";
 export type { VaultToolMode };
 
-// Reason why vault tools are set to "none"
-// "manual" = user manually turned off (MCP servers remain unchanged)
-export type VaultToolNoneReason = "manual";
+/** Only the manual preference is stored in WorkspaceState. */
+export function getChatVaultMode(model: ModelType, preferred: VaultToolMode, override?: VaultToolMode | null): VaultToolMode {
+  const mode = override ?? preferred;
+  if (isImageGenerationModel(model)) return "none";
+  return ["all", "noSearch", "readOnly", "none"].includes(mode) ? mode : "none";
+}
 
 // Independent search preferences used by Chat and slash commands. The shared
 // search selector reports this shape, so it is defined once in the library.
@@ -261,6 +264,8 @@ export const REASONING_EFFORTS: ReasoningEffort[] = ["default", "minimal", "low"
 
 // Workspace状態ファイル（.gemini-workspace.json）
 export interface WorkspaceState {
+  /** Last manual Chat selection. Model limits and command overrides are temporary. */
+  vaultToolMode?: VaultToolMode;
   /** Policy only; never contains messages or search results. */
   groundingRestrictedChatIds?: string[];
   selectedRagSetting: string | null;  // 現在選択中のRAG設定名
@@ -288,6 +293,7 @@ export const DEFAULT_RAG_SETTING: RagSetting = {
 
 // デフォルトのWorkspace状態
 export const DEFAULT_WORKSPACE_STATE: WorkspaceState = {
+  vaultToolMode: "all",
   selectedRagSetting: null,
   webSearchEnabled: false,
   selectedModel: null,

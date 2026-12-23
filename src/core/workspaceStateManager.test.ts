@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { App } from "obsidian";
-import { DEFAULT_SETTINGS } from "../types";
+import { DEFAULT_SETTINGS, getChatVaultMode } from "../types";
 import { EventEmitter } from "../utils/EventEmitter";
 import { WorkspaceStateManager } from "./workspaceStateManager";
 
@@ -31,4 +31,32 @@ it("migrates the workspace model and keeps existing preferences for its replacem
     "gemini-helium": "xhigh",
     "gemini-4-neon": "medium",
   });
+});
+
+it.each(["none", "readOnly", "noSearch", "all"] as const)("restores the manual Vault mode %s after a model change and reload", async mode => {
+  let content = "{}";
+  const adapter = {
+    exists: async () => true,
+    read: async () => content,
+    write: async (_path: string, data: string) => { content = data; },
+  };
+  const create = () => new WorkspaceStateManager(
+    { vault: { adapter } } as unknown as App, () => DEFAULT_SETTINGS, vi.fn(), new EventEmitter(), vi.fn(),
+  );
+  const manager = create();
+  await manager.loadWorkspaceState();
+  expect(manager.workspaceState.vaultToolMode).toBe("all");
+  const modelSave = manager.selectModel("gemini-3.8-flash");
+  manager.workspaceState.vaultToolMode = mode;
+  await Promise.all([modelSave, manager.saveWorkspaceState()]);
+  const reopened = create();
+  await reopened.loadWorkspaceState();
+  expect(reopened.workspaceState.vaultToolMode).toBe(mode);
+});
+
+it("applies slash overrides only to supported models for that turn", () => {
+  expect(getChatVaultMode("gemini-3.8-flash", "readOnly", "all")).toBe("all");
+  expect(getChatVaultMode("gemini-3.1-flash-lite-image", "readOnly", "all")).toBe("none");
+  expect(getChatVaultMode("gemini-3.8-flash", "readOnly", null)).toBe("readOnly");
+  expect(getChatVaultMode("gemma-4-31b-it", "none")).toBe("none");
 });

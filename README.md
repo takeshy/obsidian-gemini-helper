@@ -12,7 +12,7 @@
 - **Usage Tracking** - Shows approximate API tokens and cost for each chat and workflow run
 - **Agent Skills** - Reusable skills extend the chat; Obsidian Markdown, Canvas, and Bases are built in, while Dashboard Hub contributes its matching Dashboard skill dynamically
 - **External Skills** - Install versioned skills from the official `takeshy/llm-hub-skills` repository
-- **Workflow Builder** - Automate multi-step tasks with visual node editor and 24 node types
+- **Workflow Builder** - Automate multi-step tasks with visual node editor and 26 node types
 - **MCP Support** - Use MCP tools in workflows and render MCP UI resources inside Obsidian
 - **RAG** - Retrieval-Augmented Generation for intelligent search across your vault
 - **OKF Knowledge Sources** - Add Open Knowledge Format bundles with on-demand document loading
@@ -614,12 +614,12 @@ Edit workflows directly in the visual node editor with drag-and-drop interface.
 
 ## Available Node Types
 
-24 node types are available for building workflows:
+26 node types are available for building workflows:
 
 | Category | Nodes |
 |----------|-------|
 | Variables | `variable`, `set` |
-| Control | `if`, `while` |
+| Control | `if`, `decision`, `ontology`, `while` |
 | LLM | `command` |
 | Data | `http`, `json`, `script` |
 | Notes | `note`, `note-read`, `note-search`, `note-list`, `folder-list`, `open` |
@@ -629,6 +629,8 @@ Edit workflows directly in the visual node editor with drag-and-drop interface.
 | RAG | `rag-sync` |
 | External | `mcp`, `obsidian-command` |
 | Utility | `sleep` |
+
+The `ontology` node evaluates a vault ontology locally with onto-ts. It can branch on entailed, refuted or unknown and choose a single matching action from a list.
 
 > **For detailed node specifications and examples, ask Gemini Helper chat. The built-in OKF knowledge source contains the current workflow reference.**
 

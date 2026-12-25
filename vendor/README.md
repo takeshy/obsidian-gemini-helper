@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.9.2 stops ontology nodes on unexpanded variables, accepts facts in JSON code fences and records the judged facts. Runs that decrypt a file are saved only to encrypted history. It was packed from obsidian-llm-hub-common 8968718. Archive integrity is sha512-K7WkgWQEM6yKq3lj1Wju9ajGVyUeUZH3KQVUNQkbPSZjnimcKFRuOoSOtEGLo97xzroQGrpfmaNmGrdRfqUr4Q==.
+
 Version 0.9.1 keeps workflow dialog switches in sync with the single selected option. It was packed from obsidian-llm-hub-common 5c0fe47. Archive integrity is sha512-b5nAxwBQDK8dY7ZN5B4atJCZ2wSuogisCA4bXwJfyv69iUyZc0ZL7qlpRG0kQLUZqv9EahwiYMRULjDd5oYD4g==.
 
 Version 0.9.0 adds local ontology evaluation, explanations and named workflow branches using onto-ts. It was packed from obsidian-llm-hub-common 9fb45ff. Archive integrity is sha512-VNMGocE4508XO6bxbhZR6n6iqI+XtAvK+C4JB2aLTJOhzmLtZWO8IjdnhmE4Le8QDgwwHIe8rPceIPp/bk9nng==.

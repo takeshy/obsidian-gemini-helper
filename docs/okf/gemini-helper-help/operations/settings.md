@@ -117,7 +117,7 @@ After setup:
 
 - Encryption configured status - indicates key material exists.
 - Encrypt AI chat history - encrypts newly saved chat history.
-- Encrypt workflow execution logs - encrypts newly saved workflow history.
+- Encrypt workflow execution logs - encrypts newly saved workflow history. Runs that read encrypted files are saved only while this is on. Otherwise a notice asks you to turn it on.
 - Reset encryption keys - clears encryption settings after confirmation. Existing encrypted files require the old password/key material to decrypt.
 
 # Langfuse Settings

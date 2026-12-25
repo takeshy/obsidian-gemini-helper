@@ -39,6 +39,8 @@ Evaluate an ontology in the vault locally with `type: ontology`. It uses onto-ts
   branches: {entailed: available, refuted: full, unknown: ask}
 ```
 
+Quoted placeholders in `facts` always become strings. To insert a number, boolean or object, write `facts` as JSON text and leave the placeholder unquoted, for example `'{"individuals":{"event":{"types":["Event"],"values":{"seatsLeft":{{count}}}}}}'`. The variable must hold one complete JSON value and may be wrapped in a JSON code fence. Names support letters, digits and underscores with `.field` or `[index]` paths. Any other placeholder left in the facts stops the workflow. The execution log and history record the facts that were judged.
+
 Define each branch target as a node ID or `end`. Omit `branches` to save the result and continue via `next`. Later nodes can read `{{verdict.status}}`, `{{verdict.explanation}}`, `{{verdict.missing}}`, `{{verdict.citations}}` and, when available, `{{verdict.nextQuestion.question}}` or `{{verdict.decision.outcome}}`. Invalid facts, contradictions or errors reading the rules stop the workflow.
 
 For multiple action candidates such as `concepts: [AskPeers, ShowAnswers]`, map each ID and the three routes `unknown`, `refuted` and `ambiguous`. Only one entailed action can select its ID. Several matches take the ambiguous route. With no matches, any unresolved candidate gives unknown and all refuted gives refuted. Use `{{verdict.route}}` to select an action and `{{verdict.concepts[0].status}}` to read an individual result.

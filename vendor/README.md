@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.9.1 keeps workflow dialog switches in sync with the single selected option. It was packed from obsidian-llm-hub-common 5c0fe47. Archive integrity is sha512-b5nAxwBQDK8dY7ZN5B4atJCZ2wSuogisCA4bXwJfyv69iUyZc0ZL7qlpRG0kQLUZqv9EahwiYMRULjDd5oYD4g==.
+
 Version 0.9.0 adds local ontology evaluation, explanations and named workflow branches using onto-ts. It was packed from obsidian-llm-hub-common 9fb45ff. Archive integrity is sha512-VNMGocE4508XO6bxbhZR6n6iqI+XtAvK+C4JB2aLTJOhzmLtZWO8IjdnhmE4Le8QDgwwHIe8rPceIPp/bk9nng==.
 
 Version 0.8.0 bundles onto-ts 1.2.0 and Studio 1.5.0. It adds the ontology overview, test result coloring, Canvas export and enumerated value choices. It was packed from obsidian-llm-hub-common 39b7f9b. Archive integrity is sha512-F+XaOexVIZjr/B8dEYEM7xcgr5qigQO7fwt+yWjfdzb+m9BWRO+IUw1xeKJsUWVYhEJ5HP8bezYLZaDP/nCjAQ==.

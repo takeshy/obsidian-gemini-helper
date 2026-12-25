@@ -1,6 +1,6 @@
 {
   "name": "obsidian-gemini-helper",
-  "version": "1.35.0",
+  "version": "1.36.0",
   "description": "AI-powered assistant using Google Gemini with File Search RAG capabilities",
   "main": "main.js",
   "scripts": {
@@ -51,7 +51,7 @@
     "diff": "^8.0.2",
     "fflate": "^0.8.3",
     "lucide-preact": "^0.503.0",
-    "obsidian-llm-hub-common": "file:vendor/obsidian-llm-hub-common-0.9.2.tgz",
+    "obsidian-llm-hub-common": "file:vendor/obsidian-llm-hub-common-0.10.0.tgz",
     "pdf-lib": "^1.17.1",
     "preact": "^10.29.8"
   },

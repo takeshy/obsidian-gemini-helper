@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.10.0 packages the tested 0.9.2 ontology workflow and encrypted history changes for the minor release. It was packed from obsidian-llm-hub-common c2c30d6. Archive integrity is sha512-oHeOBlhT8tDI1nKv8po1ZL5uPSplEJ8CRjH6TtXZSEO0b3Cgnix8+MVNASLLwnILn5RKEYcyRMRaDQvx7yy5AQ==.
+
 Version 0.9.2 stops ontology nodes on unexpanded variables, accepts facts in JSON code fences and records the judged facts. Runs that decrypt a file are saved only to encrypted history. It was packed from obsidian-llm-hub-common 8968718. Archive integrity is sha512-K7WkgWQEM6yKq3lj1Wju9ajGVyUeUZH3KQVUNQkbPSZjnimcKFRuOoSOtEGLo97xzroQGrpfmaNmGrdRfqUr4Q==.
 
 Version 0.9.1 keeps workflow dialog switches in sync with the single selected option. It was packed from obsidian-llm-hub-common 5c0fe47. Archive integrity is sha512-b5nAxwBQDK8dY7ZN5B4atJCZ2wSuogisCA4bXwJfyv69iUyZc0ZL7qlpRG0kQLUZqv9EahwiYMRULjDd5oYD4g==.

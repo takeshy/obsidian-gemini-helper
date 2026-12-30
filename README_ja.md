@@ -706,6 +706,10 @@ zapアイコンからイベントトリガーダイアログを開き、**Startu
 
 ---
 
+# Accounting 連携
+
+Gemini Helper で Gemini Decision 2 を設定すると、**設定 → Accounting → Decisions API** で判定モデルを選択できます。手入力・レシート・CSV の科目とタグの判定に利用します。API キーは Gemini Helper で管理し、Accounting には渡しません。判定サービスの利用料金がかかる場合があります。Discussion Hub のインストールは不要です。
+
 # Discussion Hub 連携
 
 [Discussion Hub](https://github.com/takeshy/obsidian-discussion-hub) は、複数のAIプロバイダーを1つの共有会話に参加させるプラグインです。両方のプラグインを有効にすると、Gemini Helperで利用可能な画像生成以外のGeminiモデルがDiscussion Hubへ自動登録されます。Geminiの応答はディスカッションへストリーミングされ、メッセージの添付ファイルとディスカッションのシステムプロンプトもGeminiへ渡されます。

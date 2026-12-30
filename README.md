@@ -711,6 +711,10 @@ Existing `.dashboard` files remain compatible. See the [Dashboard Hub documentat
 
 ---
 
+# Accounting integration
+
+Configure Gemini Decision 2 in Gemini Helper. In Accounting, open **Settings → Accounting → Decisions API**, choose the model and account, then save. The plugin can classify manual entries, receipt items and CSV descriptions. Gemini Helper handles the API request and keeps the key. Classification may incur charges. You can use this integration without installing Discussion Hub.
+
 # Discussion Hub Integration
 
 [Discussion Hub](https://github.com/takeshy/obsidian-discussion-hub) brings multiple AI providers into a shared conversation. When both plugins are enabled, Gemini Helper automatically registers its available non-image Gemini models with Discussion Hub. Responses are streamed into the discussion, and message attachments and the discussion system prompt are passed through to Gemini.

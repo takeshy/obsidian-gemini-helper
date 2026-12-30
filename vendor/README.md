@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.10.2 adds decision model discovery, typed answers with choice confidence and cancellation on plugin unload. It was packed from obsidian-llm-hub-common dac0305. Archive integrity is sha512-NVyyKLDvjUj3FqDpeWmlDLTodw/V/eTKha4EAVcUJabe4YnHPLupmucWIy4KR5hQiRVOx9E1VTrfSKrQ+XPxOg==.
+
 Version 0.10.1 reads encrypted chat history from hidden workspace folders through the vault adapter. It was packed from obsidian-llm-hub-common a09a864. Archive integrity is sha512-1lksqY8XiRl4SNeAvSD0B7vUtrpaORb57k+AtvEkncGiB5jbmhUd67zTrlKL14E10D7RKhZCOD2gFxm/pFw30g==.
 
 Version 0.10.0 packages the tested 0.9.2 ontology workflow and encrypted history changes for the minor release. It was packed from obsidian-llm-hub-common c2c30d6. Archive integrity is sha512-oHeOBlhT8tDI1nKv8po1ZL5uPSplEJ8CRjH6TtXZSEO0b3Cgnix8+MVNASLLwnILn5RKEYcyRMRaDQvx7yy5AQ==.

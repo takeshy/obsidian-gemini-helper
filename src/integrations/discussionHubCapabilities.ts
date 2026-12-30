@@ -1,10 +1,11 @@
 import type { EventRef } from "obsidian";
+import { createDecisionCapabilities, GEMINI_DECISION_MODEL, geminiCorsFetch, type DecisionCapabilities } from "obsidian-llm-hub-common/core";
 import { GeminiClient } from "src/core/gemini";
 import type { GeminiHelperPlugin } from "src/plugin";
 import { getAvailableModels, type Attachment, type Message, type ModelType } from "src/types";
 
 interface DiscussionAttachment { name: string; mimeType: string; data: string; type?: "image" | "pdf" | "text" | "audio" | "video"; sourcePath?: string }
-interface DiscussionIntegration {
+interface DiscussionIntegration extends DecisionCapabilities {
   protocolVersion: 1;
   id: string;
   name: string;
@@ -31,6 +32,9 @@ function asAttachment(value: DiscussionAttachment): Attachment {
 
 export function registerDiscussionHubIntegration(plugin: GeminiHelperPlugin): void {
   const integration: DiscussionIntegration = {
+    ...createDecisionCapabilities(plugin, () => [{
+      id: GEMINI_DECISION_MODEL, name: "Gemini Decision 2", provider: "gemini", apiKey: plugin.settings.googleApiKey,
+    }], () => geminiCorsFetch),
     protocolVersion: 1,
     id: plugin.manifest.id,
     name: plugin.manifest.name,
@@ -56,5 +60,10 @@ export function registerDiscussionHubIntegration(plugin: GeminiHelperPlugin): vo
   const workspace = plugin.app.workspace as unknown as DiscussionWorkspaceEvents;
   plugin.registerEvent(workspace.on("discussion-hub:ready", (hub) => hub.registerIntegration(integration)));
   workspace.trigger("discussion-hub:register-integration", integration);
-  plugin.register(() => workspace.trigger("discussion-hub:unregister-integration", { id: integration.id, integration }));
+  const republish = () => workspace.trigger("discussion-hub:register-integration", integration);
+  plugin.settingsEmitter.on("settings-updated", republish);
+  plugin.register(() => {
+    plugin.settingsEmitter.off("settings-updated", republish);
+    workspace.trigger("discussion-hub:unregister-integration", { id: integration.id, integration });
+  });
 }

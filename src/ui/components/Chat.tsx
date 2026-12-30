@@ -936,8 +936,7 @@ const Chat = forwardRef<ChatRef, ChatProps>(({ plugin, onToggleSidebarWidth, onR
 		setStreamingContent("");
 		setStreamingThinking("");
 		setShowHistory(false);
-		inputAreaRef.current?.setInputValue(fork.draft.text);
-		if (fork.draft.attachments.length > 0) inputAreaRef.current?.addAttachments(fork.draft.attachments);
+		inputAreaRef.current?.restoreDraft(fork.draft);
 		inputAreaRef.current?.focus();
 		if (fork.history.length > 0) await saveCurrentChat(fork.history, { chatId: newChatId });
 	};

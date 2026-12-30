@@ -1,5 +1,7 @@
 # Shared library package
 
+Version 0.10.3 adds numbered chat attachment references, highlighting and reinsertion. It was packed from obsidian-llm-hub-common a2adbd7. Archive integrity is sha512-mvCOm1Qlom6Jdxrr5VnvhKR7QPNTk+aegpR6MCrYpGv7l06nrrrocBnUtKeTbg0uH2GR6ihCe8MEjStJRWxeBg==.
+
 Version 0.10.2 adds decision model discovery, typed answers with choice confidence and cancellation on plugin unload. It was packed from obsidian-llm-hub-common dac0305. Archive integrity is sha512-NVyyKLDvjUj3FqDpeWmlDLTodw/V/eTKha4EAVcUJabe4YnHPLupmucWIy4KR5hQiRVOx9E1VTrfSKrQ+XPxOg==.
 
 Version 0.10.1 reads encrypted chat history from hidden workspace folders through the vault adapter. It was packed from obsidian-llm-hub-common a09a864. Archive integrity is sha512-1lksqY8XiRl4SNeAvSD0B7vUtrpaORb57k+AtvEkncGiB5jbmhUd67zTrlKL14E10D7RKhZCOD2gFxm/pFw30g==.

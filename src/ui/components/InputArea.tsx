@@ -21,6 +21,8 @@ import { readMacClipboardImage } from "./chat/macClipboardImage";
 import { isCaretOnFirstLine, isCaretOnLastLine } from "./chat/chatUtils";
 import {
   acceptedAttachmentTypes,
+  useAttachmentDraft,
+  type ChatFork,
   attachmentKindFor,
   detectComposerTrigger,
   fileToAttachment,
@@ -93,6 +95,7 @@ export interface InputAreaHandle {
   setInputValue: (value: string) => void;
   getInputValue: () => string;
   focus: () => void;
+  restoreDraft: (draft: ChatFork["draft"]) => void;
   addAttachments: (attachments: Attachment[]) => void;
 }
 
@@ -163,8 +166,10 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
   onAutoReadAloudChange,
   onReadAloudRateChange,
 }, ref) {
-  const [input, setInput] = useState("");
-  const [pendingAttachments, setPendingAttachments] = useState<Attachment[]>([]);
+  const {
+    input, setInput, textareaRef, pendingAttachments, setPendingAttachments,
+    addFiles, removeAttachment, insertReference, rememberInput, restoreDraft, clearDraft,
+  } = useAttachmentDraft(onInputHistoryAdd);
   const [collapseRequested, setIsCollapsed] = useState(false);
   // Keep the shared composer and its stop control accessible throughout a response.
   const isCollapsed = collapseRequested && !isLoading;
@@ -177,7 +182,6 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
   const [filteredMentions, setFilteredMentions] = useState<MentionItem[]>([]);
   const [mentionStartPos, setMentionStartPos] = useState(0);
   const [showVaultToolMenu, setShowVaultToolMenu] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { app } = plugin;
   const { hasSelection, prefillSelection } = useChatSelection(plugin, textareaRef, setInput);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -268,6 +272,11 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     },
     getInputValue: () => input,
     focus: () => textareaRef.current?.focus(),
+    restoreDraft: (draft: ChatFork["draft"]) => {
+      historyIndexRef.current = null;
+      historyDraftRef.current = "";
+      restoreDraft(draft);
+    },
     addAttachments: (attachments: Attachment[]) => setPendingAttachments(prev => [...prev, ...attachments]),
   }));
 
@@ -335,20 +344,18 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
           if (trimmed.toLowerCase().startsWith(prefix.toLowerCase()) &&
               (trimmed.length === prefix.length || /\s/.test(trimmed[prefix.length]))) {
             const userMessage = trimmed.slice(prefix.length).trim();
-            onInputHistoryAdd(input);
+            rememberInput(input);
             void onSend(userMessage, pendingAttachments.length > 0 ? pendingAttachments : undefined, skill.folderPath);
-            setInput("");
-            setPendingAttachments([]);
+            clearDraft();
             historyIndexRef.current = null;
             historyDraftRef.current = "";
             return;
           }
         }
       }
-      if (input.trim()) onInputHistoryAdd(input);
+      rememberInput(input);
       void onSend(input, pendingAttachments.length > 0 ? pendingAttachments : undefined);
-      setInput("");
-      setPendingAttachments([]);
+      clearDraft();
       historyIndexRef.current = null;
       historyDraftRef.current = "";
     }
@@ -373,10 +380,9 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
 
   const handleVoiceSubmit = (content: string) => {
     if (!content.trim() || isLoading) return;
-    onInputHistoryAdd(content);
+    rememberInput(content);
     void onSend(content, pendingAttachments.length > 0 ? pendingAttachments : undefined);
-    setInput("");
-    setPendingAttachments([]);
+    clearDraft();
     historyIndexRef.current = null;
     historyDraftRef.current = "";
   };
@@ -498,7 +504,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
       if (image) {
         e.preventDefault();
         e.stopPropagation();
-        void addFiles([image]);
+        void addFiles([image], processFile);
         return;
       }
     }
@@ -598,15 +604,6 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     }
   };
 
-  const addFiles = async (files: File[]) => {
-    const attachments: Attachment[] = [];
-    for (const file of files) {
-      const attachment = await processFile(file);
-      if (attachment) attachments.push(attachment);
-    }
-    if (attachments.length) setPendingAttachments(prev => [...prev, ...attachments]);
-  };
-
   const handleImagePaste = (event: TargetedClipboardEvent<HTMLTextAreaElement>) => {
     if (isLoading || isCompacting) return;
     if (!event.clipboardData) return;
@@ -623,13 +620,13 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
     if (!images.length) return;
 
     event.preventDefault();
-    void addFiles(images);
+    void addFiles(images, processFile);
   };
 
   const handleFileSelect = async (e: TargetedEvent<HTMLInputElement>) => {
     const files = (e.target as HTMLInputElement).files;
     if (!files) return;
-    await addFiles(Array.from(files));
+    await addFiles(Array.from(files), processFile);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -643,10 +640,6 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
       return null;
     }
     return result;
-  };
-
-  const removeAttachment = (index: number) => {
-    setPendingAttachments(prev => prev.filter((_, i) => i !== index));
   };
 
   const getAllAcceptedTypes = () => {
@@ -678,7 +671,8 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
 
       {/* Pending attachments display */}
       {!isCollapsed && pendingAttachments.length > 0 && (
-        <Attachments classPrefix="gemini-helper" attachments={pendingAttachments} pending onRemove={removeAttachment} removeLabel={t("input.removeAttachment")} />
+        <Attachments classPrefix="gemini-helper" attachments={pendingAttachments} pending
+          onInsertReference={insertReference} onRemove={removeAttachment} removeLabel={t("input.removeAttachment")} />
       )}
 
       </>}
@@ -765,7 +759,7 @@ const InputArea = forwardRef<InputAreaHandle, InputAreaProps>(function InputArea
         </InputButtons>
 
         </>}
-      composer={<Composer classPrefix="gemini-helper" textareaRef={textareaRef} onSelectionHover={onSelectionHover}
+      composer={<Composer classPrefix="gemini-helper" textareaRef={textareaRef} attachments={pendingAttachments} onSelectionHover={onSelectionHover}
           textarea={{ value: input,
           onFocus: prefillSelection,
           onChange: handleInputChange,

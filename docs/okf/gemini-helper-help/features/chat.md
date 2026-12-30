@@ -10,6 +10,8 @@ timestamp: 2026-07-04T00:00:00Z
 
 Open chat from the ribbon, the command "Gemini Helper: Open chat", or "Gemini Helper: Toggle chat / editor". Enter sends a message, Shift+Enter inserts a newline, the stop button aborts generation, the plus button starts a new chat, and the history button loads previous chats. The expand/shrink button toggles a desktop side dock between its normal width and a wider reading layout.
 
+Attach files or paste images to insert highlighted references such as `[Image 1]`, `[PDF 1]` and `[File 1]` at the cursor. Select a chip to reuse its reference. Removing a chip clears its references and keeps the other numbers unchanged.
+
 Slash commands are reusable prompt templates. They can insert `{selection}` and `{content}`, override the model or search setting, and are triggered by typing `/`. The default `/infographic` command turns selected or active-note content into an HTML infographic.
 
 Mentions are inserted by typing `@`. `{selection}` expands to the captured editor selection when sent, `{content}` expands to the active note content when sent, and file mentions insert vault paths that the AI can read through tools.
